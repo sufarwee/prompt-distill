@@ -52,10 +52,10 @@ npx prompt-distill-skill --only=claude,agy,opencode
 ## Preview (Claude Code & Antigravity `agy` CLI)
 
 ### Claude Code (`/model opusplan` + `haiku` sub-process)
-![Claude Code pdistill Preview](docs/assets/claude-code-preview.jpg)
+![Claude Code pdistill Preview](docs/assets/claude-code-preview.png)
 
 ### Antigravity (`agy` CLI + `flash-lite` & `-s` stats)
-![Antigravity agy CLI pdistill Preview](docs/assets/agy-cli-preview.jpg)
+![Antigravity agy CLI pdistill Preview](docs/assets/agy-cli-preview.png)
 
 ---
 
