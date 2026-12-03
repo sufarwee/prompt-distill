@@ -23,6 +23,8 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
   - `/pdistill auto` | `/pdistill manual` -> Switch `trigger_mode` between automatic non-English trigger and `/pdistill`-only mode.
   - `/pdistill lang auto|th` -> Update `source_lang` in `~/.pdistill/config.json` and confirm in 1 line.
   - `/pdistill status` -> Print active `level`, `trigger_mode`, and lite sub-process model settings in 1 line.
+  - `/pdistill stats` (`-s`) -> Run `python3 ~/.claude/skills/pdistill/scripts/distill.py -s` (or read `~/.pdistill/stats.json`) to show cumulative token savings.
+  - `/pdistill log` (`-log`) -> Run `python3 ~/.claude/skills/pdistill/scripts/distill.py -log` to show recent distill history.
 
 ## 2. Compression Levels
 - **`L0` (Translate Only):** Accurate technical English translation without omitting any detail, requirement, or nuance.
@@ -43,4 +45,7 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
 3. **Default Safety Footer:** Always enforce: `Constraints: Do not run git commands; preserve existing UI/colors/styles unless explicitly instructed.`
 
 ## 5. Execution Output
-- Display the concise `Distilled (EN)` block briefly (2–6 lines), then immediately execute the requested task with the primary session model without verbose preamble.
+- Display the concise `Distilled (EN)` block briefly (2–6 lines), followed by a 1-line token-savings bar:
+  `⚡ pdistill [<level>] ███████░░░ -<pct>% tokens (~<raw_tokens>→<distilled_tokens>) • <lite_model> (cache intact)`
+  *(Estimate Thai at ~0.6 tokens/char and English at ~0.25 tokens/char; e.g. comparing raw Thai sent directly to Opus vs. `haiku` sub-process distillation).*
+- Immediately execute the requested task with the primary session model without verbose preamble.

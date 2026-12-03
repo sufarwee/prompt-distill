@@ -1,57 +1,98 @@
 # PromptDistill (`/pdistill`)
 
-> **Save tokens without switching your main model.** Automatically translates Thai & non-English prompts into crisp technical English and condenses verbose bug/symptom descriptions via an isolated lite sub-process (`haiku` / `flash-lite`) — keeping your active model (e.g. Claude Code `/model opusplan`) & Prompt Cache 100% intact.
+> **Save Tokens Without Switching Your Model — Works Across All Languages.**  
+> Built primarily for **Claude Code** and compatible with **Antigravity (`agy`)**, **OpenCode**, **Codex CLI**, **Qwen CLI**, **DeepSeek Harness (`dsh`)**, plus **ChatGPT & Gemini apps (macOS / Web)**.  
+> Automatically translates **any non-English prompt** (Thai, Japanese, Korean, Chinese, Vietnamese, Spanish, etc.) into crisp technical English in the background via an isolated lite sub-process (`haiku` / `flash-lite`) — keeping your main model (e.g. `/model opusplan`) & Prompt Cache 100% intact.
 
 **Author:** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
 **Repo:** https://github.com/sufarwee/prompt-distill • **License:** Apache-2.0
 
-[ภาษาไทยอยู่ด้านล่าง](#ภาษาไทย)
+[ภาษาไทย (แบบย่อ) อยู่ด้านล่าง](#ภาษาไทย-แบบย่อ)
 
 ---
 
-## Quick Install (1-Line)
+## Quick Install (1-Line — Mac / Windows / Linux)
 
-Installs `/pdistill` across **Claude Code**, **Antigravity (`agy`)**, **OpenCode**, **Codex CLI**, **Qwen CLI**, and **DeepSeek Harness (`dsh`)**:
+### Default: Auto Background Mode (Recommended)
+Runs automatically on every non-English prompt without needing to type `/pdistill` each time:
 
-### macOS & Linux
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash
-```
-
-### Windows (PowerShell)
-```powershell
-irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex
-```
-
-### Other Install Methods (`npx` / `uv` / `git`)
-```bash
-# Node.js (macOS / Linux / Windows)
 npx github:sufarwee/prompt-distill
+```
 
-# Python uv / uvx (macOS / Linux / Windows)
+### Manual Mode: On-Demand Only (`/pdistill`)
+Same repo — add `--manual` if you only want it to run when you explicitly type `/pdistill`:
+
+```bash
+npx github:sufarwee/prompt-distill --manual
+```
+
+<details>
+<summary>Other install methods (<code>uvx</code>, <code>curl</code>, <code>PowerShell</code>, <code>--only</code>)</summary>
+
+```bash
+# Python uvx (macOS / Linux / Windows — no Node.js required)
 uvx --from git+https://github.com/sufarwee/prompt-distill pdistill-install
+uvx --from git+https://github.com/sufarwee/prompt-distill pdistill-install --manual
 
-# Install persistently with uv tool
-uv tool install git+https://github.com/sufarwee/prompt-distill && pdistill-install
+# macOS / Linux (no Node.js / uv required)
+curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash
+
+# Windows PowerShell (no Node.js / uv required)
+irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex
 
 # Install specific CLIs only
-npx github:sufarwee/prompt-distill --only=claude,agy
-npx github:sufarwee/prompt-distill --only=opencode,codex,qwen,dsh
+npx github:sufarwee/prompt-distill --only=claude,agy,opencode
 ```
 
----
-
-## ChatGPT & Gemini Apps (macOS / Web)
-
-Desktop & web chat apps don't read local `~/.pdistill` files directly. To use `/pdistill` inside **ChatGPT (macOS App / Web)** or **Gemini (macOS / Web)**:
-1. Open [`APP_PROMPT.md`](APP_PROMPT.md) and copy the prompt block.
-2. Paste it into **ChatGPT → Settings → Personalization → Custom Instructions** (or a Custom GPT / Project), or **Gemini → Gems → New Gem → Instructions**.
-3. Type `/pdistill <your Thai or English prompt>` (or `/pdistill L0 <prompt>`) in any chat.
+</details>
 
 ---
 
-## Compression Levels (`L1` Default)
+## Preview (Claude Code & Antigravity `agy` CLI)
 
+### Claude Code (`/model opusplan` + `haiku` sub-process)
+![Claude Code pdistill Preview](docs/assets/claude-code-preview.jpg)
+
+### Antigravity (`agy` CLI + `flash-lite` & `-s` stats)
+![Antigravity agy CLI pdistill Preview](docs/assets/agy-cli-preview.jpg)
+
+---
+
+## What You Get After Installing
+
+Running the installer sets up everything cleanly (without touching `docs/`):
+- **Central Config:** `~/.pdistill/config.json` (shared across all CLIs; default `level: "L1"`, `trigger_mode: "auto"`).
+- **Skills (`SKILL.md` + `distill.py`):**
+  - Claude Code → `~/.claude/skills/pdistill`
+  - Antigravity (`agy`) → `~/.gemini/config/skills/pdistill` & `~/.agents/skills/pdistill`
+  - OpenCode → `~/.config/opencode/skills/pdistill`
+  - Codex CLI → `~/.codex/skills/pdistill`
+  - Qwen CLI → `~/.qwen/skills/pdistill`
+  - DeepSeek Harness (`dsh`) → `~/.dsh/skills/pdistill`
+- **Auto-Trigger Rules:** Appends `<!-- PDISTILL_AUTO_RULE -->` idempotently to `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, and `QWEN.md`.
+- **Stats & History Logs:** Automatically tracks cumulative token savings in `~/.pdistill/stats.json` and `~/.pdistill/history.jsonl`.
+
+---
+
+## Core Feature: Save Tokens Across All Languages (How It Works)
+
+1. **Universal Language → Technical English:** Non-English languages (like Thai, CJK, etc.) consume 2–3× more tokens than English. `pdistill` translates **any non-English prompt** into concise technical English before your main coding model sees it.
+2. **Cache-Safe Lite Sub-Process (Never Switches `/model`):**
+   - On **Claude Code** (e.g. `/model opusplan` where Opus plans and Sonnet codes), switching models invalidates Anthropic's Prompt Cache. `pdistill` **never runs `/model`** — it spawns **`haiku`** in an isolated sub-process (`claude -p --model haiku`) to translate and condense your prompt first.
+   - On **Antigravity (`agy`)**, it delegates to **`flash-lite`** (with **`flash`** fallback).
+   - On **OpenCode / Codex / Qwen / DeepSeek Harness**, it uses lightweight `auto-lite` sub-task delegation.
+3. **Live `%` Token Savings Bar:** Displays estimated token reduction on every prompt:
+   ```text
+   ⚡ pdistill [L1] ████████░░ -76% tokens (~142→34) • haiku (cache intact)
+   ```
+4. **Image & Multi-Task Integrity:** Keeps `[Image #n]` / file paths bound to their exact step and splits `,` / `.` clauses into numbered tasks.
+
+---
+
+## How to Use
+
+### Compression Levels (`L1` Default)
 | Level | Mode | Behavior |
 | :--- | :--- | :--- |
 | **`L0`** | **Translate Only** | Accurate technical English translation without omitting any detail. |
@@ -59,99 +100,47 @@ Desktop & web chat apps don't read local `~/.pdistill` files directly. To use `/
 | **`L2`** | **Medium** | Structured into 3–5 concise English bullet points. |
 | **`L3`** | **Ultra** | Distilled into 1–3 ultra-compact imperative English lines. |
 
-In-chat commands:
+### In-Chat & CLI Commands
 ```text
-/pdistill set L0|L1|L2|L3
-/pdistill auto
-/pdistill manual
-/pdistill status
-raw: <bypass pdistill for this message>
+/pdistill <prompt>          # Run immediately (works in both auto & manual modes)
+/pdistill L0|L2|L3 <prompt> # Override compression level for one prompt
+/pdistill set L0|L1|L2|L3   # Set default level in ~/.pdistill/config.json
+/pdistill auto | manual     # Switch between auto background mode and /pdistill-only
+/pdistill stats | log       # View cumulative savings or recent history
+raw: <prompt>               # Bypass pdistill for a single message
 ```
 
----
-
-## How It Saves Tokens (Never Switches Your Model)
-
-- **Claude Code (`/model opusplan`):** Your session stays on `opusplan` (Opus plans, Sonnet executes) so your Prompt Cache is never invalidated. `pdistill` only spawns **`haiku`** as an isolated sub-process (`claude -p --model haiku`) to translate and condense your Thai/non-English symptom description before the main model acts.
-- **Antigravity (`agy`):** Uses **`flash-lite`** (with **`flash`** fallback) for sub-task distillation.
-- **OpenCode / Codex / Qwen / DeepSeek Harness:** Uses lightweight `auto-lite` sub-task delegation.
-- **Image & Clause Integrity:** Keeps `[Image #n]` and file paths bound to their exact step, and splits `,` / `.` clauses into numbered items.
-
----
-
-## Customize or Edit the Skill Yourself
-
-- **Global Settings (all CLIs):** Edit `~/.pdistill/config.json` (e.g., set `"level": "L0"` for translate-only or `"trigger_mode": "manual"`).
-- **Claude Code:**
-  - Skill: `~/.claude/skills/pdistill/SKILL.md`
-  - Auto-rule: `~/.claude/CLAUDE.md`
-- **Antigravity (`agy`):**
-  - Skill: `~/.gemini/config/skills/pdistill/SKILL.md` (and `~/.agents/skills/pdistill/SKILL.md`)
-  - Auto-rule: `~/.gemini/GEMINI.md`
-
----
-
-## ภาษาไทย
-
-> **ประหยัด Token โดยไม่เปลี่ยนโมเดลหลัก** — แปลและย่อ Prompt ภาษาไทย (หรือภาษาอื่น) ให้เป็นภาษาอังกฤษเชิงเทคนิคที่กระชับผ่าน Sub-process โมเดลเล็ก เช่น ใน Claude Code เมื่อใช้ `/model opusplan` (Opus คิด, Sonnet ทำ) ระบบจะ**ไม่สลับโมเดลหลัก** แต่เรียก **`haiku`** มาทำงานย่อยเพื่อแปลงและสรุปอาการ/รายละเอียดให้สั้นก่อนส่งต่อให้โมเดลหลักทำงาน ช่วยรักษา Prompt Cache และประหยัด Token
-
-### คำสั่งติดตั้ง 1 บรรทัด (รองรับ Mac / Windows / Linux)
-
-ติดตั้งได้ครบทั้ง **Claude Code**, **Antigravity (`agy`)**, **OpenCode**, **Codex CLI**, **Qwen CLI** และ **DeepSeek Harness (`dsh`)**:
-
-#### macOS & Linux
+Terminal stats & history (`distill.py`):
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash
+python3 ~/.claude/skills/pdistill/scripts/distill.py -s           # Cumulative savings & bar
+python3 ~/.claude/skills/pdistill/scripts/distill.py -log         # Recent history (last 10)
+python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline # Compact 1-line status bar
+python3 ~/.claude/skills/pdistill/scripts/distill.py -h           # Help
 ```
 
-#### Windows (PowerShell)
-```powershell
-irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex
-```
+### ChatGPT & Gemini Apps (macOS / Web)
+Copy the prompt from [`APP_PROMPT.md`](APP_PROMPT.md) into **ChatGPT → Settings → Personalization → Custom Instructions** or **Gemini → Gems → New Gem → Instructions**, then type `/pdistill <prompt>` in any chat.
 
-#### วิธีติดตั้งอื่นๆ (`npx` / `uv` / เลือกเฉพาะตัว)
-```bash
-# ผ่าน Node.js (Mac / Windows / Linux)
-npx github:sufarwee/prompt-distill
+### Customize Yourself
+Edit `~/.pdistill/config.json` (global settings), `~/.claude/skills/pdistill/SKILL.md` (Claude Code), or `~/.gemini/config/skills/pdistill/SKILL.md` (Antigravity).
 
-# ผ่าน Python uvx (Mac / Windows / Linux)
-uvx --from git+https://github.com/sufarwee/prompt-distill pdistill-install
+---
 
-# ติดตั้งถาวรผ่าน uv tool
-uv tool install git+https://github.com/sufarwee/prompt-distill && pdistill-install
+## ภาษาไทย (แบบย่อ)
 
-# เลือกติดตั้งเฉพาะ CLI ที่ต้องการ
-npx github:sufarwee/prompt-distill --only=claude,agy
-npx github:sufarwee/prompt-distill --only=opencode,codex,qwen,dsh
-```
-
-### วิธีใช้ `/pdistill` บนแอป ChatGPT และ Gemini (macOS / Web)
-1. เปิดไฟล์ [`APP_PROMPT.md`](APP_PROMPT.md) แล้วคัดลอกข้อความทั้งหมดในกล่อง
-2. นำไปวางใน **ChatGPT (Mac App / Web) → Settings → Personalization → Custom Instructions** หรือใน **Gemini → Gems → New Gem → Instructions**
-3. พิมพ์ `/pdistill <ข้อความ>` (หรือ `/pdistill L0 <ข้อความ>`) ในแชทได้เลย
-
-### ระดับการบีบอัด (ค่าเริ่มต้น `L1`)
-
-| ระดับ | โหมด | รายละเอียด |
-| :--- | :--- | :--- |
-| **`L0`** | **แปลอย่างเดียว** | แปลเป็นภาษาอังกฤษเชิงเทคนิคตรงตัว ไม่ตัดเนื้อหาหรือรายละเอียด |
-| **`L1`** | **สั้นน้อย *(ค่าเริ่มต้น)*** | แปลเป็นอังกฤษและตัดคำฟุ่มเฟือย คงพาธไฟล์และเงื่อนไขครบ |
-| **`L2`** | **สั้นกลาง** | สรุปเป็น Bullet ภาษาอังกฤษกระชับ 3–5 ข้อ |
-| **`L3`** | **สั้นมาก** | บีบเหลือ 1–3 บรรทัด ประหยัด Token สูงสุด |
-
-คำสั่งปรับค่าในแชท:
-```text
-/pdistill set L0|L1|L2|L3
-/pdistill auto
-/pdistill manual
-/pdistill status
-raw: <ส่งข้อความตรงโดยไม่ผ่าน pdistill>
-```
-
-### วิธีแก้ไขหรือปรับแต่ง Skill เอง (Claude Code & Antigravity)
-- **ไฟล์ตั้งค่ากลาง (ใช้ร่วมกันทุก CLI):** `~/.pdistill/config.json` (เปลี่ยน `"level": "L0"` ถ้าต้องการแค่แปลอย่างเดียว หรือ `"trigger_mode": "manual"` เพื่อเรียกเฉพาะตอนพิมพ์ `/pdistill`)
-- **Claude Code:** แก้ไขได้ที่ `~/.claude/skills/pdistill/SKILL.md` และ `~/.claude/CLAUDE.md`
-- **Antigravity (`agy`):** แก้ไขได้ที่ `~/.gemini/config/skills/pdistill/SKILL.md` (และ `~/.agents/skills/pdistill/SKILL.md`) และ `~/.gemini/GEMINI.md`
+- **รองรับทุกภาษา:** แปลและย่อ Prompt จากภาษาไทย (หรือภาษาอื่นๆ) เป็นภาษาอังกฤษเชิงเทคนิคที่กระชับก่อนส่งให้โมเดลหลัก ช่วยลด Token ได้ ~50–80% พร้อมแสดงแถบ **`%` ที่ประหยัดได้** ทุกครั้ง
+- **ประหยัด Token โดยไม่สลับโมเดลหลัก:** ใน **Claude Code** (เช่น `/model opusplan`) ระบบจะ**ไม่เปลี่ยนโมเดลหลัก** เพื่อรักษา Prompt Cache แต่จะเรียก **`haiku`** มาทำงานย่อยผ่าน sub-process แยก (และใช้ **`flash-lite`** ใน **Antigravity (`agy`)**)
+- **ติดตั้ง 1 บรรทัด (Mac / Windows / Linux):**
+  - **แบบ Auto (ค่าเริ่มต้น — ทำงานเบื้องหลังทุกครั้งโดยไม่ต้องพิมพ์ `/pdistill`):**
+    ```bash
+    npx github:sufarwee/prompt-distill
+    ```
+  - **แบบ Manual (ทำงานเฉพาะตอนพิมพ์ `/pdistill`):**
+    ```bash
+    npx github:sufarwee/prompt-distill --manual
+    ```
+- **สิ่งที่ได้หลังติดตั้ง:** ไฟล์ตั้งค่ากลาง `~/.pdistill/config.json`, Skill สำหรับ `claude`, `agy`, `opencode`, `codex`, `qwen`, `dsh`, กฎ Auto-Trigger และตัวเก็บสถิติสะสม (`-s` ดูยอดประหยัด, `-log` ดูประวัติย้อนหลัง, `-h` ดูวิธีใช้)
+- **แอป ChatGPT & Gemini (Mac / Web):** ก๊อปปี้ข้อความจาก [`APP_PROMPT.md`](APP_PROMPT.md) ไปวางใน Custom Instructions / Gem แล้วพิมพ์ `/pdistill <ข้อความ>` ได้เลย
 
 ---
 

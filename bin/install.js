@@ -49,10 +49,12 @@ const allTargets = {
 
 const args = process.argv.slice(2);
 if (args.includes("--help") || args.includes("-h")) {
-  console.log("Usage: prompt-distill [--only=claude,agy,opencode,codex,qwen,dsh]");
+  console.log("Usage: prompt-distill [--manual] [--only=claude,agy,opencode,codex,qwen,dsh]");
   process.exit(0);
 }
 
+const isManual = args.includes("--manual");
+const isAuto = args.includes("--auto");
 const onlyArg = args.find((a) => a.startsWith("--only="));
 const validKeys = Object.keys(allTargets);
 const selected = onlyArg
@@ -85,6 +87,11 @@ fs.mkdirSync(centralDir, { recursive: true });
 if (!fs.existsSync(centralConfigPath)) {
   fs.copyFileSync(path.join(srcSkillDir, "config.json"), centralConfigPath);
 }
+if (isManual || isAuto) {
+  const cfg = JSON.parse(fs.readFileSync(centralConfigPath, "utf8"));
+  cfg.trigger_mode = isManual ? "manual" : "auto";
+  fs.writeFileSync(centralConfigPath, JSON.stringify(cfg, null, 2) + "\n", "utf8");
+}
 
 const marker = "<!-- PDISTILL_AUTO_RULE -->";
 const ruleBlock = `${marker}
@@ -95,6 +102,7 @@ const ruleBlock = `${marker}
 - Sub-process Lite Delegation Only: NEVER switch the active session model (/model). Keep e.g. opusplan intact and delegate translation/compression to a lightweight sub-process only (claude_translate_model: "haiku" via sub-process on Claude Code to preserve Prompt Cache; agy_translate_model: "flash-lite" with "flash" fallback on Antigravity).
 - Preserve every inline image attachment, [Image #n], or image file path anchored directly to its corresponding step.
 - Split multi-clause instructions separated by "," or "." into numbered steps so nothing is dropped.
+- Show a 1-line token-savings bar after Distilled (EN): \`⚡ pdistill [<level>] ███████░░░ -<pct>% tokens (~<raw>→<en>) • <lite_model> (cache intact)\`.
 - Constraints: Do not run git commands or alter unrelated UI colors/styles unless explicitly requested.`;
 
 console.log("Installing prompt-distill (pdistill)...");
@@ -112,5 +120,6 @@ for (const key of selected) {
   }
   console.log(`[OK] ${t.label} -> ${t.skillDirs.join(", ")}`);
 }
+const activeMode = isManual ? "manual (invoke via /pdistill)" : "auto (runs automatically)";
 console.log(`[OK] Central config -> ${centralConfigPath}`);
-console.log("Done! Default level: L1 | Mode: auto (use /pdistill to adjust).");
+console.log(`Done! Default level: L1 | Mode: ${activeMode}.`);

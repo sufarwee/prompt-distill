@@ -2,6 +2,7 @@
 """
 @author SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist
 """
+import json
 import os
 import shutil
 import sys
@@ -82,9 +83,11 @@ def main():
     }
 
     if "--help" in sys.argv[1:] or "-h" in sys.argv[1:]:
-        print(f"Usage: pdistill-install [--only={','.join(targets.keys())}]")
+        print(f"Usage: pdistill-install [--manual] [--only={','.join(targets.keys())}]")
         sys.exit(0)
 
+    is_manual = "--manual" in sys.argv[1:]
+    is_auto = "--auto" in sys.argv[1:]
     only_arg = next((a for a in sys.argv[1:] if a.startswith("--only=")), None)
     selected = (
         [s.strip().lower() for s in only_arg.replace("--only=", "").split(",") if s.strip()]
@@ -97,6 +100,13 @@ def main():
     os.makedirs(central_dir, exist_ok=True)
     if not os.path.exists(central_cfg):
         shutil.copy2(os.path.join(src_skill_dir, "config.json"), central_cfg)
+    if is_manual or is_auto:
+        with open(central_cfg, "r", encoding="utf-8") as f:
+            cfg = json.load(f)
+        cfg["trigger_mode"] = "manual" if is_manual else "auto"
+        with open(central_cfg, "w", encoding="utf-8") as f:
+            json.dump(cfg, f, indent=2, ensure_ascii=False)
+            f.write("\n")
 
     marker = "<!-- PDISTILL_AUTO_RULE -->"
     rule_block = f"""{marker}
@@ -107,6 +117,7 @@ def main():
 - Sub-process Lite Delegation Only: NEVER switch the active session model (/model). Keep e.g. opusplan intact and delegate translation/compression to a lightweight sub-process only (claude_translate_model: "haiku" via sub-process on Claude Code to preserve Prompt Cache; agy_translate_model: "flash-lite" with "flash" fallback on Antigravity).
 - Preserve every inline image attachment, [Image #n], or image file path anchored directly to its corresponding step.
 - Split multi-clause instructions separated by "," or "." into numbered steps so nothing is dropped.
+- Show a 1-line token-savings bar after Distilled (EN): `⚡ pdistill [<level>] ███████░░░ -<pct>% tokens (~<raw>→<en>) • <lite_model> (cache intact)`.
 - Constraints: Do not run git commands or alter unrelated UI colors/styles unless explicitly requested."""
 
     print("Installing prompt-distill (pdistill)...")
@@ -119,8 +130,9 @@ def main():
             copy_dir(src_skill_dir, d)
         append_rule_once(t["rule_file"], marker, rule_block)
         print(f"[OK] {t['label']} -> {', '.join(t['skill_dirs'])}")
+    active_mode = "manual (invoke via /pdistill)" if is_manual else "auto (runs automatically)"
     print(f"[OK] Central config -> {central_cfg}")
-    print("Done! Default level: L1 | Mode: auto (use /pdistill to adjust).")
+    print(f"Done! Default level: L1 | Mode: {active_mode}.")
 
 
 if __name__ == "__main__":
