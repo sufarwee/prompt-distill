@@ -7,45 +7,31 @@
 **Author:** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
 **Repo:** https://github.com/sufarwee/prompt-distill • **License:** Apache-2.0
 
-[ภาษาไทย (แบบย่อ) อยู่ด้านล่าง](#ภาษาไทย-แบบย่อ)
+[ภาษาไทยอยู่ด้านล่าง](#ภาษาไทย)
 
 ---
 
-## Quick Install (1-Line — Mac / Windows / Linux)
+## ⚡ Quick Install (Mac / Windows / Linux)
 
-### Default: Auto Background Mode (Recommended)
-Runs automatically on every non-English prompt without needing to type `/pdistill` each time:
+### Default — Auto Background Mode (Recommended)
+Runs automatically on every prompt without needing `/pdistill`:
 
 ```bash
 npx prompt-distill-skill
 ```
 
-### Manual Mode: On-Demand Only (`/pdistill`)
-Same package — add `--manual` if you only want it to run when you explicitly type `/pdistill`:
-
+### Manual Mode — Run Only on `/pdistill`
 ```bash
 npx prompt-distill-skill --manual
 ```
 
-<details>
-<summary>Other install methods (<code>uvx</code>, <code>curl</code>, <code>PowerShell</code>, <code>--only</code>)</summary>
-
+### Other Install Methods
 ```bash
-# Python uvx (macOS / Linux / Windows — no Node.js required)
-uvx --from git+https://github.com/sufarwee/prompt-distill pdistill-install
-uvx --from git+https://github.com/sufarwee/prompt-distill pdistill-install --manual
-
-# macOS / Linux (no Node.js / uv required)
-curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash
-
-# Windows PowerShell (no Node.js / uv required)
-irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex
-
-# Install specific CLIs only
-npx prompt-distill-skill --only=claude,agy,opencode
+uvx --from git+https://github.com/sufarwee/prompt-distill pdistill-install   # Python uvx
+curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash   # macOS/Linux
+irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex         # Windows
+npx prompt-distill-skill --only=claude,agy,opencode                          # Specific CLIs
 ```
-
-</details>
 
 ---
 
@@ -61,7 +47,6 @@ npx prompt-distill-skill --only=claude,agy,opencode
 
 ## What You Get After Installing
 
-Running the installer sets up everything cleanly (without touching `docs/`):
 - **Central Config:** `~/.pdistill/config.json` (shared across all CLIs; default `level: "L1"`, `trigger_mode: "auto"`).
 - **Skills (`SKILL.md` + `distill.py`):**
   - Claude Code → `~/.claude/skills/pdistill`
@@ -71,13 +56,13 @@ Running the installer sets up everything cleanly (without touching `docs/`):
   - Qwen CLI → `~/.qwen/skills/pdistill`
   - DeepSeek Harness (`dsh`) → `~/.dsh/skills/pdistill`
 - **Auto-Trigger Rules:** Appends `<!-- PDISTILL_AUTO_RULE -->` idempotently to `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, and `QWEN.md`.
-- **Stats & History Logs:** Automatically tracks cumulative token savings in `~/.pdistill/stats.json` and `~/.pdistill/history.jsonl`.
+- **Stats & History Logs:** Tracks cumulative token savings in `~/.pdistill/stats.json` and `~/.pdistill/history.jsonl`.
 
 ---
 
 ## Core Feature: Save Tokens Across All Languages (How It Works)
 
-1. **Universal Language → Technical English:** Non-English languages (like Thai, CJK, etc.) consume 2–3× more tokens than English. `pdistill` translates **any non-English prompt** into concise technical English before your main coding model sees it.
+1. **Universal Language → Technical English:** Non-English languages consume 2–3× more tokens than English. `pdistill` translates **any non-English prompt** into concise technical English before your main coding model sees it.
 2. **Cache-Safe Lite Sub-Process (Never Switches `/model`):**
    - On **Claude Code** (e.g. `/model opusplan` where Opus plans and Sonnet codes), switching models invalidates Anthropic's Prompt Cache. `pdistill` **never runs `/model`** — it spawns **`haiku`** in an isolated sub-process (`claude -p --model haiku`) to translate and condense your prompt first.
    - On **Antigravity (`agy`)**, it delegates to **`flash-lite`** (with **`flash`** fallback).
@@ -126,7 +111,6 @@ Copy the prompt from [`APP_PROMPT.md`](APP_PROMPT.md) into **ChatGPT → Setting
 Edit `~/.pdistill/config.json` (global settings), `~/.claude/skills/pdistill/SKILL.md` (Claude Code), or `~/.gemini/config/skills/pdistill/SKILL.md` (Antigravity).
 
 ### Uninstall
-Remove installed skill directories and `~/.pdistill` config:
 ```bash
 # macOS / Linux
 rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill
@@ -139,25 +123,84 @@ Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$
 
 ---
 
-## ภาษาไทย (แบบย่อ)
+## ภาษาไทย
 
-- **รองรับทุกภาษา:** แปลและย่อ Prompt จากภาษาไทย (หรือภาษาอื่นๆ) เป็นภาษาอังกฤษเชิงเทคนิคที่กระชับก่อนส่งให้โมเดลหลัก ช่วยลด Token ได้ ~50–80% พร้อมแสดงแถบ **`%` ที่ประหยัดได้** ทุกครั้ง
-- **ประหยัด Token โดยไม่สลับโมเดลหลัก:** ใน **Claude Code** (เช่น `/model opusplan`) ระบบจะ**ไม่เปลี่ยนโมเดลหลัก** เพื่อรักษา Prompt Cache แต่จะเรียก **`haiku`** มาทำงานย่อยผ่าน sub-process แยก (และใช้ **`flash-lite`** ใน **Antigravity (`agy`)**)
-- **ติดตั้ง 1 บรรทัด (Mac / Windows / Linux):**
-  - **แบบ Auto (ค่าเริ่มต้น — ทำงานเบื้องหลังทุกครั้งโดยไม่ต้องพิมพ์ `/pdistill`):**
-    ```bash
-    npx prompt-distill-skill
-    ```
-  - **แบบ Manual (ทำงานเฉพาะตอนพิมพ์ `/pdistill`):**
-    ```bash
-    npx prompt-distill-skill --manual
-    ```
-- **ตัวเลือกเสริม (บีบอัดอย่างเดียว — ภาษาเดิม เน้นใจความหลัก):**
-  - พิมพ์ `/pdistill target same` เพื่อย่อคำในภาษาเดิมโดยไม่ต้องแปลเป็น EN (ปรับระดับ `L0–L3` ได้เหมือนเดิม โดยทุกระดับจะยังคงใจความหลักครบถ้วน)
-  - พิมพ์ `/pdistill target en` เพื่อกลับไปโหมดแปลเป็น EN + ย่อ (ค่าเริ่มต้น)
-- **สิ่งที่ได้หลังติดตั้ง:** ไฟล์ตั้งค่ากลาง `~/.pdistill/config.json`, Skill สำหรับ `claude`, `agy`, `opencode`, `codex`, `qwen`, `dsh`, กฎ Auto-Trigger และตัวเก็บสถิติสะสม (`-s` ดูยอดประหยัด, `-log` ดูประวัติย้อนหลัง, `-h` ดูวิธีใช้)
-- **แอป ChatGPT & Gemini (Mac / Web):** ก๊อปปี้ข้อความจาก [`APP_PROMPT.md`](APP_PROMPT.md) ไปวางใน Custom Instructions / Gem แล้วพิมพ์ `/pdistill <ข้อความ>` ได้เลย
-- **ถอนการติดตั้ง (Uninstall):** ลบโฟลเดอร์ `~/.pdistill` และ `skills/pdistill` ของแต่ละ CLI (และลบบล็อก `<!-- PDISTILL_AUTO_RULE -->` ใน `CLAUDE.md` / `GEMINI.md` / `AGENTS.md` / `QWEN.md` ตามคำสั่งด้านบน)
+> **ประหยัด Token โดยไม่สลับโมเดลหลัก — รองรับทุกภาษา**  
+> ออกแบบมาเพื่อ **Claude Code** เป็นหลัก และรองรับ **Antigravity (`agy`)**, **OpenCode**, **Codex CLI**, **Qwen CLI**, **DeepSeek Harness (`dsh`)** รวมถึง **แอป ChatGPT และ Gemini (macOS / Web)**
+
+### ⚡ ติดตั้งใน 1 บรรทัด (Mac / Windows / Linux)
+
+#### ค่าเริ่มต้น — ทำงานเบื้องหลังอัตโนมัติ (แนะนำ)
+พิมพ์ภาษาไทย (หรือภาษาอื่น) ได้ทันทีโดยไม่ต้องพิมพ์ `/pdistill` นำหน้าทุกครั้ง:
+
+```bash
+npx prompt-distill-skill
+```
+
+#### แบบ Manual — ทำงานเฉพาะตอนพิมพ์ `/pdistill`
+```bash
+npx prompt-distill-skill --manual
+```
+
+#### วิธีติดตั้งอื่นๆ
+```bash
+uvx --from git+https://github.com/sufarwee/prompt-distill pdistill-install   # Python uvx
+curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash   # macOS/Linux
+irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex         # Windows
+npx prompt-distill-skill --only=claude,agy,opencode                          # เลือกเฉพาะ CLI
+```
+
+### ตัวอย่างการใช้งาน (Claude Code & Antigravity `agy` CLI)
+
+#### Claude Code (`/model opusplan` + `haiku` sub-process)
+![Claude Code pdistill Preview](docs/assets/claude-code-preview.png)
+
+#### Antigravity (`agy` CLI + `flash-lite` & `-s` stats)
+![Antigravity agy CLI pdistill Preview](docs/assets/agy-cli-preview.png)
+
+### ติดตั้งแล้วได้อะไรบ้าง?
+- **ไฟล์ตั้งค่ากลาง:** `~/.pdistill/config.json` (ใช้ร่วมกันทุก CLI, ค่าเริ่มต้น `level: "L1"`, `trigger_mode: "auto"`)
+- **Skill (`SKILL.md` + `distill.py`):** ลงให้ครบทั้ง Claude Code (`~/.claude/skills/pdistill`), Antigravity (`~/.gemini/config/skills/pdistill` และ `~/.agents/skills/pdistill`), OpenCode (`~/.config/opencode/skills/pdistill`), Codex (`~/.codex/skills/pdistill`), Qwen (`~/.qwen/skills/pdistill`) และ DeepSeek Harness (`~/.dsh/skills/pdistill`)
+- **กฎ Auto-Trigger:** เพิ่ม `<!-- PDISTILL_AUTO_RULE -->` ใน `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, `QWEN.md`
+- **ระบบเก็บสถิติและประวัติ:** บันทึกยอดประหยัดสะสมใน `~/.pdistill/stats.json` และ `~/.pdistill/history.jsonl`
+
+### ฟีเจอร์หลัก: ประหยัด Token ได้อย่างไร?
+1. **รองรับทุกภาษา → อังกฤษเชิงเทคนิค:** ภาษาที่ไม่ใช่อังกฤษกิน Token มากกว่า 2–3 เท่า `pdistill` จะแปลและย่อให้กระชับก่อนส่งให้โมเดลหลัก
+2. **ไม่สลับโมเดลหลัก (รักษา Prompt Cache):** ใน **Claude Code** (เช่น `/model opusplan` ที่ Opus คิดและ Sonnet ทำ) ระบบจะ**ไม่ใช้ `/model` เปลี่ยนโมเดล** แต่เรียก **`haiku`** ผ่าน sub-process แยกมาแปล/ย่อให้ก่อน (และใช้ **`flash-lite`** ใน **Antigravity (`agy`)**)
+3. **แสดงแถบ `%` ประหยัด Token:** `⚡ pdistill [L1] ████████░░ -76% tokens (~142→34) • haiku (cache intact)`
+4. **ล็อกรูปภาพและแยกข้อย่อย:** คง `[Image #n]` / พาธไฟล์ไว้กับขั้นตอนเดิม และแยกคำสั่งหลายข้อที่คั่นด้วย `,` หรือ `.`
+
+### ระดับการบีบอัด (`L1` ค่าเริ่มต้น)
+| ระดับ | โหมด | รายละเอียด |
+| :--- | :--- | :--- |
+| **`L0`** | **แปลอย่างเดียว** | แปลเป็นอังกฤษเชิงเทคนิคตรงตัว ไม่ตัดรายละเอียด |
+| **`L1`** | **สั้นน้อย *(ค่าเริ่มต้น)*** | แปลและตัดคำฟุ่มเฟือย คงพาธไฟล์และเงื่อนไขครบ |
+| **`L2`** | **สั้นกลาง** | สรุปเป็น Bullet 3–5 ข้อ |
+| **`L3`** | **สั้นมาก** | บีบเหลือ 1–3 บรรทัด ประหยัด Token สูงสุด |
+
+### วิธีใช้งานและคำสั่งย่อย
+```text
+/pdistill <ข้อความ>          # สั่งย่อทันที (ใช้ได้ทั้งโหมด auto และ manual)
+/pdistill L0|L2|L3 <ข้อความ> # ระบุระดับเฉพาะครั้งนั้น
+/pdistill set L0|L1|L2|L3   # ตั้งค่าระดับถาวรใน ~/.pdistill/config.json (คงใจความหลักเสมอ)
+/pdistill target en|same    # en = แปล EN + ย่อ (ค่าเริ่มต้น) | same = บีบอัดอย่างเดียว (ภาษาเดิม เน้นใจความหลัก)
+/pdistill auto | manual     # สลับระหว่างโหมดอัตโนมัติ กับ เรียกเฉพาะ /pdistill
+/pdistill stats | log       # ดูยอดประหยัดสะสม หรือ ประวัติล่าสุด
+raw: <ข้อความ>               # ข้าม pdistill เฉพาะข้อความนี้
+```
+
+ดูสถิติและประวัติใน Terminal:
+```bash
+python3 ~/.claude/skills/pdistill/scripts/distill.py -s           # ยอดประหยัดสะสม + bar
+python3 ~/.claude/skills/pdistill/scripts/distill.py -log         # ประวัติ 10 รายการล่าสุด
+python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline # แสดง 1 บรรทัดสำหรับ Status Bar
+python3 ~/.claude/skills/pdistill/scripts/distill.py -h           # ดูคำสั่งทั้งหมด
+```
+
+### แอป ChatGPT & Gemini (macOS / Web) & การปรับแต่งเอง
+- **ChatGPT / Gemini:** ก๊อปปี้ข้อความจาก [`APP_PROMPT.md`](APP_PROMPT.md) ไปวางใน Custom Instructions หรือ Gem แล้วพิมพ์ `/pdistill <ข้อความ>`
+- **แก้ไข Skill เอง:** แก้ที่ `~/.pdistill/config.json`, `~/.claude/skills/pdistill/SKILL.md` (Claude Code) หรือ `~/.gemini/config/skills/pdistill/SKILL.md` (Antigravity)
+- **ถอนการติดตั้ง (Uninstall):** รันคำสั่งลบในหัวข้อ Uninstall ด้านบนได้เลยครับ
 
 ---
 
