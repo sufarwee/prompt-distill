@@ -125,6 +125,18 @@ Copy the prompt from [`APP_PROMPT.md`](APP_PROMPT.md) into **ChatGPT → Setting
 ### Customize Yourself
 Edit `~/.pdistill/config.json` (global settings), `~/.claude/skills/pdistill/SKILL.md` (Claude Code), or `~/.gemini/config/skills/pdistill/SKILL.md` (Antigravity).
 
+### Uninstall
+Remove installed skill directories and `~/.pdistill` config:
+```bash
+# macOS / Linux
+rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill
+```
+```powershell
+# Windows (PowerShell)
+Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$HOME\.gemini\config\skills\pdistill","$HOME\.agents\skills\pdistill","$HOME\.config\opencode\skills\pdistill","$HOME\.codex\skills\pdistill","$HOME\.qwen\skills\pdistill","$HOME\.dsh\skills\pdistill" -ErrorAction SilentlyContinue
+```
+*(Optionally remove the `<!-- PDISTILL_AUTO_RULE -->` section from `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, or `QWEN.md`.)*
+
 ---
 
 ## ภาษาไทย (แบบย่อ)
@@ -145,6 +157,7 @@ Edit `~/.pdistill/config.json` (global settings), `~/.claude/skills/pdistill/SKI
   - พิมพ์ `/pdistill target en` เพื่อกลับไปโหมดแปลเป็น EN + ย่อ (ค่าเริ่มต้น)
 - **สิ่งที่ได้หลังติดตั้ง:** ไฟล์ตั้งค่ากลาง `~/.pdistill/config.json`, Skill สำหรับ `claude`, `agy`, `opencode`, `codex`, `qwen`, `dsh`, กฎ Auto-Trigger และตัวเก็บสถิติสะสม (`-s` ดูยอดประหยัด, `-log` ดูประวัติย้อนหลัง, `-h` ดูวิธีใช้)
 - **แอป ChatGPT & Gemini (Mac / Web):** ก๊อปปี้ข้อความจาก [`APP_PROMPT.md`](APP_PROMPT.md) ไปวางใน Custom Instructions / Gem แล้วพิมพ์ `/pdistill <ข้อความ>` ได้เลย
+- **ถอนการติดตั้ง (Uninstall):** ลบโฟลเดอร์ `~/.pdistill` และ `skills/pdistill` ของแต่ละ CLI (และลบบล็อก `<!-- PDISTILL_AUTO_RULE -->` ใน `CLAUDE.md` / `GEMINI.md` / `AGENTS.md` / `QWEN.md` ตามคำสั่งด้านบน)
 
 ---
 
