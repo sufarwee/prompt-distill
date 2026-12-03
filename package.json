@@ -1,0 +1,28 @@
+{
+  "name": "prompt-distill",
+  "version": "1.2.0",
+  "description": "Auto-translate and compress Thai & non-English prompts into crisp technical English via lite sub-process models for Claude Code, Antigravity (agy), OpenCode, Codex CLI, Qwen CLI, and DeepSeek Harness.",
+  "bin": {
+    "prompt-distill": "./bin/install.js",
+    "pdistill-install": "./bin/install.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sufarwee/prompt-distill.git"
+  },
+  "keywords": [
+    "claude-code",
+    "opencode",
+    "antigravity",
+    "agy",
+    "codex-cli",
+    "qwen-cli",
+    "deepseek-harness",
+    "prompt-compression",
+    "prompt-distill",
+    "skill",
+    "ai-agent"
+  ],
+  "author": "SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist",
+  "license": "Apache-2.0"
+}

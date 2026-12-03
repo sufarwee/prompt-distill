@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prompt-distill"
+version = "1.2.0"
+description = "Auto-translate and compress Thai & non-English prompts into crisp technical English via lite sub-process models for Claude Code, Antigravity (agy), OpenCode, Codex CLI, Qwen CLI, and DeepSeek Harness."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist" }
+]
+
+[project.urls]
+Homepage = "https://github.com/sufarwee/prompt-distill"
+Repository = "https://github.com/sufarwee/prompt-distill"
+
+[project.scripts]
+pdistill-install = "pdistill_skill.install:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

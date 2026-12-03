@@ -1,0 +1,15 @@
+{
+  "level": "L1",
+  "trigger_mode": "auto",
+  "source_lang": "auto",
+  "target_lang": "en",
+  "claude_translate_model": "haiku",
+  "agy_translate_model": "flash-lite",
+  "agy_fallback_model": "flash",
+  "opencode_translate_model": "auto-lite",
+  "codex_translate_model": "auto-lite",
+  "qwen_translate_model": "auto-lite",
+  "dsh_translate_model": "auto-lite",
+  "preserve_images": true,
+  "split_clauses": true
+}
