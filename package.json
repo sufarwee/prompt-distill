@@ -1,10 +1,10 @@
 {
-  "name": "prompt-distill",
+  "name": "prompt-distill-skill",
   "version": "1.12.1",
   "description": "Auto-translate and compress Thai & non-English prompts into crisp technical English via lite sub-process models for Claude Code, Antigravity (agy), OpenCode, Codex CLI, Qwen CLI, and DeepSeek Harness.",
   "bin": {
-    "prompt-distill": "./bin/install.js",
-    "pdistill-install": "./bin/install.js"
+    "prompt-distill-skill": "./bin/install.js",
+    "pdistill-skill": "./bin/install.js"
   },
   "files": [
     "bin/",

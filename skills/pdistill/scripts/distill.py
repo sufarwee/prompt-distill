@@ -13,11 +13,18 @@ CONFIG_PATH = os.path.join(PDISTILL_DIR, "config.json")
 STATS_PATH = os.path.join(PDISTILL_DIR, "stats.json")
 HISTORY_PATH = os.path.join(PDISTILL_DIR, "history.jsonl")
 
-LEVEL_PROMPTS = {
+LEVEL_PROMPTS_EN = {
     "L0": "Translate accurately into technical English ONLY. Do not omit any detail or sub-task.",
     "L1": "Translate into crisp technical English with light compression. Keep all file paths, edge cases, and sub-tasks.",
     "L2": "Translate and compress into 3-5 concise technical English bullet points (Goal, Steps, Constraints).",
     "L3": "Distill into 1-3 ultra-compact imperative English lines for maximum token efficiency.",
+}
+
+LEVEL_PROMPTS_SAME = {
+    "L0": "Keep the exact original language (DO NOT translate to English). Preserve the core intent and all details unchanged.",
+    "L1": "Keep the exact original language (DO NOT translate to English). Compress lightly while ALWAYS preserving the core intent, file paths, edge cases, and sub-tasks.",
+    "L2": "Keep the exact original language (DO NOT translate to English). Compress into 3-5 concise bullet points while ALWAYS preserving the core intent (Goal, Steps, Constraints).",
+    "L3": "Keep the exact original language (DO NOT translate to English). Distill into 1-3 ultra-compact lines while ALWAYS preserving the core intent and main action.",
 }
 
 
@@ -154,8 +161,9 @@ def main():
 
     cfg = load_config()
     level = cfg.get("level", "L1").upper()
+    target_lang = cfg.get("target_lang", "en").lower()
     model = cfg.get("claude_translate_model", "haiku")
-    if args and args[0].upper() in LEVEL_PROMPTS:
+    if args and args[0].upper() in LEVEL_PROMPTS_EN:
         level = args[0].upper()
         args = args[1:]
 
@@ -167,10 +175,12 @@ def main():
         show_help()
         sys.exit(1)
 
-    rule = LEVEL_PROMPTS.get(level, LEVEL_PROMPTS["L1"])
+    prompts = LEVEL_PROMPTS_SAME if target_lang == "same" else LEVEL_PROMPTS_EN
+    rule = prompts.get(level, prompts["L1"])
+    out_rule = "Output ONLY the final compressed prompt in the original language" if target_lang == "same" else "Output ONLY the final English prompt"
     meta = f"""{rule}
 Strict Rules:
-- Output ONLY the final English prompt (no intro, no markdown fences).
+- {out_rule} (no intro, no markdown fences).
 - Keep every image tag/path ([Image #n], file paths) anchored to its exact step.
 - Split multi-clause tasks separated by ',' or '.' into numbered steps.
 - Append: 'Constraints: No git commands; preserve existing UI/colors/styles.'

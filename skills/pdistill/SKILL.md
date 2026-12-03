@@ -11,7 +11,7 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
   - `level`: `"L0"` | `"L1"` | `"L2"` | `"L3"` (default: `"L1"`)
   - `trigger_mode`: `"auto"` | `"manual"` (default: `"auto"`)
   - `source_lang`: `"auto"` | `"th"` | `"non-en"` (default: `"auto"`)
-  - `target_lang`: `"en"`
+  - `target_lang`: `"en"` | `"same"` (default: `"en"`; `"same"` = compress in original language without translating to EN, always preserving core intent across all levels `L0`–`L3`)
   - `claude_translate_model`: `"haiku"`
   - `agy_translate_model`: `"flash-lite"` (fallback: `"flash"`)
   - `opencode_translate_model`: `"auto-lite"`
@@ -22,6 +22,7 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
   - `/pdistill set L0|L1|L2|L3` -> Update `level` in `~/.pdistill/config.json` and confirm in 1 line.
   - `/pdistill auto` | `/pdistill manual` -> Switch `trigger_mode` between automatic non-English trigger and `/pdistill`-only mode.
   - `/pdistill lang auto|th` -> Update `source_lang` in `~/.pdistill/config.json` and confirm in 1 line.
+  - `/pdistill target en|same` -> Update `target_lang` in `~/.pdistill/config.json` (`en` = translate to EN + compress [default]; `same` = compress in original language without translating to EN).
   - `/pdistill status` -> Print active `level`, `trigger_mode`, and lite sub-process model settings in 1 line.
   - `/pdistill stats` (`-s`) -> Run `python3 ~/.claude/skills/pdistill/scripts/distill.py -s` (or read `~/.pdistill/stats.json`) to show cumulative token savings.
   - `/pdistill log` (`-log`) -> Run `python3 ~/.claude/skills/pdistill/scripts/distill.py -log` to show recent distill history.

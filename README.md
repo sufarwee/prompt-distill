@@ -17,14 +17,14 @@
 Runs automatically on every non-English prompt without needing to type `/pdistill` each time:
 
 ```bash
-npx github:sufarwee/prompt-distill
+npx prompt-distill-skill
 ```
 
 ### Manual Mode: On-Demand Only (`/pdistill`)
-Same repo — add `--manual` if you only want it to run when you explicitly type `/pdistill`:
+Same package — add `--manual` if you only want it to run when you explicitly type `/pdistill`:
 
 ```bash
-npx github:sufarwee/prompt-distill --manual
+npx prompt-distill-skill --manual
 ```
 
 <details>
@@ -42,7 +42,7 @@ curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/instal
 irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex
 
 # Install specific CLIs only
-npx github:sufarwee/prompt-distill --only=claude,agy,opencode
+npx prompt-distill-skill --only=claude,agy,opencode
 ```
 
 </details>
@@ -104,7 +104,8 @@ Running the installer sets up everything cleanly (without touching `docs/`):
 ```text
 /pdistill <prompt>          # Run immediately (works in both auto & manual modes)
 /pdistill L0|L2|L3 <prompt> # Override compression level for one prompt
-/pdistill set L0|L1|L2|L3   # Set default level in ~/.pdistill/config.json
+/pdistill set L0|L1|L2|L3   # Set default level in ~/.pdistill/config.json (core intent always preserved)
+/pdistill target en|same    # en = translate to EN + compress (default) | same = compress only (original language, core intent preserved)
 /pdistill auto | manual     # Switch between auto background mode and /pdistill-only
 /pdistill stats | log       # View cumulative savings or recent history
 raw: <prompt>               # Bypass pdistill for a single message
@@ -133,12 +134,15 @@ Edit `~/.pdistill/config.json` (global settings), `~/.claude/skills/pdistill/SKI
 - **ติดตั้ง 1 บรรทัด (Mac / Windows / Linux):**
   - **แบบ Auto (ค่าเริ่มต้น — ทำงานเบื้องหลังทุกครั้งโดยไม่ต้องพิมพ์ `/pdistill`):**
     ```bash
-    npx github:sufarwee/prompt-distill
+    npx prompt-distill-skill
     ```
   - **แบบ Manual (ทำงานเฉพาะตอนพิมพ์ `/pdistill`):**
     ```bash
-    npx github:sufarwee/prompt-distill --manual
+    npx prompt-distill-skill --manual
     ```
+- **ตัวเลือกเสริม (บีบอัดอย่างเดียว — ภาษาเดิม เน้นใจความหลัก):**
+  - พิมพ์ `/pdistill target same` เพื่อย่อคำในภาษาเดิมโดยไม่ต้องแปลเป็น EN (ปรับระดับ `L0–L3` ได้เหมือนเดิม โดยทุกระดับจะยังคงใจความหลักครบถ้วน)
+  - พิมพ์ `/pdistill target en` เพื่อกลับไปโหมดแปลเป็น EN + ย่อ (ค่าเริ่มต้น)
 - **สิ่งที่ได้หลังติดตั้ง:** ไฟล์ตั้งค่ากลาง `~/.pdistill/config.json`, Skill สำหรับ `claude`, `agy`, `opencode`, `codex`, `qwen`, `dsh`, กฎ Auto-Trigger และตัวเก็บสถิติสะสม (`-s` ดูยอดประหยัด, `-log` ดูประวัติย้อนหลัง, `-h` ดูวิธีใช้)
 - **แอป ChatGPT & Gemini (Mac / Web):** ก๊อปปี้ข้อความจาก [`APP_PROMPT.md`](APP_PROMPT.md) ไปวางใน Custom Instructions / Gem แล้วพิมพ์ `/pdistill <ข้อความ>` ได้เลย
 
