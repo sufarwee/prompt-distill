@@ -9,13 +9,11 @@
 > Automatically translates **any non-English prompt** (Thai, Japanese, Korean, Chinese, Vietnamese, Spanish, etc.) into crisp technical English in the background via an isolated lite sub-process (`haiku` / `flash-lite`) — keeping your main model (e.g. `/model opusplan`) & Prompt Cache 100% intact.
 
 **Author:** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
-**Repo:** https://github.com/sufarwee/prompt-distill • **License:** Apache-2.0
-
-[ภาษาไทยอยู่ด้านล่าง](#ภาษาไทย)
+**Repo:** https://github.com/sufarwee/prompt-distill • **License:** Apache-2.0 &nbsp;|&nbsp; [ภาษาไทยอยู่ด้านล่าง](#ภาษาไทย)
 
 ---
 
-## ⚡ Quick Install (Mac / Windows / Linux)
+## Quick Install (Mac / Windows / Linux)
 
 ### Default — Auto Background Mode (Recommended)
 Runs automatically on every prompt without needing `/pdistill`:
@@ -132,7 +130,7 @@ Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$
 > **ประหยัด Token โดยไม่สลับโมเดลหลัก — รองรับทุกภาษา**  
 > ออกแบบมาเพื่อ **Claude Code** เป็นหลัก และรองรับ **Antigravity (`agy`)**, **OpenCode**, **Codex CLI**, **Qwen CLI**, **DeepSeek Harness (`dsh`)** รวมถึง **แอป ChatGPT และ Gemini (macOS / Web)**
 
-### ⚡ ติดตั้งใน 1 บรรทัด (Mac / Windows / Linux)
+### ติดตั้งใน 1 บรรทัด (Mac / Windows / Linux)
 
 #### ค่าเริ่มต้น — ทำงานเบื้องหลังอัตโนมัติ (แนะนำ)
 พิมพ์ภาษาไทย (หรือภาษาอื่น) ได้ทันทีโดยไม่ต้องพิมพ์ `/pdistill` นำหน้าทุกครั้ง:
