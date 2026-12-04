@@ -1,0 +1,41 @@
+name: Packaging & Installer Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Verify Python syntax & CLI flags
+        run: |
+          python3 -m py_compile src/pdistill_skill/install.py skills/pdistill/scripts/distill.py
+          python3 skills/pdistill/scripts/distill.py -h
+          TMP_PY=$(mktemp -d)
+          HOME="$TMP_PY" python3 src/pdistill_skill/install.py
+          HOME="$TMP_PY" python3 src/pdistill_skill/install.py --manual --only=claude,agy
+          grep -q '"trigger_mode": "manual"' "$TMP_PY/.pdistill/config.json"
+
+      - name: Verify Node.js installer & npm package
+        run: |
+          TMP_JS=$(mktemp -d)
+          HOME="$TMP_JS" node bin/install.js
+          test -f "$TMP_JS/.claude/skills/pdistill/SKILL.md"
+          test -f "$TMP_JS/.gemini/config/skills/pdistill/SKILL.md"
+          test -f "$TMP_JS/.pdistill/config.json"
+          npm pack --dry-run

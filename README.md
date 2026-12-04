@@ -1,5 +1,9 @@
 # PromptDistill (`/pdistill`)
 
+[![Packaging & Installer Check](https://github.com/sufarwee/prompt-distill/actions/workflows/check.yml/badge.svg)](https://github.com/sufarwee/prompt-distill/actions/workflows/check.yml)
+[![npm version](https://img.shields.io/npm/v/prompt-distill-skill.svg)](https://www.npmjs.com/package/prompt-distill-skill)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
 > **Save Tokens Without Switching Your Model — Works Across All Languages.**  
 > Built primarily for **Claude Code** and compatible with **Antigravity (`agy`)**, **OpenCode**, **Codex CLI**, **Qwen CLI**, **DeepSeek Harness (`dsh`)**, plus **ChatGPT & Gemini apps (macOS / Web)**.  
 > Automatically translates **any non-English prompt** (Thai, Japanese, Korean, Chinese, Vietnamese, Spanish, etc.) into crisp technical English in the background via an isolated lite sub-process (`haiku` / `flash-lite`) — keeping your main model (e.g. `/model opusplan`) & Prompt Cache 100% intact.
