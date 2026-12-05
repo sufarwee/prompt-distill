@@ -46,48 +46,102 @@ def main():
         print("[ERROR] Could not locate skills/pdistill directory.")
         sys.exit(1)
 
+    dsh_skill_dirs = [os.path.join(home, ".dsh", "skills", "pdistill")]
+    dsh_rule_files = [os.path.join(home, ".dsh", "AGENTS.md")]
+    if sys.platform == "darwin":
+        mac_dsh = os.path.join(home, "Library", "Application Support", "DeepSeek Harness")
+        if os.path.isdir(mac_dsh):
+            dsh_skill_dirs.append(os.path.join(mac_dsh, "skills", "pdistill"))
+            dsh_rule_files.append(os.path.join(mac_dsh, "AGENTS.md"))
+    elif os.name == "nt":
+        appdata = os.environ.get("APPDATA", "")
+        win_dsh = os.path.join(appdata, "DeepSeek Harness") if appdata else ""
+        if win_dsh and os.path.isdir(win_dsh):
+            dsh_skill_dirs.append(os.path.join(win_dsh, "skills", "pdistill"))
+            dsh_rule_files.append(os.path.join(win_dsh, "AGENTS.md"))
+
     targets = {
         "claude": {
             "label": "Claude Code",
             "skill_dirs": [os.path.join(home, ".claude", "skills", "pdistill")],
-            "rule_file": os.path.join(home, ".claude", "CLAUDE.md"),
+            "rule_files": [os.path.join(home, ".claude", "CLAUDE.md")],
         },
         "agy": {
-            "label": "Antigravity (agy)",
+            "label": "Antigravity (agy CLI)",
             "skill_dirs": [
                 os.path.join(home, ".gemini", "config", "skills", "pdistill"),
                 os.path.join(home, ".agents", "skills", "pdistill"),
             ],
-            "rule_file": os.path.join(home, ".gemini", "GEMINI.md"),
+            "rule_files": [os.path.join(home, ".gemini", "GEMINI.md")],
+        },
+        "gemini": {
+            "label": "Gemini CLI",
+            "skill_dirs": [os.path.join(home, ".gemini", "skills", "pdistill")],
+            "rule_files": [os.path.join(home, ".gemini", "GEMINI.md")],
         },
         "opencode": {
             "label": "OpenCode",
             "skill_dirs": [os.path.join(home, ".config", "opencode", "skills", "pdistill")],
-            "rule_file": os.path.join(home, ".config", "opencode", "AGENTS.md"),
+            "rule_files": [os.path.join(home, ".config", "opencode", "AGENTS.md")],
         },
         "codex": {
             "label": "Codex CLI",
             "skill_dirs": [os.path.join(home, ".codex", "skills", "pdistill")],
-            "rule_file": os.path.join(home, ".codex", "AGENTS.md"),
+            "rule_files": [os.path.join(home, ".codex", "AGENTS.md")],
+        },
+        "jcode": {
+            "label": "JCode CLI",
+            "skill_dirs": [os.path.join(home, ".jcode", "skills", "pdistill")],
+            "rule_files": [os.path.join(home, ".jcode", "AGENTS.md")],
         },
         "qwen": {
-            "label": "Qwen CLI",
+            "label": "Qwen CLI (Alibaba Cloud)",
             "skill_dirs": [os.path.join(home, ".qwen", "skills", "pdistill")],
-            "rule_file": os.path.join(home, ".qwen", "QWEN.md"),
+            "rule_files": [os.path.join(home, ".qwen", "QWEN.md")],
         },
         "dsh": {
-            "label": "DeepSeek Harness (dsh)",
-            "skill_dirs": [os.path.join(home, ".dsh", "skills", "pdistill")],
-            "rule_file": os.path.join(home, ".dsh", "AGENTS.md"),
+            "label": "DeepSeek Harness App (Mac/Win) & CLI",
+            "skill_dirs": dsh_skill_dirs,
+            "rule_files": dsh_rule_files,
+        },
+        "glm": {
+            "label": "GLM CLI (Zhipu)",
+            "skill_dirs": [os.path.join(home, ".glm", "skills", "pdistill")],
+            "rule_files": [os.path.join(home, ".glm", "AGENTS.md")],
+        },
+        "kimi": {
+            "label": "Kimi CLI (Moonshot)",
+            "skill_dirs": [os.path.join(home, ".kimi", "skills", "pdistill")],
+            "rule_files": [os.path.join(home, ".kimi", "AGENTS.md")],
+        },
+        "aider": {
+            "label": "Aider CLI",
+            "skill_dirs": [os.path.join(home, ".aider", "skills", "pdistill")],
+            "rule_files": [os.path.join(home, ".aider", "CONVENTIONS.md")],
+        },
+        "warp": {
+            "label": "Warp CLI",
+            "skill_dirs": [os.path.join(home, ".warp", "skills", "pdistill")],
+            "rule_files": [os.path.join(home, ".warp", "AGENTS.md")],
+        },
+        "trae": {
+            "label": "Trae (ByteDance)",
+            "skill_dirs": [os.path.join(home, ".trae", "skills", "pdistill")],
+            "rule_files": [os.path.join(home, ".trae", "AGENTS.md")],
         },
     }
 
     if "--help" in sys.argv[1:] or "-h" in sys.argv[1:]:
-        print(f"Usage: pdistill-install [--manual] [--only={','.join(targets.keys())}]")
+        print(
+            f"Usage: pdistill-install [--manual] [--output-translate] "
+            f"[--only={','.join(targets.keys())}]"
+        )
         sys.exit(0)
 
     is_manual = "--manual" in sys.argv[1:]
     is_auto = "--auto" in sys.argv[1:]
+    enable_out = "--output-translate" in sys.argv[1:]
+    disable_out = "--no-output-translate" in sys.argv[1:]
     only_arg = next((a for a in sys.argv[1:] if a.startswith("--only=")), None)
     selected = (
         [s.strip().lower() for s in only_arg.replace("--only=", "").split(",") if s.strip()]
@@ -100,10 +154,13 @@ def main():
     os.makedirs(central_dir, exist_ok=True)
     if not os.path.exists(central_cfg):
         shutil.copy2(os.path.join(src_skill_dir, "config.json"), central_cfg)
-    if is_manual or is_auto:
+    if is_manual or is_auto or enable_out or disable_out:
         with open(central_cfg, "r", encoding="utf-8") as f:
             cfg = json.load(f)
-        cfg["trigger_mode"] = "manual" if is_manual else "auto"
+        if is_manual or is_auto:
+            cfg["trigger_mode"] = "manual" if is_manual else "auto"
+        if enable_out or disable_out:
+            cfg["output_translate"] = enable_out
         with open(central_cfg, "w", encoding="utf-8") as f:
             json.dump(cfg, f, indent=2, ensure_ascii=False)
             f.write("\n")
@@ -111,10 +168,13 @@ def main():
     marker = "<!-- PDISTILL_AUTO_RULE -->"
     rule_block = f"""{marker}
 ## pdistill Auto-Compression & Translation Rule
-- Read active settings from ~/.pdistill/config.json (default level: L1, trigger_mode: auto, source_lang: auto, target_lang: en).
+- Read active settings from ~/.pdistill/config.json (default level: L1, trigger_mode: auto, source_lang: auto, target_lang: en, output_translate: false).
 - When trigger_mode is "auto" and the user writes in Thai or any non-English language (unless prefixed with raw:), automatically invoke pdistill BEFORE executing code changes. When trigger_mode is "manual", run only on explicit /pdistill invocation.
 - Levels: L0=translate to technical EN only, L1=light EN compression (default), L2=medium EN compression (3-5 bullets), L3=ultra-compact EN (1-3 lines).
-- Sub-process Lite Delegation Only: NEVER switch the active session model (/model). Keep e.g. opusplan intact and delegate translation/compression to a lightweight sub-process only (claude_translate_model: "haiku" via sub-process on Claude Code to preserve Prompt Cache; agy_translate_model: "flash-lite" with "flash" fallback on Antigravity).
+- Sub-process Lite Delegation Only: NEVER switch the active session model (/model). Keep e.g. opusplan intact and delegate translation/compression to a lightweight sub-process only (claude_translate_model: "haiku" via sub-process on Claude Code to preserve Prompt Cache; agy_translate_model: "flash-lite" with "flash" fallback on Antigravity; or configured Chinese cloud provider such as Alibaba Cloud DashScope qwen-turbo, DeepSeek, Zhipu glm-4-flash, Moonshot, Volcengine, MiniMax, SiliconFlow).
+- Phase 2 Output Translation (toggleable via output_translate in ~/.pdistill/config.json):
+  - When output_translate is false (default): Distill input to EN, and instruct the primary model to reply directly in the user's original input language (e.g., Thai) without pdistill post-processing the output.
+  - When output_translate is true: Have the primary model respond strictly in English (EN), then use the smallest lite model to translate that English response literally into the user's conversation language (output_lang) WITHOUT summarizing or omitting any detail, code block, or path.
 - Preserve every inline image attachment, [Image #n], or image file path anchored directly to its corresponding step.
 - Split multi-clause instructions separated by "," or "." into numbered steps so nothing is dropped.
 - Show a 1-line token-savings bar after Distilled (EN): `⚡ pdistill [<level>] ███████░░░ -<pct>% tokens (~<raw>→<en>) • <lite_model> (cache intact)`.
@@ -128,7 +188,8 @@ def main():
             continue
         for d in t["skill_dirs"]:
             copy_dir(src_skill_dir, d)
-        append_rule_once(t["rule_file"], marker, rule_block)
+        for rf in t.get("rule_files", []):
+            append_rule_once(rf, marker, rule_block)
         print(f"[OK] {t['label']} -> {', '.join(t['skill_dirs'])}")
     active_mode = "manual (invoke via /pdistill)" if is_manual else "auto (runs automatically)"
     print(f"[OK] Central config -> {central_cfg}")

@@ -1,20 +1,485 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>PromptDistill (/pdistill) — Save Tokens Without Switching Models</title>
-    <style>
-      body { font-family: system-ui, -apple-system, sans-serif; background: #0d1117; color: #e6edf3; max-width: 820px; margin: 48px auto; padding: 0 20px; line-height: 1.6; }
-      code, pre { background: #161b22; border: 1px solid #30363d; border-radius: 8px; font-family: ui-monospace, monospace; }
-      pre { padding: 14px 18px; overflow-x: auto; }
-      a { color: #58a6ff; }
-    </style>
+    <meta
+      name="description"
+      content="PromptDistill (/pdistill) — Open-source CLI tool &amp; prompt engineering skill to auto-translate Thai, Arabic, Turkish, Russian, German, French, Vietnamese, Chinese, and Malay prompts into technical English and save tokens without breaking Prompt Cache. Works with Claude Code, Antigravity (agy CLI), OpenCode, Codex CLI, OpenAI CLI, Qwen CLI, Gemini App, Claude App, and ChatGPT App."
+    />
+    <meta
+      name="keywords"
+      content="pdistill, prompt-distill, cli tool, save token, savetoken, prompt-compression, prompt engineer, github tool, claude code, claudecode, opencode, agy cli, qwen cli, codex cli, openai cli, Gemini App, Claude App, ChatGPT App, แปล prompt ภาษาอังกฤษ อัตโนมัติ, ประหยัด token, ปรับ prompt อัตโนมัติ, ضغط الأوامر توفير التوكن, istem sıkıştırma token tasarrufu, сжатие промптов экономия токенов, Prompt-Komprimierung Token sparen, compression de prompt économiser des tokens, nén prompt tiết kiệm token, 提示词压缩 节省Token, mampat prompt jimat token"
+    />
+    <meta name="author" content="SufarweeDeDev" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#09090B" />
+    <link rel="canonical" href="https://sufarwee.github.io/prompt-distill/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sufarwee.github.io/prompt-distill/" />
+    <meta property="og:title" content="PromptDistill (/pdistill) — Save Tokens Without Switching Models" />
+    <meta
+      property="og:description"
+      content="Auto-translate and compress non-English prompts into technical English via isolated lite sub-processes. Built for Claude Code, agy CLI, OpenCode, Codex CLI, Qwen CLI, Gemini App, Claude App &amp; ChatGPT App."
+    />
+    <meta property="og:image" content="https://sufarwee.github.io/prompt-distill/assets/claude-code-preview.png" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PromptDistill (/pdistill) — Auto Prompt Compression CLI Tool" />
+    <meta
+      name="twitter:description"
+      content="Save up to 76% tokens across 10+ languages while keeping /model opusplan &amp; Prompt Cache intact."
+    />
+    <meta name="twitter:image" content="https://sufarwee.github.io/prompt-distill/assets/claude-code-preview.png" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "PromptDistill (/pdistill)",
+            "alternateName": ["pdistill", "prompt-distill-skill"],
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "macOS, Linux, Windows",
+            "softwareVersion": "1.12.4",
+            "license": "https://opensource.org/licenses/Apache-2.0",
+            "url": "https://sufarwee.github.io/prompt-distill/",
+            "downloadUrl": "https://www.npmjs.com/package/prompt-distill-skill",
+            "codeRepository": "https://github.com/sufarwee/prompt-distill",
+            "author": {
+              "@type": "Person",
+              "name": "SufarweeDeDev"
+            },
+            "description": "CLI tool and prompt engineering skill that automatically translates Thai, Arabic, Turkish, Russian, German, French, Vietnamese, Chinese, Malay, and other non-English prompts into crisp technical English via lite sub-process models (haiku, flash-lite) to save tokens without breaking Prompt Cache across Claude Code, Antigravity (agy), OpenCode, Codex CLI, Qwen CLI, Gemini App, Claude App, and ChatGPT App."
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How does PromptDistill (/pdistill) save tokens without breaking Prompt Cache?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Non-English prompts use 2-3x more tokens. Instead of switching your active /model (which invalidates Anthropic Prompt Cache), pdistill delegates translation and compression to an isolated lite sub-process (haiku on Claude Code, flash-lite on Antigravity agy CLI) before your main model executes."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I use pdistill in Gemini App, Claude App, and ChatGPT App?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Copy the APP_PROMPT.md system prompt into ChatGPT Custom Instructions, Gemini Gems (New Gem Instructions), or Claude Projects/Preferences to use /pdistill on macOS, Windows, and Web apps."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <script type="module" crossorigin src="./assets/index-UkPkL68Q.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-unL2ibl-.css">
   </head>
   <body>
-    <h1>PromptDistill (<code>/pdistill</code>)</h1>
-    <p>Auto-translate any non-English prompt into crisp technical English &amp; save tokens via lite sub-processes (<code>haiku</code> / <code>flash-lite</code>) — keeping your main model &amp; Prompt Cache intact.</p>
-    <pre><code>npx prompt-distill-skill</code></pre>
-    <p><a href="https://github.com/sufarwee/prompt-distill">View on GitHub</a> • By SufarweeDeDev</p>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a href="#" class="brand" aria-label="PromptDistill Home">
+          <svg class="brand-mark" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+          <span class="brand-name">pdistill</span>
+          <span class="brand-version">v1.12.4</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <a href="#flow">How It Works</a>
+          <a href="#connect">Ecosystem</a>
+          <a href="#levels">Levels</a>
+          <a href="#apps">Desktop Apps</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+
+        <div class="nav-actions">
+          <label for="lang-select" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Language</label>
+          <select id="lang-select" class="lang-select" aria-label="Select page language">
+            <option value="en" selected>English</option>
+            <option value="th">ภาษาไทย</option>
+            <option value="ar">العربية</option>
+            <option value="tr">Türkçe</option>
+            <option value="ru">Русский</option>
+            <option value="de">Deutsch</option>
+            <option value="fr">Français</option>
+            <option value="vi">Tiếng Việt</option>
+            <option value="zh">中文</option>
+            <option value="ms">Bahasa Melayu</option>
+          </select>
+          <a
+            href="https://github.com/sufarwee/prompt-distill"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="nav-link-quiet"
+          >
+            GitHub
+          </a>
+          <a href="#install" class="btn btn-primary">Install</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero: Prominent Installer + Real Terminal Previews -->
+      <section class="hero-section" id="install">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <h1 class="hero-title">
+              <span data-i18n="heroTitle1">Save tokens on every prompt</span>
+              <span class="text-muted" data-i18n="heroTitle2">without switching models</span>
+            </h1>
+            <p class="hero-subtitle" data-i18n="heroSubtitle">
+              Automatically translate and compress non-English prompts into crisp technical English using an isolated lite sub-process—preserving your main coding model and Prompt Cache.
+            </p>
+
+            <!-- Prominent Copyable Installer -->
+            <div class="install-panel">
+              <div class="install-row">
+                <div class="install-cmd">
+                  <span class="prompt-prefix">$</span>
+                  <code id="install-cmd-text">npx prompt-distill-skill</code>
+                </div>
+                <button type="button" class="copy-cta" id="copy-install-btn">Copy</button>
+              </div>
+              <div class="install-alts" role="tablist" aria-label="Install methods">
+                <span>Mode:</span>
+                <button type="button" class="alt-pill active" data-cmd="npx prompt-distill-skill">npx (auto)</button>
+                <button type="button" class="alt-pill" data-cmd="npx prompt-distill-skill --manual">--manual</button>
+                <button type="button" class="alt-pill" data-cmd="uvx --from git+https://github.com/sufarwee/prompt-distill pdistill-install">uvx</button>
+                <button type="button" class="alt-pill" data-cmd="curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash">curl</button>
+              </div>
+            </div>
+
+            <!-- Supported Languages Strip -->
+            <div class="lang-strip" aria-label="Supported languages">
+              <span class="lang-chip">ไทย</span>
+              <span class="lang-chip">العربية</span>
+              <span class="lang-chip">Türkçe</span>
+              <span class="lang-chip">Русский</span>
+              <span class="lang-chip">Deutsch</span>
+              <span class="lang-chip">Français</span>
+              <span class="lang-chip">Tiếng Việt</span>
+              <span class="lang-chip">中文</span>
+              <span class="lang-chip">Bahasa Melayu</span>
+            </div>
+          </div>
+
+          <!-- Real Terminal Screenshot Switcher -->
+          <div class="hero-media">
+            <div class="hero-terminal-frame">
+              <div class="frame-toolbar">
+                <div class="frame-tabs" role="tablist" aria-label="Real terminal previews">
+                  <button type="button" class="frame-tab active" data-preview="claude">Claude Code</button>
+                  <button type="button" class="frame-tab" data-preview="agy">Antigravity (agy CLI)</button>
+                </div>
+                <span class="frame-zoom-hint">Click image to zoom</span>
+              </div>
+              <img
+                id="hero-terminal-img"
+                class="hero-terminal-img"
+                src="./assets/claude-code-preview.png"
+                alt="Claude Code terminal running /pdistill with haiku sub-process while keeping /model opusplan cache intact"
+                width="1840"
+                height="960"
+              />
+              <div class="frame-caption" id="hero-terminal-caption">
+                Real session: /model opusplan (Opus plans, Sonnet executes) + haiku sub-process
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 1: Cache-Safe Sub-Process Flow (Diagram 1 - Dedicated to haiku/flash-lite + opusplan) -->
+      <section class="section-block reveal" id="flow">
+        <div class="container">
+          <div class="section-header-split">
+            <h2 class="section-title">
+              <span data-i18n="flowTitle1">Cache-safe sub-process</span>
+              <span class="text-muted" data-i18n="flowTitle2">for /model opusplan &amp; agy</span>
+            </h2>
+            <p class="section-lead" data-i18n="flowLead">
+              Switching models mid-session invalidates Prompt Cache. pdistill delegates translation to haiku (or flash-lite) in an isolated sub-process so Opus and Sonnet stay untouched.
+            </p>
+          </div>
+
+          <div class="iso-board" id="cache-flow-stage" aria-label="Isometric diagram of haiku sub-process and /model opusplan"></div>
+        </div>
+      </section>
+
+      <!-- Section 2: Multi-Target Ecosystem Hub (Diagram 2 - Dedicated to CLIs + Mac/PC/Web Apps) -->
+      <section class="section-block reveal" id="connect">
+        <div class="container">
+          <div class="section-header-split">
+            <h2 class="section-title">
+              <span data-i18n="hubTitle1">One config across CLIs</span>
+              <span class="text-muted" data-i18n="hubTitle2">and Mac / PC chat apps</span>
+            </h2>
+            <p class="section-lead" data-i18n="hubLead">
+              Connects seamlessly to Claude Code, agy CLI, OpenCode, Codex, and Qwen in your terminal—plus Gemini App, Claude App, and ChatGPT on Mac, PC, and Web.
+            </p>
+          </div>
+
+          <div class="iso-board" id="ecosystem-hub-stage" aria-label="Isometric hub connecting pdistill to CLIs and desktop AI apps"></div>
+        </div>
+      </section>
+
+      <!-- Section 3: Four Compression Levels -->
+      <section class="section-block reveal" id="levels">
+        <div class="container levels-layout">
+          <div class="levels-sidebar">
+            <h2 class="section-title">
+              <span data-i18n="levelsTitle1">Four compression levels</span>
+              <span class="text-muted" data-i18n="levelsTitle2">for any prompt length</span>
+            </h2>
+            <p class="section-lead" data-i18n="levelsBody" style="margin-top: 12px;">
+              Select a level below to preview how pdistill transforms a verbose prompt into token-efficient technical English.
+            </p>
+
+            <div class="levels-list" role="tablist" aria-label="Compression levels L0 to L3">
+              <button type="button" class="level-item" data-level="L0" role="tab" aria-selected="false">
+                <span class="level-code">L0</span>
+                <span class="level-meta">
+                  <strong>Translate only</strong>
+                  <span>Accurate technical English with zero omission</span>
+                </span>
+              </button>
+              <button type="button" class="level-item active" data-level="L1" role="tab" aria-selected="true">
+                <span class="level-code">L1</span>
+                <span class="level-meta">
+                  <strong>Light (Default)</strong>
+                  <span>Trims filler while keeping paths and edge cases</span>
+                </span>
+              </button>
+              <button type="button" class="level-item" data-level="L2" role="tab" aria-selected="false">
+                <span class="level-code">L2</span>
+                <span class="level-meta">
+                  <strong>Medium</strong>
+                  <span>Structured into 3 to 5 concise bullets</span>
+                </span>
+              </button>
+              <button type="button" class="level-item" data-level="L3" role="tab" aria-selected="false">
+                <span class="level-code">L3</span>
+                <span class="level-meta">
+                  <strong>Ultra</strong>
+                  <span>Distilled to 1 to 3 compact imperative lines</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="terminal-window" id="level-demo-output" aria-live="polite">
+            <div class="terminal-bar">
+              <div class="terminal-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <span class="terminal-title">pdistill · level <strong id="demo-level-badge">L1</strong></span>
+            </div>
+            <div class="terminal-content">
+              <div class="diff-block">
+                <span class="diff-label">Raw prompt (Thai)</span>
+                <p class="diff-raw">
+                  ช่วยเช็คไฟล์ src/auth.ts ให้หน่อยครับว่าทำไม refresh token ถึงหมดอายุเร็ว แล้วแก้บั๊กให้ด้วย จากนั้นรัน unit test เพื่อตรวจสอบ
+                </p>
+              </div>
+              <div class="diff-block">
+                <span class="diff-label">Distilled (English)</span>
+                <pre class="diff-en" id="demo-output-text"></pre>
+              </div>
+              <div class="diff-meter">
+                <div class="meter-track" aria-hidden="true">
+                  <div class="meter-fill" id="demo-meter-fill"></div>
+                </div>
+                <span class="meter-text" id="demo-savings-bar"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Desktop & Web Apps Showcase -->
+      <section class="section-block reveal" id="apps">
+        <div class="container">
+          <div class="section-header-split">
+            <h2 class="section-title">
+              <span>Gemini App, Claude App</span>
+              <span class="text-muted">and ChatGPT (Mac / PC)</span>
+            </h2>
+            <p class="section-lead">
+              Bring /pdistill outside the terminal with a single system prompt snippet.
+            </p>
+          </div>
+
+          <div class="app-showcase">
+            <figure class="shot-card" data-lightbox>
+              <img
+                src="./assets/pdistill-app-preview.png"
+                alt="Antigravity desktop app showing /pdistill slash command skill autocomplete"
+                loading="lazy"
+                width="1024"
+                height="790"
+              />
+              <figcaption>
+                <strong>Desktop App Skill</strong>
+                <span>Native <code>/pdistill</code> slash-command trigger</span>
+              </figcaption>
+            </figure>
+
+            <div class="app-prompt-panel">
+              <h3>Copy once for any desktop AI app</h3>
+              <p>
+                Paste <code>APP_PROMPT.md</code> into <strong>ChatGPT Custom Instructions</strong>, <strong>Gemini Gems</strong>, or <strong>Claude Projects</strong> on Mac, PC, or Web.
+              </p>
+              <pre class="code-snippet"><code>/pdistill &lt;prompt&gt;
+/pdistill L0|L2|L3 &lt;prompt&gt;
+raw: &lt;bypass pdistill&gt;</code></pre>
+              <button type="button" class="btn btn-primary" id="copy-app-prompt-btn">Copy APP_PROMPT.md snippet</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Supported CLI Table -->
+      <section class="section-block reveal" id="ecosystem">
+        <div class="container ecosystem-split">
+          <div>
+            <h2 class="section-title">
+              <span>Supported CLIs</span>
+              <span class="text-muted">from one config</span>
+            </h2>
+            <p class="section-lead" style="margin-top: 12px;">
+              Shared settings live in <code>~/.pdistill/config.json</code> and sync across every installed agent.
+            </p>
+          </div>
+
+          <div class="cli-table">
+            <div class="cli-row">
+              <div class="cli-name">
+                <strong>Claude Code</strong>
+                <code class="cli-path">~/.claude/skills/pdistill</code>
+              </div>
+              <span class="cli-detail">Isolated <code>haiku</code> sub-process; preserves <code>/model opusplan</code> &amp; cache</span>
+            </div>
+            <div class="cli-row">
+              <div class="cli-name">
+                <strong>Antigravity (<code>agy</code> CLI)</strong>
+                <code class="cli-path">~/.gemini/config/skills/pdistill</code>
+              </div>
+              <span class="cli-detail">Delegates to <code>flash-lite</code> with automatic <code>flash</code> fallback</span>
+            </div>
+            <div class="cli-row">
+              <div class="cli-name">
+                <strong>OpenCode</strong>
+                <code class="cli-path">~/.config/opencode/skills/pdistill</code>
+              </div>
+              <span class="cli-detail">Lightweight <code>auto-lite</code> sub-task delegation</span>
+            </div>
+            <div class="cli-row">
+              <div class="cli-name">
+                <strong>Codex &amp; OpenAI CLI</strong>
+                <code class="cli-path">~/.codex/skills/pdistill</code>
+              </div>
+              <span class="cli-detail">Auto-triggers via <code>AGENTS.md</code> project rules</span>
+            </div>
+            <div class="cli-row">
+              <div class="cli-name">
+                <strong>Qwen CLI &amp; DeepSeek</strong>
+                <code class="cli-path">~/.qwen/skills/pdistill</code>
+              </div>
+              <span class="cli-detail">Integrated with <code>QWEN.md</code> &amp; <code>dsh</code> workflows</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6: FAQ (All English by default) -->
+      <section class="section-block reveal" id="faq">
+        <div class="container">
+          <div class="section-header-split">
+            <h2 class="section-title">
+              <span>Frequently asked</span>
+              <span class="text-muted">questions</span>
+            </h2>
+            <p class="section-lead">
+              Everything you need to know about token savings, Prompt Cache safety, and app setup.
+            </p>
+          </div>
+
+          <div class="faq-list">
+            <article class="faq-item">
+              <h3>Does it break Anthropic Prompt Cache in Claude Code</h3>
+              <p>
+                No. <code>pdistill</code> never runs <code>/model</code> inside your active session. Translation runs inside an isolated <code>claude -p --model haiku</code> sub-process so your main <code>opusplan</code> session and Prompt Cache stay intact.
+              </p>
+            </article>
+
+            <article class="faq-item">
+              <h3>How much does auto-translation save</h3>
+              <p>
+                Non-English prompts (Thai, Arabic, Turkish, Russian, German, French, Vietnamese, Chinese, Malay) typically consume 2–3× more tokens. Distilling to crisp technical English cuts prompt tokens by up to ~76%.
+              </p>
+            </article>
+
+            <article class="faq-item">
+              <h3>Can I use it in Gemini, Claude, and ChatGPT desktop apps</h3>
+              <p>
+                Yes. Copy the <code>APP_PROMPT.md</code> snippet above into <strong>ChatGPT Custom Instructions</strong>, <strong>Gemini Gems</strong>, or <strong>Claude Projects</strong> on Mac, PC, or Web.
+              </p>
+            </article>
+
+            <article class="faq-item">
+              <h3>How do I check cumulative token savings</h3>
+              <p>
+                Run <code>python3 ~/.claude/skills/pdistill/scripts/distill.py -s</code> in your terminal to view total prompts distilled and estimated tokens saved.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>PromptDistill (<code>/pdistill</code>) · By SufarweeDeDev</span>
+        <div class="footer-links">
+          <a href="https://github.com/sufarwee/prompt-distill" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://www.npmjs.com/package/prompt-distill-skill" target="_blank" rel="noopener noreferrer">npm</a>
+          <span>Apache-2.0</span>
+        </div>
+      </div>
+    </footer>
+
+    <dialog id="preview-lightbox" class="lightbox" aria-label="Screenshot full view">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close preview">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div id="lightbox-media"></div>
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </dialog>
+
   </body>
 </html>
