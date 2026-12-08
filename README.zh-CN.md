@@ -34,7 +34,7 @@ npx prompt-distill-skill --only=claude,agy,opencode,qwen,dsh,trae,kimi
 ## 核心特性
 
 ### 1. Phase 1：输入压缩与翻译（非英文 → 精简技术英文）
-- 中文、泰文、日文、韩文等非英文文本的 Token 消耗通常是英文的 2–3 倍。`pdistill` 使用轻量级子进程模型（`haiku`、`flash-lite`、`qwen-turbo`、`glm-4-flash`、`deepseek-chat`）将提示词转为精简技术英文后再交给主模型。
+- 中文、泰文、日文、韩文等非英文文本的 Token 消耗通常是英文的 2–3 倍。`pdistill` 默认使用当前 CLI 自带的轻量级子进程模型（`haiku`、`flash-lite`、`qwen-turbo`、`glm-4-flash`、`deepseek-chat`）将提示词转为精简技术英文后再交给主模型；首次交互安装时也可选择跨平台方案（`--provider=agy`），在 Claude Code 中改用免费的 Gemini `flash-lite`（通过 `agy` CLI）代替 `haiku`。
 - **绝不切换主模型 (`/model`)：** 在 Claude Code（如 `/model opusplan`）中保持 Prompt Cache 100% 完整。
 - 保留 `[Image #n]` 图片锚点与文件路径，并将逗号/句号分隔的多任务拆分为编号步骤。
 

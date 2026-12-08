@@ -430,7 +430,7 @@ def show_help():
         "  distill.py -log | --log                    Show recent distill history\n"
         "  distill.py --statusline                    Compact 1-line status bar output\n"
         "  distill.py -h | --help                     Show this help message\n"
-        f"\nSupported Cloud Providers: claude, qwen-cli, {providers}"
+        f"\nSupported Cloud Providers: claude, agy, gemini-cli, qwen-cli, dsh-cli, {providers}"
     )
 
 
@@ -510,6 +510,42 @@ def call_openai_compat(api_base, api_key, model, prompt):
 
 def invoke_lite_model(cfg, prompt, provider_override=None):
     provider = resolve_backend(cfg, provider_override)
+
+    if provider == "agy":
+        model = cfg.get("translate_model") or cfg.get("agy_translate_model", "flash-lite")
+        agy_bin = shutil.which("agy") or "agy"
+        res = subprocess.run(
+            [agy_bin, "-p", "--model", model, prompt],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        if res.returncode == 0 and res.stdout.strip():
+            return res.stdout.strip(), f"agy/{model}"
+        fallback = cfg.get("agy_fallback_model", "flash")
+        if fallback and fallback != model:
+            res_fb = subprocess.run(
+                [agy_bin, "-p", "--model", fallback, prompt],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            if res_fb.returncode == 0 and res_fb.stdout.strip():
+                return res_fb.stdout.strip(), f"agy/{fallback}"
+        raise RuntimeError(res.stderr.strip() or f"Failed to invoke agy ({model}).")
+
+    if provider == "gemini-cli":
+        model = cfg.get("translate_model") or cfg.get("gemini_translate_model", "flash-lite")
+        gem_bin = shutil.which("gemini") or "gemini"
+        res = subprocess.run(
+            [gem_bin, "-p", prompt],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        if res.returncode == 0 and res.stdout.strip():
+            return res.stdout.strip(), f"gemini/{model}"
+        raise RuntimeError(res.stderr.strip() or "Failed to invoke gemini CLI.")
 
     if provider == "claude":
         model = cfg.get("translate_model") or cfg.get("claude_translate_model", "haiku")

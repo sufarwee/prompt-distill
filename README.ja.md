@@ -33,7 +33,7 @@ npx prompt-distill-skill --only=claude,agy,opencode,qwen,dsh,trae,kimi
 
 ## 主な機能
 
-1. **Phase 1（入力の圧縮・翻訳）：** 日本語・タイ語・中国語などのプロンプトを軽量サブプロセス（`haiku`、`flash-lite`、`qwen-turbo`、`glm-4-flash`、`deepseek-chat`）で簡潔な技術英語に変換。`/model` を切り替えないため Prompt Cache を 100% 維持します。
+1. **Phase 1（入力の圧縮・翻訳）：** 日本語・タイ語・中国語などのプロンプトをデフォルトでは各 CLI の軽量サブプロセス（`haiku`、`flash-lite`、`qwen-turbo`、`glm-4-flash`、`deepseek-chat`）で簡潔な技術英語に変換。初回対話インストール時または `--provider=agy` で、Claude Code 上でも Haiku の代わりに無料の Gemini `flash-lite`（`agy` CLI 経由）を選択可能です。`/model` を切り替えないため Prompt Cache を 100% 維持します。
 2. **Phase 2（出力の逐語翻訳 — ON/OFF 切替可能・要約なし）：**
    - **OFF の場合（デフォルト `output_translate: false`）：** 入力のみを技術英語へ圧縮・翻訳し、メインモデルには**ユーザーの入力言語（日本語やタイ語など）で直接回答**するよう指示します（Skill は出力に介入しません）。
    - **ON の場合（`/pdistill output on`）：** メインモデル（Claude Code / OpenCode 等）は**英語のみ**で回答し、高価な出力トークンを節約します。

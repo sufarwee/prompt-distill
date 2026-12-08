@@ -36,6 +36,7 @@ curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/instal
 irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex         # Windows
 npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,kimi,aider,warp  # Specific CLIs
 npx prompt-distill-skill --output-translate                                  # Enable Phase 2 output translation
+npx prompt-distill-skill --provider=agy                                      # Optional: use free Gemini flash-lite (agy CLI) instead of haiku
 ```
 
 ---
@@ -77,7 +78,8 @@ npx prompt-distill-skill --output-translate                                  # E
 ### Phase 1: Input Distillation (Any Language → Technical English)
 1. **Universal Language → Technical English:** Non-English languages (Thai, CJK, etc.) consume 2–3× more tokens than English. `pdistill` translates **any non-English prompt** into concise technical English before your main coding model sees it.
 2. **Cache-Safe Lite Sub-Process (Never Switches `/model`):**
-   - On **Claude Code** (e.g. `/model opusplan` where Opus plans and Sonnet codes), switching models invalidates Anthropic's Prompt Cache. `pdistill` **never runs `/model`** — it spawns **`haiku`** in an isolated sub-process (`claude -p --model haiku`) first.
+   - On **Claude Code** (e.g. `/model opusplan` where Opus plans and Sonnet codes), switching models invalidates Anthropic's Prompt Cache. `pdistill` **never runs `/model`** — by default (`provider: "auto"`) it spawns **`haiku`** in an isolated sub-process (`claude -p --model haiku`) first.
+   - **Optional Cross-Provider Free Mode (`provider: "agy"`):** During interactive first-time setup (or via `--provider=agy` / `/pdistill provider agy`), you can optionally choose **Gemini `flash-lite` via `agy` CLI** instead of `haiku` — saving your Anthropic/Haiku quota while keeping Claude Code's Prompt Cache 100% intact.
    - On **Antigravity (`agy`)**, it delegates to **`flash-lite`** (with **`flash`** fallback).
    - On **OpenCode / Codex / Qwen / DeepSeek Harness / Trae / Kimi**, it uses lightweight `auto-lite` or your configured cloud provider.
 3. **Live `%` Token Savings Bar:**
@@ -188,7 +190,7 @@ npx prompt-distill-skill --only=claude,agy,opencode,qwen,dsh,trae,kimi       # �
 ```
 
 ### ฟีเจอร์ใหม่และจุดเด่น
-1. **Phase 1 — บีบอัดคำสั่งขาเข้า (ทุกภาษา → อังกฤษเชิงเทคนิค):** แปลและย่อคำสั่งภาษาไทย/จีน/ญี่ปุ่น/เกาหลีให้กระชับก่อนส่งให้โมเดลหลัก โดย**ไม่ใช้ `/model` สลับโมเดล** (เรียก `haiku` / `flash-lite` / `qwen-turbo` ผ่าน sub-process แยก เพื่อรักษา Prompt Cache 100%)
+1. **Phase 1 — บีบอัดคำสั่งขาเข้า (ทุกภาษา → อังกฤษเชิงเทคนิค):** แปลและย่อคำสั่งภาษาไทย/จีน/ญี่ปุ่น/เกาหลีให้กระชับก่อนส่งให้โมเดลหลัก โดย**ไม่ใช้ `/model` สลับโมเดล** (ค่าเริ่มต้น `auto` ใช้โมเดลเล็กของค่ายตัวเอง เช่น `haiku` ใน Claude Code หรือเลือกทางเลือกเสริมตอนติดตั้ง / `--provider=agy` เพื่อใช้ **Gemini `flash-lite` ฟรีผ่าน `agy` CLI** แทน `haiku` ได้โดยไม่กินโควตา Haiku และรักษา Prompt Cache 100%)
 2. **Phase 2 — แปลคำตอบขาออก (เปิด/ปิดได้, แปลตรงตัวไม่สรุป):**
    - **เมื่อปิด (`output_translate: false`, ค่าเริ่มต้น):** `pdistill` จะตัดคำสร้อยและแปลเฉพาะคำสั่งขาเข้าเป็น EN แล้วสั่งให้โมเดลหลัก (Claude Code, OpenCode ฯลฯ) **ตอบกลับมาเป็นภาษาที่ผู้ใช้พิมพ์เข้ามาโดยตรง** (เช่น ถามภาษาไทย โมเดลหลักก็ตอบภาษาไทยเอง) โดยที่ Skill ไม่เข้าไปยุ่งกับคำตอบขาออก
    - **เมื่อเปิด (`/pdistill output on`):** โมเดลหลักจะ**ตอบเป็นภาษาอังกฤษทั้งหมด**เพื่อประหยัด Output Token ของโมเดลแพง แล้วให้**โมเดลเล็กสุด**แปลกลับเป็นภาษาไทย (หรือภาษาที่คุยอยู่)

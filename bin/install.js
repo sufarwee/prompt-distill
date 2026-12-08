@@ -5,6 +5,7 @@
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
+const readline = require("readline");
 
 const home = os.homedir();
 const srcSkillDir = path.join(__dirname, "..", "skills", "pdistill");
@@ -101,7 +102,7 @@ const allTargets = {
 const args = process.argv.slice(2);
 if (args.includes("--help") || args.includes("-h")) {
   console.log(
-    `Usage: prompt-distill [--manual] [--output-translate] [--only=${Object.keys(allTargets).join(",")}]`
+    `Usage: prompt-distill [--manual] [--output-translate] [--provider=auto|agy|...] [--yes] [--only=${Object.keys(allTargets).join(",")}]`
   );
   process.exit(0);
 }
@@ -110,6 +111,9 @@ const isManual = args.includes("--manual");
 const isAuto = args.includes("--auto");
 const enableOut = args.includes("--output-translate");
 const disableOut = args.includes("--no-output-translate");
+const isYes = args.includes("--yes") || args.includes("-y");
+const providerArg = args.find((a) => a.startsWith("--provider="));
+let chosenProvider = providerArg ? providerArg.replace("--provider=", "").trim().toLowerCase() : null;
 const onlyArg = args.find((a) => a.startsWith("--only="));
 const validKeys = Object.keys(allTargets);
 const selected = onlyArg
@@ -138,24 +142,53 @@ function appendRuleOnce(filePath, marker, block) {
   fs.writeFileSync(filePath, existing + separator + block.trim() + "\n", "utf8");
 }
 
-fs.mkdirSync(centralDir, { recursive: true });
-if (!fs.existsSync(centralConfigPath)) {
-  fs.copyFileSync(path.join(srcSkillDir, "config.json"), centralConfigPath);
-}
-if (isManual || isAuto || enableOut || disableOut) {
-  const cfg = JSON.parse(fs.readFileSync(centralConfigPath, "utf8"));
-  if (isManual || isAuto) cfg.trigger_mode = isManual ? "manual" : "auto";
-  if (enableOut || disableOut) cfg.output_translate = enableOut;
-  fs.writeFileSync(centralConfigPath, JSON.stringify(cfg, null, 2) + "\n", "utf8");
+async function askProviderIfFirstInstall(isFirstInstall) {
+  if (
+    !isFirstInstall ||
+    chosenProvider ||
+    isYes ||
+    process.env.CI ||
+    !process.stdin.isTTY ||
+    !process.stdout.isTTY
+  ) {
+    return chosenProvider;
+  }
+  console.log(
+    "\nChoose your lite translation/compression backend (can be changed anytime in ~/.pdistill/config.json):"
+  );
+  console.log("  1) Own CLI's smallest model [Default: auto — e.g. haiku on Claude Code, qwen-turbo, etc.]");
+  console.log("  2) Cross-provider free Gemini Flash-Lite via agy CLI (saves Haiku/primary quota)");
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  return new Promise((resolve) => {
+    rl.question("Select [1/2] (default 1): ", (ans) => {
+      rl.close();
+      resolve(ans.trim() === "2" ? "agy" : "auto");
+    });
+  });
 }
 
-const marker = "<!-- PDISTILL_AUTO_RULE -->";
-const ruleBlock = `${marker}
+(async () => {
+  fs.mkdirSync(centralDir, { recursive: true });
+  const isFirstInstall = !fs.existsSync(centralConfigPath);
+  if (isFirstInstall) {
+    fs.copyFileSync(path.join(srcSkillDir, "config.json"), centralConfigPath);
+  }
+  chosenProvider = await askProviderIfFirstInstall(isFirstInstall);
+  if (isManual || isAuto || enableOut || disableOut || chosenProvider) {
+    const cfg = JSON.parse(fs.readFileSync(centralConfigPath, "utf8"));
+    if (isManual || isAuto) cfg.trigger_mode = isManual ? "manual" : "auto";
+    if (enableOut || disableOut) cfg.output_translate = enableOut;
+    if (chosenProvider) cfg.provider = chosenProvider;
+    fs.writeFileSync(centralConfigPath, JSON.stringify(cfg, null, 2) + "\n", "utf8");
+  }
+
+  const marker = "<!-- PDISTILL_AUTO_RULE -->";
+  const ruleBlock = `${marker}
 ## pdistill Auto-Compression & Translation Rule
 - Read active settings from ~/.pdistill/config.json (default level: L1, trigger_mode: auto, source_lang: auto, target_lang: en, output_translate: false).
 - When trigger_mode is "auto" and the user writes in Thai or any non-English language (unless prefixed with raw:), automatically invoke pdistill BEFORE executing code changes. When trigger_mode is "manual", run only on explicit /pdistill invocation.
 - Levels: L0=translate to technical EN only, L1=light EN compression (default), L2=medium EN compression (3-5 bullets), L3=ultra-compact EN (1-3 lines).
-- Sub-process Lite Delegation Only: NEVER switch the active session model (/model). Keep e.g. opusplan intact and delegate translation/compression to a lightweight sub-process only (claude_translate_model: "haiku" via sub-process on Claude Code to preserve Prompt Cache; agy_translate_model: "flash-lite" with "flash" fallback on Antigravity; or configured Chinese cloud provider such as Alibaba Cloud DashScope qwen-turbo, DeepSeek, Zhipu glm-4-flash, Moonshot, Volcengine, MiniMax, SiliconFlow).
+- Sub-process Lite Delegation Only: NEVER switch the active session model (/model). Keep e.g. opusplan intact and delegate translation/compression to a lightweight sub-process only (claude_translate_model: "haiku" via sub-process on Claude Code to preserve Prompt Cache, or set provider: "agy" in ~/.pdistill/config.json to use agy -p --model flash-lite instead of haiku; agy_translate_model: "flash-lite" with "flash" fallback on Antigravity; or configured Chinese cloud provider such as Alibaba Cloud DashScope qwen-turbo, DeepSeek, Zhipu glm-4-flash, Moonshot, Volcengine, MiniMax, SiliconFlow).
 - Phase 2 Output Translation (toggleable via output_translate in ~/.pdistill/config.json):
   - When output_translate is false (default): Distill input to EN, and instruct the primary model to reply directly in the user's original input language (e.g., Thai) without pdistill post-processing the output.
   - When output_translate is true: Have the primary model respond strictly in English (EN), then use the smallest lite model to translate that English response literally into the user's conversation language (output_lang) WITHOUT summarizing or omitting any detail, code block, or path.
@@ -164,21 +197,22 @@ const ruleBlock = `${marker}
 - Show a 1-line token-savings bar after Distilled (EN): \`⚡ pdistill [<level>] ███████░░░ -<pct>% tokens (~<raw>→<en>) • <lite_model> (cache intact)\`.
 - Constraints: Do not run git commands or alter unrelated UI colors/styles unless explicitly requested.`;
 
-console.log("Installing prompt-distill (pdistill)...");
-for (const key of selected) {
-  const t = allTargets[key];
-  if (!t) {
-    console.log(`[SKIP] Unknown target: ${key} (valid: ${validKeys.join(", ")})`);
-    continue;
+  console.log("Installing prompt-distill (pdistill)...");
+  for (const key of selected) {
+    const t = allTargets[key];
+    if (!t) {
+      console.log(`[SKIP] Unknown target: ${key} (valid: ${validKeys.join(", ")})`);
+      continue;
+    }
+    for (const dir of t.skillDirs) {
+      copyDir(srcSkillDir, dir);
+    }
+    for (const rf of t.ruleFiles || []) {
+      appendRuleOnce(rf, marker, ruleBlock);
+    }
+    console.log(`[OK] ${t.label} -> ${t.skillDirs.join(", ")}`);
   }
-  for (const dir of t.skillDirs) {
-    copyDir(srcSkillDir, dir);
-  }
-  for (const rf of t.ruleFiles || []) {
-    appendRuleOnce(rf, marker, ruleBlock);
-  }
-  console.log(`[OK] ${t.label} -> ${t.skillDirs.join(", ")}`);
-}
-const activeMode = isManual ? "manual (invoke via /pdistill)" : "auto (runs automatically)";
-console.log(`[OK] Central config -> ${centralConfigPath}`);
-console.log(`Done! Default level: L1 | Mode: ${activeMode}.`);
+  const activeMode = isManual ? "manual (invoke via /pdistill)" : "auto (runs automatically)";
+  console.log(`[OK] Central config -> ${centralConfigPath}`);
+  console.log(`Done! Default level: L1 | Mode: ${activeMode}.`);
+})();
