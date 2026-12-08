@@ -21,7 +21,7 @@ try:
 except ImportError:
     fcntl = None
 
-PDISTILL_VERSION = "1.13.2"
+PDISTILL_VERSION = "1.13.3"
 PDISTILL_DIR = os.path.expanduser("~/.pdistill")
 CONFIG_PATH = os.path.join(PDISTILL_DIR, "config.json")
 STATS_PATH = os.path.join(PDISTILL_DIR, "stats.json")
