@@ -1,6 +1,6 @@
 ---
 name: pdistill
-description: Auto-distill and translate Thai and non-English prompts into crisp, token-efficient technical English via lite sub-process models across Claude Code, Antigravity (agy CLI), Gemini CLI, OpenCode, Codex CLI, JCode, Qwen CLI, DeepSeek Harness App (Mac + Windows) & CLI (dsh), GLM CLI, Kimi CLI, Aider CLI, Warp CLI, Trae, and Chinese cloud providers (Alibaba Cloud DashScope, DeepSeek, Zhipu GLM, Moonshot, Volcano Engine, MiniMax, SiliconFlow), with optional Phase 2 literal output translation and daily/weekly/monthly token-savings analytics.
+description: Auto-distill and translate Thai and non-English prompts into crisp, token-efficient technical English via lite sub-process models across Claude Code, Antigravity (agy CLI), Gemini CLI, OpenCode, Codex CLI, JCode, Qwen CLI, DeepSeek Harness App (Mac + Windows) & CLI (dsh), GLM CLI, Kimi CLI, Trae, and Chinese cloud providers (Alibaba Cloud DashScope, DeepSeek, Zhipu GLM, Moonshot, Volcano Engine, MiniMax, SiliconFlow), with optional Phase 2 literal output translation and daily/weekly/monthly token-savings analytics.
 ---
 
 # pdistill Skill
@@ -15,9 +15,9 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
   - `output_translate`: `false` | `true` (default: `false`; when `true`, primary model answers in EN and lite model translates literally back to user's language without summarizing)
   - `output_level`: `"L0"` | `"L1"` | `"L2"` | `"L3"` (default: `"L1"`; controls reply length/style independently from input `level` — e.g. `level: "L3"` short input with `output_level: "L0"` detailed output)
   - `output_lang`: `"auto"` | `"th"` | `"zh"` | `"ja"` | `"ko"` | `...` (default: `"auto"`, matches user's conversation language)
-  - `provider`: `"auto"` | `"claude"` | `"agy"` | `"gemini-cli"` | `"google"` (`"aistudio"`) | `"vertex"` (`"vertexai"`) | `"local"` (`"ollama"` / `"lmstudio"`) | `"qwen-cli"` | `"dsh-cli"` | `"alibaba"` (`"dashscope"`) | `"alibaba-intl"` | `"deepseek"` | `"zhipu"` | `"moonshot"` | `"volcengine"` | `"minimax"` | `"siliconflow"` | `"openai-compat"`
+  - `provider`: `"auto"` | `"claude"` | `"agy"` | `"gemini-cli"` | `"google"` (`"aistudio"`) | `"vertex"` (`"vertexai"`) | `"cloudflare"` (`"workers-ai"`) | `"local"` (`"ollama"` / `"lmstudio"`) | `"qwen-cli"` | `"dsh-cli"` | `"alibaba"` (`"dashscope"`) | `"alibaba-intl"` | `"deepseek"` | `"zhipu"` | `"moonshot"` | `"volcengine"` | `"minimax"` | `"siliconflow"` | `"openai-compat"`
   - `api_base` / `api_key_env` / `translate_model`: optional overrides for OpenAI-compatible or Chinese cloud endpoints
-  - Lite model keys: `claude_translate_model` (`"haiku"`), `agy_translate_model` (`"flash-lite"`), `agy_fallback_model` (`"flash"`), `opencode_translate_model` (`"auto-lite"`), `codex_translate_model` (`"auto-lite"`), `qwen_translate_model` (`"qwen-turbo"`), `dsh_translate_model` (`"deepseek-chat"`), `alibaba_translate_model` (`"qwen-turbo"`), `zhipu_translate_model` (`"glm-4-flash"`), `moonshot_translate_model` (`"moonshot-v1-8k"`), `volcengine_translate_model` (`"doubao-lite-4k"`), `minimax_translate_model` (`"MiniMax-Text-01"`), `siliconflow_translate_model` (`"Qwen/Qwen2.5-7B-Instruct"`)
+  - Lite model keys: `claude_translate_model` (`"haiku"`), `agy_translate_model` (`"flash-lite"`), `agy_fallback_model` (`"flash"`), `opencode_translate_model` (`"auto-lite"`), `codex_translate_model` (`"auto-lite"`), `qwen_translate_model` (`"qwen-turbo"`), `dsh_translate_model` (`"deepseek-chat"`), `cloudflare_translate_model` (`"@cf/meta/llama-3.1-8b-instruct"`), `alibaba_translate_model` (`"qwen-turbo"`), `zhipu_translate_model` (`"glm-4-flash"`), `moonshot_translate_model` (`"moonshot-v1-8k"`), `volcengine_translate_model` (`"doubao-lite-4k"`), `minimax_translate_model` (`"MiniMax-Text-01"`), `siliconflow_translate_model` (`"Qwen/Qwen2.5-7B-Instruct"`)
 - **Quick Config Commands:**
   - `/pdistill set L0|L1|L2|L3` -> Update `level` in `~/.pdistill/config.json` and confirm in 1 line.
   - `/pdistill auto` | `/pdistill manual` -> Switch `trigger_mode` between automatic non-English trigger and `/pdistill`-only mode.
@@ -31,6 +31,7 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
   - `/pdistill stats` (`-s`) -> Run `python3 ~/.claude/skills/pdistill/scripts/distill.py -s` to show overall + daily/weekly/monthly token savings.
   - `/pdistill log` (`-log`) -> Run `python3 ~/.claude/skills/pdistill/scripts/distill.py -log` to show recent distill history.
   - `/pdistill update` (`--update`) -> Run `python3 ~/.claude/skills/pdistill/scripts/distill.py --update` to update skills while keeping `~/.pdistill/config.json` & stats intact.
+  - CLI debug/health flags: `distill.py --dry-run "<prompt>"` (preview meta prompt without calling LLM), `distill.py --level L0|L1|L2|L3 "<prompt>"`, `pdistill-install --doctor` (verify installs & conflicts), `pdistill-install --uninstall` (clean removal).
 
 ## 2. Compression Levels (Phase 1: Input)
 - **`L0` (Translate Only):** Accurate technical English translation without omitting any detail, requirement, or nuance.
@@ -43,7 +44,8 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
 - **English (`en`):** Skip translation; compress per `level` (`L1`–`L3`), or pass through unchanged on `L0`.
 - **Claude Code Sub-Process Rule (Strictly Do NOT Switch Session Model):** NEVER run `/model` to change the active session model (e.g. if using `/model opusplan`, keep `opusplan` intact so the session Prompt Cache is preserved). Invoke `claude_translate_model` (`"haiku"`) strictly as an isolated sub-process (`python3 ~/.claude/skills/pdistill/scripts/distill.py` or `claude -p --model haiku`), OR set `provider: "agy"` in `~/.pdistill/config.json` to offload translation/compression to **`agy -p --model flash-lite`** instead of Haiku.
 - **Antigravity (`agy`) Sub-Task Rule:** Delegate translation and context compression to `agy_translate_model` (`"flash-lite"`) first; escalate to `agy_fallback_model` (`"flash"`) only when complex code context requires deeper reasoning.
-- **OpenCode, Codex CLI, JCode, Gemini CLI, Qwen CLI, DeepSeek Harness App (Mac + Windows / `dsh`), GLM CLI, Kimi CLI, Aider CLI, Warp CLI & Trae:** Follow `~/.pdistill/config.json` and use lightweight `auto-lite` or configured cloud provider (`alibaba`/`dashscope`, `deepseek`, `zhipu`, `moonshot`, `volcengine`, `minimax`, `siliconflow`) before heavy implementation steps.
+- **OpenCode, Codex CLI, JCode, Gemini CLI, Qwen CLI, DeepSeek Harness App (Mac + Windows / `dsh`), GLM CLI, Kimi CLI & Trae:** Follow `~/.pdistill/config.json` and use lightweight `auto-lite` or configured cloud provider (`alibaba`/`dashscope`, `deepseek`, `zhipu`, `moonshot`, `volcengine`, `minimax`, `siliconflow`) before heavy implementation steps.
+- **Subprocess Guard:** When `PDISTILL_SUBPROCESS=1` is set in the environment, `distill.py` returns the input untouched to prevent recursive re-distillation.
 
 ## 4. Phase 2: Output Translation Rule (Toggleable, Literal, Unsummarized)
 - Check `output_translate` in `~/.pdistill/config.json` (default: `false`).

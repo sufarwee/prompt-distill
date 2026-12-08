@@ -14,7 +14,7 @@
 
 - **Tiết kiệm ~40%–75% Input & ~45%–65% Output:** Loại bỏ từ thừa trong khi giữ nguyên mọi ràng buộc, đường dẫn file và edge case.
 - **Sub-process Nhẹ An Toàn Cache:** Không bao giờ đổi `/model` — giao việc dịch cho `haiku`, Gemini `flash-lite` miễn phí, `qwen-turbo` hoặc Local LLM.
-- **13+ CLI & Cloud:** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Aider, Warp, Trae + Google AI Studio, Vertex AI, Alibaba Cloud & Local LLM.
+- **11+ CLI & Cloud:** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Trae + Google AI Studio, Vertex AI, Alibaba Cloud & Local LLM.
 
 **Tác giả:** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
 **Repo:** https://github.com/sufarwee/prompt-distill • **Giấy phép:** Apache-2.0
@@ -57,7 +57,7 @@ npx prompt-distill-skill --provider=agy      # Dùng Gemini flash-lite miễn ph
 ## Bạn Nhận Được Gì Sau Khi Cài Đặt
 
 - **Cấu hình trung tâm:** `~/.pdistill/config.json` (dùng chung cho mọi CLI; mặc định `level: "L1"`, `trigger_mode: "auto"`, `output_translate: false`, `output_level: "L1"`, `provider: "auto"`).
-- **Skill (`SKILL.md` + `distill.py`):** Cài đặt cho Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex CLI, JCode CLI, Qwen CLI, DeepSeek Harness App (Mac + Windows) & CLI, GLM CLI, Kimi CLI, Aider CLI, Warp CLI và Trae.
+- **Skill (`SKILL.md` + `distill.py`):** Cài đặt cho Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex CLI, JCode CLI, Qwen CLI, DeepSeek Harness App (Mac + Windows) & CLI, GLM CLI, Kimi CLI và Trae.
 - **Thống kê & Lịch sử:** Theo dõi lượng token tiết kiệm tích lũy, **theo ngày (7 ngày), theo tuần (4 tuần) và theo tháng (6 tháng)** trong `~/.pdistill/stats.json` và `~/.pdistill/history.jsonl`.
 
 ---
@@ -127,4 +127,4 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update     # Cập nhật
 ### Ứng dụng ChatGPT & Gemini + Gỡ cài đặt
 - **ChatGPT / Gemini:** Sao chép hướng dẫn từ [`APP_PROMPT.md`](APP_PROMPT.md) vào Custom Instructions hoặc Gem rồi gõ `/pdistill <prompt>`.
 - **Cập nhật:** `distill.py --update` / `npx --yes prompt-distill-skill@latest` / `uvx --refresh --from prompt-distill pdistill-install` / `pip install -U prompt-distill && pdistill-install`
-- **Gỡ cài đặt (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.gemini/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.aider/skills/pdistill ~/.warp/skills/pdistill ~/.trae/skills/pdistill`
+- **Gỡ cài đặt (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill`

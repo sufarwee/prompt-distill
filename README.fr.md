@@ -14,7 +14,7 @@
 
 - **~40%–75% d'économies en entrée & ~45%–65% en sortie :** Supprime le superflu tout en conservant chaque contrainte, chemin de fichier et cas limite.
 - **Sous-processus léger sûr pour le Cache :** Ne change jamais `/model` — délègue à `haiku`, Gemini `flash-lite` gratuit, `qwen-turbo` ou Local LLM.
-- **13+ CLI & Fournisseurs Cloud :** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Aider, Warp, Trae + Google AI Studio, Vertex AI, Alibaba Cloud & Local LLM.
+- **11+ CLI & Fournisseurs Cloud :** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Trae + Google AI Studio, Vertex AI, Alibaba Cloud & Local LLM.
 
 **Auteur :** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
 **Dépôt :** https://github.com/sufarwee/prompt-distill • **Licence :** Apache-2.0
@@ -57,7 +57,7 @@ npx prompt-distill-skill --provider=agy      # Utiliser Gemini flash-lite gratui
 ## Ce que vous obtenez après installation
 
 - **Configuration centrale :** `~/.pdistill/config.json` (partagée entre tous les CLI ; par défaut `level: "L1"`, `trigger_mode: "auto"`, `output_translate: false`, `output_level: "L1"`, `provider: "auto"`).
-- **Compétences (`SKILL.md` + `distill.py`) :** Installées pour Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex CLI, JCode CLI, Qwen CLI, DeepSeek Harness App (Mac + Windows) & CLI, GLM CLI, Kimi CLI, Aider CLI, Warp CLI et Trae.
+- **Compétences (`SKILL.md` + `distill.py`) :** Installées pour Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex CLI, JCode CLI, Qwen CLI, DeepSeek Harness App (Mac + Windows) & CLI, GLM CLI, Kimi CLI et Trae.
 - **Statistiques & Historique :** Suit les économies cumulées, **quotidiennes (7 jours), hebdomadaires (4 semaines) et mensuelles (6 mois)** dans `~/.pdistill/stats.json` et `~/.pdistill/history.jsonl`.
 
 ---
@@ -127,4 +127,4 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update     # Mettre à jo
 ### Applications ChatGPT & Gemini + Désinstallation
 - **ChatGPT / Gemini :** Copiez les instructions depuis [`APP_PROMPT.md`](APP_PROMPT.md) dans Custom Instructions ou un Gem puis tapez `/pdistill <prompt>`.
 - **Mise à jour :** `distill.py --update` / `npx --yes prompt-distill-skill@latest` / `uvx --refresh --from prompt-distill pdistill-install` / `pip install -U prompt-distill && pdistill-install`
-- **Désinstallation (macOS / Linux) :** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.gemini/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.aider/skills/pdistill ~/.warp/skills/pdistill ~/.trae/skills/pdistill`
+- **Désinstallation (macOS / Linux) :** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill`

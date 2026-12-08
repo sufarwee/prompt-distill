@@ -14,7 +14,7 @@
 
 - **Ahorra ~40%–75% en Entrada y ~45%–65% en Salida:** Elimina el relleno manteniendo cada requisito, ruta de archivo y caso límite.
 - **Subproceso ligero seguro para la Caché:** Nunca cambia `/model` — delega a `haiku`, Gemini `flash-lite` gratis, `qwen-turbo` o Local LLM.
-- **13+ CLIs y Proveedores Cloud:** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Aider, Warp, Trae + Google AI Studio, Vertex AI, Alibaba Cloud y Local LLM.
+- **11+ CLIs y Proveedores Cloud:** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Trae + Google AI Studio, Vertex AI, Alibaba Cloud y Local LLM.
 
 **Autor:** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
 **Repo:** https://github.com/sufarwee/prompt-distill • **Licencia:** Apache-2.0
@@ -57,7 +57,7 @@ npx prompt-distill-skill --provider=agy      # Usar Gemini flash-lite gratis ví
 ## Qué Obtienes Después de Instalar
 
 - **Configuración Central:** `~/.pdistill/config.json` (compartida entre todas las CLI; predeterminado `level: "L1"`, `trigger_mode: "auto"`, `output_translate: false`, `output_level: "L1"`, `provider: "auto"`).
-- **Skills (`SKILL.md` + `distill.py`):** Instaladas para Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex CLI, JCode CLI, Qwen CLI, DeepSeek Harness App (Mac + Windows) & CLI, GLM CLI, Kimi CLI, Aider CLI, Warp CLI y Trae.
+- **Skills (`SKILL.md` + `distill.py`):** Instaladas para Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex CLI, JCode CLI, Qwen CLI, DeepSeek Harness App (Mac + Windows) & CLI, GLM CLI, Kimi CLI y Trae.
 - **Estadísticas e Historial:** Registra el ahorro acumulado, **diario (7 días), semanal (4 semanas) y mensual (6 meses)** en `~/.pdistill/stats.json` y `~/.pdistill/history.jsonl`.
 
 ---
@@ -127,4 +127,4 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update     # Actualizar s
 ### Apps ChatGPT y Gemini + Desinstalación
 - **ChatGPT / Gemini:** Copia las instrucciones de [`APP_PROMPT.md`](APP_PROMPT.md) en Custom Instructions o un Gem y escribe `/pdistill <prompt>`.
 - **Actualizar:** `distill.py --update` / `npx --yes prompt-distill-skill@latest` / `uvx --refresh --from prompt-distill pdistill-install` / `pip install -U prompt-distill && pdistill-install`
-- **Desinstalar (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.gemini/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.aider/skills/pdistill ~/.warp/skills/pdistill ~/.trae/skills/pdistill`
+- **Desinstalar (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill`

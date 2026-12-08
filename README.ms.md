@@ -14,7 +14,7 @@
 
 - **Jimat ~40%–75% Input & ~45%–65% Output:** Membuang kata-kata tidak perlu sambil mengekalkan setiap syarat, laluan fail, dan kes pinggir.
 - **Sub-proses Ringan Selamat-Cache:** Tidak pernah menukar `/model` — menggunakan `haiku`, Gemini `flash-lite` percuma, `qwen-turbo`, atau Local LLM.
-- **13+ CLI & Awan:** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Aider, Warp, Trae + Google AI Studio, Vertex AI, Alibaba Cloud & Local LLM.
+- **11+ CLI & Awan:** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Trae + Google AI Studio, Vertex AI, Alibaba Cloud & Local LLM.
 
 **Pengarang:** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
 **Repositori:** https://github.com/sufarwee/prompt-distill • **Lesen:** Apache-2.0
@@ -57,7 +57,7 @@ npx prompt-distill-skill --provider=agy      # Guna Gemini flash-lite percuma me
 ## Apa Yang Anda Dapat Selepas Pemasangan
 
 - **Konfigurasi Pusat:** `~/.pdistill/config.json` (dikongsi merentas semua CLI; lalai `level: "L1"`, `trigger_mode: "auto"`, `output_translate: false`, `output_level: "L1"`, `provider: "auto"`).
-- **Kemahiran (`SKILL.md` + `distill.py`):** Dipasang untuk Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex CLI, JCode CLI, Qwen CLI, DeepSeek Harness App (Mac + Windows) & CLI, GLM CLI, Kimi CLI, Aider CLI, Warp CLI, dan Trae.
+- **Kemahiran (`SKILL.md` + `distill.py`):** Dipasang untuk Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex CLI, JCode CLI, Qwen CLI, DeepSeek Harness App (Mac + Windows) & CLI, GLM CLI, Kimi CLI, dan Trae.
 - **Statistik & Log Sejarah:** Menjejak penjimatan token terkumpul, **harian (7 hari), mingguan (4 minggu), dan bulanan (6 bulan)** dalam `~/.pdistill/stats.json` dan `~/.pdistill/history.jsonl`.
 
 ---
@@ -127,4 +127,4 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update     # Kemas kini k
 ### Aplikasi ChatGPT & Gemini + Nyahpasang
 - **ChatGPT / Gemini:** Salin arahan daripada [`APP_PROMPT.md`](APP_PROMPT.md) ke Custom Instructions atau Gem dan taip `/pdistill <prompt>`.
 - **Kemas Kini:** `distill.py --update` / `npx --yes prompt-distill-skill@latest` / `uvx --refresh --from prompt-distill pdistill-install` / `pip install -U prompt-distill && pdistill-install`
-- **Nyahpasang (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.gemini/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.aider/skills/pdistill ~/.warp/skills/pdistill ~/.trae/skills/pdistill`
+- **Nyahpasang (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill`

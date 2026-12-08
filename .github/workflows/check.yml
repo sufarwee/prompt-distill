@@ -22,20 +22,27 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Run unit & installer tests
+        run: |
+          python3 -m unittest discover -s tests -v
+
       - name: Verify Python syntax & CLI flags
         run: |
           python3 -m py_compile src/pdistill_skill/install.py skills/pdistill/scripts/distill.py
           python3 skills/pdistill/scripts/distill.py -h
           TMP_PY=$(mktemp -d)
-          HOME="$TMP_PY" python3 src/pdistill_skill/install.py
+          HOME="$TMP_PY" python3 src/pdistill_skill/install.py --yes
           HOME="$TMP_PY" python3 src/pdistill_skill/install.py --manual --only=claude,agy
           grep -q '"trigger_mode": "manual"' "$TMP_PY/.pdistill/config.json"
+          HOME="$TMP_PY" python3 src/pdistill_skill/install.py --doctor
 
       - name: Verify Node.js installer & npm package
         run: |
           TMP_JS=$(mktemp -d)
-          HOME="$TMP_JS" node bin/install.js
+          HOME="$TMP_JS" node bin/install.js --yes
           test -f "$TMP_JS/.claude/skills/pdistill/SKILL.md"
           test -f "$TMP_JS/.gemini/config/skills/pdistill/SKILL.md"
           test -f "$TMP_JS/.pdistill/config.json"
+          HOME="$TMP_JS" node bin/install.js --doctor
+          HOME="$TMP_JS" node bin/install.js --uninstall --purge --only=claude
           npm pack --dry-run

@@ -14,7 +14,7 @@
 
 - **节省 ~40%–75% 输入 & ~45%–65% 输出：** 剔除口语废话，完整保留需求、文件路径与边界条件。
 - **缓存安全的轻量子进程：** 绝不执行 `/model` 切换主模型 —— 委派给 `haiku`、免费 Gemini `flash-lite`、`qwen-turbo` 或 Local LLM。
-- **13+ CLI 与云厂商：** Claude Code、`agy`、Gemini CLI、OpenCode、Codex、JCode、Qwen、DeepSeek Harness (Mac/Win)、GLM、Kimi、Aider、Warp、Trae + Google AI Studio、Vertex AI、阿里云百炼与 Local LLM。
+- **11+ CLI 与云厂商：** Claude Code、`agy`、Gemini CLI、OpenCode、Codex、JCode、Qwen、DeepSeek Harness (Mac/Win)、GLM、Kimi、Trae + Google AI Studio、Vertex AI、阿里云百炼与 Local LLM。
 
 **作者:** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
 **仓库:** https://github.com/sufarwee/prompt-distill • **协议:** Apache-2.0
@@ -37,7 +37,7 @@ irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 |
 npx prompt-distill-skill --manual            # 手动模式：仅在使用 /pdistill 时触发
 npx prompt-distill-skill --output-translate  # 开启自定义输出直译 Add-on
 npx prompt-distill-skill --provider=agy      # 可选：跨平台使用免费的 Gemini flash-lite (agy CLI)
-npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,kimi,aider,warp
+npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,kimi
 ```
 
 ---
@@ -58,7 +58,7 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 ## 安装后包含内容
 
 - **全局配置文件：** `~/.pdistill/config.json`（所有 CLI 共享；默认 `level: "L1"`、`trigger_mode: "auto"`、`output_translate: false`、`output_level: "L1"`、`provider: "auto"`）。
-- **技能文件（`SKILL.md` + `distill.py`）：** 自动安装至 Claude Code、Antigravity (`agy`)、Gemini CLI、OpenCode、Codex CLI、JCode CLI、Qwen CLI、DeepSeek Harness App (Mac + Windows) & CLI、GLM CLI、Kimi CLI、Aider CLI、Warp CLI 与 Trae。
+- **技能文件（`SKILL.md` + `distill.py`）：** 自动安装至 Claude Code、Antigravity (`agy`)、Gemini CLI、OpenCode、Codex CLI、JCode CLI、Qwen CLI、DeepSeek Harness App (Mac + Windows) & CLI、GLM CLI、Kimi CLI 与 Trae。
 - **统计与历史日志：** 在 `~/.pdistill/stats.json` 和 `~/.pdistill/history.jsonl` 中记录累计、**每日（7天）、每周（4周）和每月（6个月）** Token 节省明细。
 
 ---
@@ -129,4 +129,4 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update     # 自动更新
 ### ChatGPT / Gemini 桌面端与网页端 & 卸载
 - **ChatGPT / Gemini:** 复制 [`APP_PROMPT.md`](APP_PROMPT.md) 内容到 Custom Instructions 或 Gem 即可使用 `/pdistill`。
 - **更新:** `distill.py --update` / `npx --yes prompt-distill-skill@latest` / `uvx --refresh --from prompt-distill pdistill-install` / `pip install -U prompt-distill && pdistill-install`
-- **卸载 (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.gemini/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.aider/skills/pdistill ~/.warp/skills/pdistill ~/.trae/skills/pdistill`
+- **卸载 (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill`

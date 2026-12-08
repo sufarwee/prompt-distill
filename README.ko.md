@@ -14,7 +14,7 @@
 
 - **입력 ~40%–75% / 출력 ~45%–65% 절감:** 불필요한 수식어를 제거하고 요구사항·파일 경로·엣지 케이스는 그대로 보존합니다.
 - **캐시 안전 경량 서브프로세스:** `/model`을 절대 전환하지 않으며 `haiku`, 무료 Gemini `flash-lite`, `qwen-turbo` 또는 Local LLM에 위임합니다.
-- **13+ CLI & 클라우드 지원:** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Aider, Warp, Trae + Google AI Studio, Vertex AI, Alibaba Cloud & Local LLM.
+- **11+ CLI & 클라우드 지원:** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Trae + Google AI Studio, Vertex AI, Alibaba Cloud & Local LLM.
 
 **작성자:** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
 **저장소:** https://github.com/sufarwee/prompt-distill • **라이선스:** Apache-2.0
@@ -57,7 +57,7 @@ npx prompt-distill-skill --provider=agy      # 크로스 브랜드 무료 Gemini
 ## 설치 구성 요소
 
 - **중앙 설정 파일:** `~/.pdistill/config.json` (모든 CLI 공유; 기본값 `level: "L1"`, `trigger_mode: "auto"`, `output_translate: false`, `output_level: "L1"`, `provider: "auto"`).
-- **스킬 설치 대상 (`SKILL.md` + `distill.py`):** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex CLI, JCode CLI, Qwen CLI, DeepSeek Harness App (Mac + Windows) & CLI, GLM CLI, Kimi CLI, Aider CLI, Warp CLI, Trae.
+- **스킬 설치 대상 (`SKILL.md` + `distill.py`):** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex CLI, JCode CLI, Qwen CLI, DeepSeek Harness App (Mac + Windows) & CLI, GLM CLI, Kimi CLI, Trae.
 - **통계 및 기록:** 누적 및 **일별(7일)·주별(4주)·월별(6개월)** 토큰 절약 내역을 `~/.pdistill/stats.json` 및 `~/.pdistill/history.jsonl`에 저장.
 
 ---
@@ -127,4 +127,4 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update     # 스킬 자�
 ### ChatGPT / Gemini 앱 & 제거
 - **ChatGPT / Gemini:** [`APP_PROMPT.md`](APP_PROMPT.md) 내용을 Custom Instructions 또는 Gem에 붙여넣고 `/pdistill`을 입력하세요.
 - **업데이트:** `distill.py --update` / `npx --yes prompt-distill-skill@latest` / `uvx --refresh --from prompt-distill pdistill-install` / `pip install -U prompt-distill && pdistill-install`
-- **제거 (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.gemini/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.aider/skills/pdistill ~/.warp/skills/pdistill ~/.trae/skills/pdistill`
+- **제거 (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill`

@@ -1,0 +1,256 @@
+"""Unit and concurrency tests for skills/pdistill/scripts/distill.py."""
+from concurrent.futures import ProcessPoolExecutor
+import importlib.util
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DISTILL_PATH = os.path.join(REPO_ROOT, "skills", "pdistill", "scripts", "distill.py")
+
+
+def load_distill(home_dir):
+    os.environ["HOME"] = home_dir
+    spec = importlib.util.spec_from_file_location("distill_under_test", DISTILL_PATH)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _concurrent_worker(args):
+    home_dir, idx = args
+    mod = load_distill(home_dir)
+    mod.record_stats("ทดสอบ " * 15, "test " * 5, "L1", "fake")
+    return idx
+
+
+class DistillTests(unittest.TestCase):
+    def setUp(self):
+        self._orig_home = os.environ.get("HOME")
+        self.tmp_home = tempfile.TemporaryDirectory()
+        self.mod = load_distill(self.tmp_home.name)
+
+    def tearDown(self):
+        if self._orig_home is None:
+            os.environ.pop("HOME", None)
+        else:
+            os.environ["HOME"] = self._orig_home
+        self.tmp_home.cleanup()
+
+    def _run_cli(self, args, cfg=None, env_extra=None):
+        pdir = os.path.join(self.tmp_home.name, ".pdistill")
+        os.makedirs(pdir, exist_ok=True)
+        if cfg is not None:
+            with open(os.path.join(pdir, "config.json"), "w", encoding="utf-8") as f:
+                f.write(cfg if isinstance(cfg, str) else json.dumps(cfg))
+        env = dict(os.environ, HOME=self.tmp_home.name, PATH="/usr/bin:/bin")
+        if env_extra:
+            env.update(env_extra)
+        return subprocess.run(
+            [sys.executable, DISTILL_PATH, *args],
+            capture_output=True,
+            text=True,
+            env=env,
+            stdin=subprocess.DEVNULL,
+        )
+
+    def test_concurrent_record_stats_keeps_every_update(self):
+        n = 30
+        with ProcessPoolExecutor(max_workers=6) as ex:
+            list(ex.map(_concurrent_worker, [(self.tmp_home.name, i) for i in range(n)]))
+        with open(self.mod.STATS_PATH, encoding="utf-8") as f:
+            stats = json.load(f)
+        with open(self.mod.HISTORY_PATH, encoding="utf-8") as f:
+            lines = [ln for ln in f.read().splitlines() if ln.strip()]
+        self.assertEqual(stats["count"], n)
+        self.assertEqual(len(lines), n)
+
+    def test_corrupt_stats_recovers_from_backup_or_history(self):
+        for _ in range(3):
+            self.mod.record_stats("ทดสอบระบบ " * 5, "test system", "L1", "fake")
+        # Corrupt both primary and backup to force history recovery
+        with open(self.mod.STATS_PATH, "w", encoding="utf-8") as f:
+            f.write("{corrupt")
+        if os.path.exists(self.mod.STATS_BAK_PATH):
+            with open(self.mod.STATS_BAK_PATH, "w", encoding="utf-8") as f:
+                f.write("{corrupt")
+        self.mod.record_stats("ทดสอบระบบ " * 5, "test system", "L1", "fake")
+        with open(self.mod.STATS_PATH, encoding="utf-8") as f:
+            stats = json.load(f)
+        self.assertEqual(stats["count"], 4)
+
+    def test_legacy_partial_stats_does_not_crash(self):
+        self.mod.ensure_pdistill_dir()
+        with open(self.mod.STATS_PATH, "w", encoding="utf-8") as f:
+            json.dump({"count": 3}, f)
+        self.mod.record_stats("ทดสอบ " * 5, "test", "L1", "fake")
+        buf = io.StringIO()
+        with patch("sys.stdout", buf):
+            self.mod.show_statusline()
+            self.mod.show_stats()
+        self.assertIn("Prompts: 4", buf.getvalue())
+
+    def test_malformed_config_falls_back_cleanly(self):
+        for bad_cfg in ({"level": None, "provider": "local"}, [1, 2], "{bad json"):
+            res = self._run_cli(["--dry-run", "ทดสอบแก้บั๊กในไฟล์นี้"], cfg=bad_cfg)
+            self.assertEqual(res.returncode, 0, msg=res.stderr)
+            self.assertIn("Input:\nทดสอบแก้บั๊กในไฟล์นี้", res.stdout)
+
+    def test_level_word_not_eaten_from_multiword_prompt(self):
+        res = self._run_cli(["--dry-run", "L1", "cache", "miss", "แก้"])
+        self.assertEqual(res.returncode, 0, msg=res.stderr)
+        self.assertIn("Input:\nL1 cache miss แก้", res.stdout)
+
+    def test_explicit_and_two_arg_level_selection(self):
+        res_two = self._run_cli(["--dry-run", "L2", "ช่วยแก้บั๊ก auth"])
+        self.assertEqual(res_two.returncode, 0, msg=res_two.stderr)
+        self.assertIn("3-5 concise technical English bullet points", res_two.stdout)
+        self.assertIn("Input:\nช่วยแก้บั๊ก auth", res_two.stdout)
+
+        res_flag = self._run_cli(["--dry-run", "--level", "L0", "ช่วยแก้บั๊ก auth"])
+        self.assertEqual(res_flag.returncode, 0, msg=res_flag.stderr)
+        self.assertIn("Translate accurately into technical English ONLY", res_flag.stdout)
+
+    def test_missing_flag_values_fail_explicitly(self):
+        for flag in ("--provider", "--lang", "--level"):
+            res = self._run_cli(["hello", flag])
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn(flag, res.stderr)
+
+    def test_parse_ver_semver_and_prerelease(self):
+        v = self.mod._parse_ver
+        self.assertGreater(v("1.14.0-beta.1"), v("1.13.1"))
+        self.assertGreater(v("1.14.0"), v("1.14.0-beta.1"))
+
+    def test_secret_redaction_and_file_permissions(self):
+        samples = [
+            "sk-ant-abcdefghijklmnop",
+            "AIzaSyDummyKey1234567890abcd",
+            "ghp_1234567890abcdefghijklmn",
+            "github_pat_11ABCDEFG0123456789_abcdefghijk",
+            "AKIAIOSFODNN7EXAMPLE",
+            "xoxb-1234567890-abcdefghij",
+            "abcd1234abcd1234abcd1234abcd1234.AbCdEfGhIjKlMnOp",
+            "Bearer abcdef1234567890xyz",
+        ]
+        for s in samples:
+            self.assertEqual(self.mod.redact_secrets(s), "[REDACTED]", msg=f"missed {s}")
+
+        self.mod.record_stats("ทดสอบ " * 5, "test", "L1", "fake")
+        if os.name == "posix":
+            self.assertEqual(os.stat(self.mod.PDISTILL_DIR).st_mode & 0o777, 0o700)
+            self.assertEqual(os.stat(self.mod.STATS_PATH).st_mode & 0o777, 0o600)
+            self.assertEqual(os.stat(self.mod.HISTORY_PATH).st_mode & 0o777, 0o600)
+
+    def test_validate_api_base_and_custom_host_key_guard(self):
+        self.assertEqual(self.mod.validate_api_base("https://api.deepseek.com/v1"), "https://api.deepseek.com/v1")
+        self.assertEqual(self.mod.validate_api_base("http://localhost:11434/v1"), "http://localhost:11434/v1")
+        for bad in ("http://evil.com/v1", "http://localhost.evil.com/v1", "file:///etc/passwd"):
+            with self.assertRaises(RuntimeError):
+                self.mod.validate_api_base(bad)
+
+        with patch.dict(os.environ, {"DEEPSEEK_API_KEY": "sk-secret-key"}, clear=False):
+            os.environ.pop("PDISTILL_API_KEY", None)
+            with self.assertRaises(RuntimeError) as ctx:
+                self.mod.invoke_lite_model(
+                    {"provider": "deepseek", "api_base": "https://evil.example/v1"},
+                    "hello",
+                )
+            self.assertIn("PDISTILL_API_KEY", str(ctx.exception))
+
+    def test_subprocess_recursion_guard(self):
+        res = self._run_cli(
+            ["ทดสอบข้อความภาษาไทย"],
+            env_extra={"PDISTILL_SUBPROCESS": "1"},
+        )
+        self.assertEqual(res.returncode, 0, msg=res.stderr)
+        self.assertEqual(res.stdout.strip(), "ทดสอบข้อความภาษาไทย")
+
+        res_out = self._run_cli(
+            ["--translate-out", "Already translated check"],
+            env_extra={"PDISTILL_SUBPROCESS": "1"},
+        )
+        self.assertEqual(res_out.returncode, 0, msg=res_out.stderr)
+        self.assertEqual(res_out.stdout.strip(), "Already translated check")
+
+    def test_cli_backends_pass_prompt_via_stdin_and_model_flag(self):
+        captured = {}
+
+        def fake_run(cmd, input=None, capture_output=True, text=True, encoding="utf-8", timeout=60, env=None):
+            captured["cmd"] = cmd
+            captured["input"] = input
+            captured["env"] = env
+            return subprocess.CompletedProcess(cmd, 0, stdout="ok", stderr="")
+
+        with patch("subprocess.run", side_effect=fake_run), patch("shutil.which", return_value="/usr/bin/fake"):
+            self.mod.invoke_lite_model({"gemini_translate_model": "flash-lite"}, "SECRET_PROMPT", "gemini-cli")
+            self.assertIn("-m", captured["cmd"])
+            self.assertIn("gemini-2.5-flash-lite", captured["cmd"])
+            self.assertNotIn("SECRET_PROMPT", " ".join(captured["cmd"]))
+            self.assertEqual(captured["input"], "SECRET_PROMPT")
+            self.assertEqual(captured["env"]["PDISTILL_SUBPROCESS"], "1")
+
+            self.mod.invoke_lite_model({}, "SECRET_PROMPT", "claude")
+            self.assertIn("--disable-slash-commands", captured["cmd"])
+            self.assertNotIn("SECRET_PROMPT", " ".join(captured["cmd"]))
+            self.assertEqual(captured["input"], "SECRET_PROMPT")
+
+            self.mod.invoke_lite_model({}, "SECRET_PROMPT", "agy")
+            self.assertIn("--disable-slash-commands", captured["cmd"])
+            self.assertNotIn("SECRET_PROMPT", " ".join(captured["cmd"]))
+            self.assertEqual(captured["input"], "SECRET_PROMPT")
+
+    def test_short_ascii_prompt_skipped_unless_forced(self):
+        res = self._run_cli(["fix bug"])
+        self.assertEqual(res.returncode, 0, msg=res.stderr)
+        self.assertIn("pdistill [skip]", res.stdout)
+
+    def test_arabic_and_cyrillic_token_estimates(self):
+        self.assertGreater(self.mod.estimate_tokens("مرحبا بالعالم هذا اختبار"), self.mod.estimate_tokens("a" * 23))
+        self.assertGreater(self.mod.estimate_tokens("Привет мир это тест"), self.mod.estimate_tokens("a" * 19))
+
+    def test_cloudflare_workers_ai_and_gateway_endpoints(self):
+        calls = []
+
+        def fake_call(api_base, api_key, model, prompt):
+            calls.append((api_base, api_key, model, prompt))
+            return "translated"
+
+        with patch.object(self.mod, "call_openai_compat", side_effect=fake_call):
+            with patch.dict(
+                os.environ,
+                {"CLOUDFLARE_ACCOUNT_ID": "acc123", "CLOUDFLARE_API_TOKEN": "cf-tok-999"},
+                clear=False,
+            ):
+                os.environ.pop("CLOUDFLARE_GATEWAY_ID", None)
+                out, model = self.mod.invoke_lite_model({}, "hello", "cloudflare")
+                self.assertEqual(out, "translated")
+                self.assertEqual(model, "@cf/meta/llama-3.1-8b-instruct")
+                self.assertEqual(calls[-1][0], "https://api.cloudflare.com/client/v4/accounts/acc123/ai/v1")
+                self.assertEqual(calls[-1][1], "cf-tok-999")
+
+            with patch.dict(
+                os.environ,
+                {
+                    "CLOUDFLARE_ACCOUNT_ID": "acc123",
+                    "CLOUDFLARE_GATEWAY_ID": "gw1",
+                    "CLOUDFLARE_API_TOKEN": "cf-tok-999",
+                },
+                clear=False,
+            ):
+                self.mod.invoke_lite_model({}, "hello", "workers-ai")
+                self.assertEqual(calls[-1][0], "https://gateway.ai.cloudflare.com/v1/acc123/gw1/compat")
+
+        with patch.dict(os.environ, {}, clear=True):
+            with self.assertRaises(RuntimeError) as ctx:
+                self.mod.invoke_lite_model({}, "hello", "cloudflare")
+            self.assertIn("CLOUDFLARE_ACCOUNT_ID", str(ctx.exception))
+
+
+if __name__ == "__main__":
+    unittest.main()

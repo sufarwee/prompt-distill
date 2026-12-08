@@ -14,7 +14,7 @@
 
 - **Save ~40%–75% Input & ~45%–65% Output:** Eliminates conversational bloat while keeping every requirement, file path, and edge case intact.
 - **Cache-Safe Lite Sub-Process:** Never runs `/model` — delegates to `haiku`, free Gemini `flash-lite`, `qwen-turbo`, or Local LLM so your Prompt Cache stays 100% intact.
-- **Works Everywhere:** **13+ CLIs** (Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness Mac/Win, GLM, Kimi, Aider, Warp, Trae) + **Alibaba Cloud, Google AI Studio, Vertex AI & Local LLM**.
+- **Works Everywhere:** **11+ CLIs** (Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness Mac/Win, GLM, Kimi, Trae) + **Cloudflare Workers AI, Alibaba Cloud, Google AI Studio, Vertex AI & Local LLM**.
 
 **Author:** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
 **Repo:** https://github.com/sufarwee/prompt-distill • **License:** Apache-2.0
@@ -46,7 +46,10 @@ irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 |
 npx prompt-distill-skill --manual                                            # Run only on /pdistill
 npx prompt-distill-skill --output-translate                                  # Add-on: enable custom output translation
 npx prompt-distill-skill --provider=agy                                      # Add-on: cross-brand free Gemini flash-lite (agy CLI)
-npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,kimi,aider,warp  # Specific CLIs
+npx prompt-distill-skill --installed-only                                    # Only install for detected CLIs/Apps
+npx prompt-distill-skill --doctor                                            # Verify installs, permissions & conflicts
+npx prompt-distill-skill --uninstall [--purge]                               # Remove skills & auto-rules cleanly
+npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,kimi  # Specific CLIs
 ```
 
 ---
@@ -60,7 +63,7 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 ```mermaid
 flowchart LR
   U["Any Language Input (Thai / CJK / Non-EN)"] --> P1["Core: Lite Distiller (L0–L3)\nDefault: Own CLI (haiku / qwen-turbo)\nAdd-on: External / Cross-Brand Lite (agy / AI Studio / Vertex / Local)"]
-  P1 -->|"Crisp EN (~40%–75% input saved)\nPrompt Cache 100% Intact"| M["Primary Coding Model\n(Claude Code / OpenCode / 13+ CLIs)"]
+  P1 -->|"Crisp EN (~40%–75% input saved)\nPrompt Cache 100% Intact"| M["Primary Coding Model\n(Claude Code / OpenCode / 11+ CLIs)"]
   M -->|"output_translate: false (Default)"| D["Replies directly in User's Language"]
   M -->|"output_translate: true (Add-on)"| O1["Outputs concise EN (~45%–65% out saved)"]
   O1 --> O2["Lite Model translates literally\n(No Summary, keeps code & paths)"]
@@ -85,7 +88,7 @@ flowchart LR
 - **Skills (`SKILL.md` + `distill.py`):**
   - Claude Code → `~/.claude/skills/pdistill`
   - Antigravity (`agy` CLI) → `~/.gemini/config/skills/pdistill` & `~/.agents/skills/pdistill`
-  - Gemini CLI → `~/.gemini/skills/pdistill`
+  - Gemini CLI → `~/.agents/skills/pdistill`
   - OpenCode → `~/.config/opencode/skills/pdistill`
   - Codex CLI → `~/.codex/skills/pdistill`
   - JCode CLI → `~/.jcode/skills/pdistill`
@@ -93,8 +96,6 @@ flowchart LR
   - DeepSeek Harness App (Mac + Windows) & CLI (`dsh`) → `~/.dsh/skills/pdistill` (+ `~/Library/Application Support/DeepSeek Harness` on Mac / `%APPDATA%\DeepSeek Harness` on Windows when installed)
   - GLM CLI (Zhipu) → `~/.glm/skills/pdistill`
   - Kimi CLI (Moonshot) → `~/.kimi/skills/pdistill`
-  - Aider CLI → `~/.aider/skills/pdistill` (+ `~/.aider/CONVENTIONS.md`)
-  - Warp CLI → `~/.warp/skills/pdistill`
   - Trae (ByteDance) → `~/.trae/skills/pdistill`
 - **Auto-Trigger Rules:** Appends `<!-- PDISTILL_AUTO_RULE -->` idempotently to `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, and `QWEN.md`.
 - **Stats & History Logs:** Tracks cumulative, **daily, weekly, and monthly** token savings in `~/.pdistill/stats.json` and `~/.pdistill/history.jsonl`.
@@ -137,6 +138,7 @@ flowchart LR
 | **Antigravity (`agy` CLI)** | `agy` | `flash-lite` | Free via `agy` CLI |
 | **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` or `GOOGLE_API_KEY` |
 | **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` or `VERTEX_API_KEY` |
+| **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (+ optional `CLOUDFLARE_GATEWAY_ID`) |
 | **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | None (`LOCAL_LLM_BASE` optional) |
 | :--- | :--- | :--- | :--- |
 | **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
@@ -193,13 +195,23 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py -log                  # Rec
 python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline          # Compact 1-line status bar (with today's savings)
 python3 ~/.claude/skills/pdistill/scripts/distill.py --output on           # Enable output translation add-on
 python3 ~/.claude/skills/pdistill/scripts/distill.py --translate-out --lang th "Done. Updated config."
+python3 ~/.claude/skills/pdistill/scripts/distill.py --dry-run "<prompt>"  # Preview meta prompt without calling LLM
 python3 ~/.claude/skills/pdistill/scripts/distill.py --update              # Auto-update skills (keeps config & stats)
 python3 ~/.claude/skills/pdistill/scripts/distill.py --update --check      # Check for newer version
 python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # Help
 ```
 
-### ChatGPT & Gemini Apps (macOS / Web)
-Copy the prompt from [`APP_PROMPT.md`](APP_PROMPT.md) into **ChatGPT → Settings → Personalization → Custom Instructions** or **Gemini → Gems → New Gem → Instructions**, then type `/pdistill <prompt>` in any chat.
+### Desktop & Web Apps (Gemini Web/App, Claude Desktop & ChatGPT)
+Copy the prompt from [`APP_PROMPT.md`](APP_PROMPT.md) into **ChatGPT → Settings → Personalization → Custom Instructions**, or use the platform-specific skill setup below:
+
+> [!NOTE]
+> **Gemini Web & Gemini App for Mac ([`gemini.google.com`](https://gemini.google.com/)):**  
+> Gemini Web and Gemini App for Mac support open `SKILL.md` skills and `/` slash commands! Go to **[Gemini](https://gemini.google.com/) → Customize (or More) → Skills → Upload**, select [`skills/pdistill/SKILL.md`](skills/pdistill/SKILL.md) (or a `.zip` of `skills/pdistill/`), and click **Create** to use `/pdistill` on both Gemini Web and Gemini App for Mac. *(Fallback: paste [`APP_PROMPT.md`](APP_PROMPT.md) into **Gems → New Gem → Instructions**.) Note that web/app skills run via Gemini instructions directly without executing local `distill.py`.*
+
+> [!NOTE]
+> **Claude Desktop App ([`claude.ai`](https://claude.ai/)):**  
+> - **Code tab (`</>`):** Reads `~/.claude/skills/pdistill` and `~/.claude/CLAUDE.md` automatically, but **requires Claude Pro / Max** (locked on Free tier).  
+> - **Chat tab (Free / Pro / Max):** Does not read local `~/.claude/skills/`. Upload [`skills/pdistill/SKILL.md`](skills/pdistill/SKILL.md) via **[Claude → Settings → Capabilities → Skills](https://claude.ai/settings/capabilities)**, paste [`APP_PROMPT.md`](APP_PROMPT.md) into Custom Instructions / Projects, or run the `claude` CLI in Terminal.
 
 ### Update & Uninstall (By Install Method)
 *(Updating never overwrites `~/.pdistill/config.json` or deletes your `stats.json` / `history.jsonl`.)*
@@ -207,18 +219,18 @@ Copy the prompt from [`APP_PROMPT.md`](APP_PROMPT.md) into **ChatGPT → Setting
 | Method | Install | Update | Uninstall |
 | :--- | :--- | :--- | :--- |
 | **Built-in CLI** | *(any method)* | `python3 ~/.claude/skills/pdistill/scripts/distill.py --update` | See cleanup command below |
-| **npm (`npx`)** | `npx prompt-distill-skill` | `npx --yes prompt-distill-skill@latest` | Cleanup command below |
-| **Python (`uvx`)** | `uvx --from prompt-distill pdistill-install` | `uvx --refresh --from prompt-distill pdistill-install` | Cleanup command below |
-| **Python (`pip`)** | `pip install prompt-distill && pdistill-install` | `pip install -U prompt-distill && pdistill-install` | `pip uninstall -y prompt-distill` + cleanup |
+| **npm (`npx`)** | `npx prompt-distill-skill` | `npx --yes prompt-distill-skill@latest` | `npx prompt-distill-skill --uninstall --purge` |
+| **Python (`uvx`)** | `uvx --from prompt-distill pdistill-install` | `uvx --refresh --from prompt-distill pdistill-install` | `uvx --from prompt-distill pdistill-install --uninstall --purge` |
+| **Python (`pip`)** | `pip install prompt-distill && pdistill-install` | `pip install -U prompt-distill && pdistill-install` | `pdistill-install --uninstall --purge && pip uninstall -y prompt-distill` |
 | **curl / PowerShell** | `curl ... \| bash` / `irm ... \| iex` | Re-run the same `curl` / `irm` command | Cleanup command below |
 
 Cleanup skill files (macOS / Linux):
 ```bash
-rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.gemini/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.aider/skills/pdistill ~/.warp/skills/pdistill ~/.trae/skills/pdistill "$HOME/Library/Application Support/DeepSeek Harness/skills/pdistill"
+rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill "$HOME/Library/Application Support/DeepSeek Harness/skills/pdistill"
 ```
 Cleanup skill files (Windows PowerShell):
 ```powershell
-Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$HOME\.gemini\config\skills\pdistill","$HOME\.agents\skills\pdistill","$HOME\.gemini\skills\pdistill","$HOME\.config\opencode\skills\pdistill","$HOME\.codex\skills\pdistill","$HOME\.jcode\skills\pdistill","$HOME\.qwen\skills\pdistill","$HOME\.dsh\skills\pdistill","$HOME\.glm\skills\pdistill","$HOME\.kimi\skills\pdistill","$HOME\.aider\skills\pdistill","$HOME\.warp\skills\pdistill","$HOME\.trae\skills\pdistill","$env:APPDATA\DeepSeek Harness\skills\pdistill" -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$HOME\.gemini\config\skills\pdistill","$HOME\.agents\skills\pdistill","$HOME\.config\opencode\skills\pdistill","$HOME\.codex\skills\pdistill","$HOME\.jcode\skills\pdistill","$HOME\.qwen\skills\pdistill","$HOME\.dsh\skills\pdistill","$HOME\.glm\skills\pdistill","$HOME\.kimi\skills\pdistill","$HOME\.trae\skills\pdistill","$env:APPDATA\DeepSeek Harness\skills\pdistill" -ErrorAction SilentlyContinue
 ```
 
 ---

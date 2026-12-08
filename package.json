@@ -1,7 +1,7 @@
 {
   "name": "prompt-distill-skill",
-  "version": "1.13.1",
-  "description": "Auto-translate and compress Thai & non-English prompts into crisp technical English via lite sub-process models for Claude Code, Antigravity (agy CLI), Gemini CLI, OpenCode, Codex CLI, JCode, Qwen CLI, DeepSeek Harness App (Mac + Windows), GLM CLI, Kimi CLI, Aider CLI, Warp CLI, and Trae.",
+  "version": "1.13.2",
+  "description": "Auto-translate and compress Thai & non-English prompts into crisp technical English via lite sub-process models for Claude Code, Antigravity (agy CLI), Gemini CLI, OpenCode, Codex CLI, JCode, Qwen CLI, DeepSeek Harness App (Mac + Windows), GLM CLI, Kimi CLI, and Trae.",
   "bin": {
     "prompt-distill-skill": "bin/install.js",
     "pdistill-skill": "bin/install.js"
@@ -29,10 +29,9 @@
     "jcode",
     "qwen-cli",
     "deepseek-harness",
+    "cloudflare-workers-ai",
     "glm-cli",
     "kimi-cli",
-    "aider",
-    "warp-cli",
     "trae",
     "prompt-compression",
     "prompt-distill",

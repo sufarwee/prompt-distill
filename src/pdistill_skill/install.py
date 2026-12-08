@@ -4,22 +4,110 @@
 """
 import json
 import os
+import re
 import shutil
+import site
 import sys
+
+START_MARKER = "<!-- PDISTILL_AUTO_RULE -->"
+END_MARKER = "<!-- /PDISTILL_AUTO_RULE -->"
+
+RULE_BODY = f"""{START_MARKER}
+## pdistill Auto-Compression & Translation Rule
+- Read active settings from ~/.pdistill/config.json (default level: L1, trigger_mode: auto, source_lang: auto, target_lang: en, output_translate: false, output_level: L1).
+- Input level (L0-L3) controls input prompt compression; output_level (L0-L3) controls reply verbosity independently (L0=detailed, L1=concise, L2=bullets, L3=Caveman code-only). The same single chosen lite provider handles both input & output translation.
+- When trigger_mode is "auto" and the user writes in Thai or any non-English language (unless prefixed with raw:), automatically invoke pdistill BEFORE executing code changes. When trigger_mode is "manual", run only on explicit /pdistill invocation.
+- Levels: L0=translate to technical EN only, L1=light EN compression (default), L2=medium EN compression (3-5 bullets), L3=ultra-compact EN (1-3 lines).
+- Sub-process Lite Delegation Only: NEVER switch the active session model (/model). Keep e.g. opusplan intact and delegate translation/compression to a lightweight sub-process only (claude_translate_model: "haiku" via sub-process on Claude Code to preserve Prompt Cache, or set provider: "agy" in ~/.pdistill/config.json to use agy -p --model flash-lite instead of haiku; agy_translate_model: "flash-lite" with "flash" fallback on Antigravity; or configured Chinese cloud provider such as Alibaba Cloud DashScope qwen-turbo, DeepSeek, Zhipu glm-4-flash, Moonshot, Volcengine, MiniMax, SiliconFlow).
+- Do NOT recurse if PDISTILL_SUBPROCESS=1 is set in the environment.
+- Phase 2 Output Translation (toggleable via output_translate in ~/.pdistill/config.json):
+  - When output_translate is false (default): Distill input to EN, and instruct the primary model to reply directly in the user's original input language (e.g., Thai) without pdistill post-processing the output.
+  - When output_translate is true: Have the primary model respond strictly in English (EN), then use the smallest lite model to translate that English response literally into the user's conversation language (output_lang) WITHOUT summarizing or omitting any detail, code block, or path.
+- Preserve every inline image attachment, [Image #n], or image file path anchored directly to its corresponding step.
+- Split multi-clause instructions separated by "," or "." into numbered steps so nothing is dropped.
+- Show a 1-line token-savings bar after Distilled (EN): `⚡ pdistill [<level>] ███████░░░ -<pct>% tokens (~<raw>→<en>) • <lite_model> (cache intact)`.
+- Constraints: Do not run git commands or alter unrelated UI colors/styles unless explicitly requested.
+{END_MARKER}"""
+
+LEGACY_RULE_RE = re.compile(
+    r"<!-- PDISTILL_AUTO_RULE -->(?:\r?\n(?!## (?!pdistill)|<!-- )[^\r\n]*)*",
+    re.MULTILINE,
+)
+BRACKETED_RULE_RE = re.compile(
+    r"<!-- PDISTILL_AUTO_RULE -->[\s\S]*?<!-- /PDISTILL_AUTO_RULE -->",
+    re.MULTILINE,
+)
+
+
+def _expand_path(raw_path, home):
+    p = raw_path.replace("%APPDATA%", os.environ.get("APPDATA", ""))
+    if p.startswith("~/") or p.startswith("~\\"):
+        p = os.path.join(home, p[2:])
+    elif p == "~":
+        p = home
+    return os.path.normpath(p)
+
+
+def load_targets(src_skill_dir, home):
+    targets_file = os.path.join(src_skill_dir, "targets.json")
+    with open(targets_file, "r", encoding="utf-8") as f:
+        raw_targets = json.load(f)
+
+    targets = {}
+    for key, spec in raw_targets.items():
+        skill_dirs = [_expand_path(p, home) for p in spec.get("skill_dirs", [])]
+        rule_files = [_expand_path(p, home) for p in spec.get("rule_files", [])]
+        app_dirs = []
+        if sys.platform == "darwin":
+            app_dirs = [_expand_path(p, home) for p in spec.get("app_dirs_darwin", [])]
+        elif os.name == "nt" and os.environ.get("APPDATA"):
+            app_dirs = [_expand_path(p, home) for p in spec.get("app_dirs_win32", [])]
+
+        detected_app = False
+        for app_dir in app_dirs:
+            if os.path.isdir(app_dir):
+                detected_app = True
+                skill_dirs.append(os.path.join(app_dir, "skills", "pdistill"))
+                rule_files.append(os.path.join(app_dir, "AGENTS.md"))
+
+        targets[key] = {
+            "label": spec["label"],
+            "cli": spec.get("cli", key),
+            "skill_dirs": skill_dirs,
+            "rule_files": rule_files,
+            "opencode_cmds": [_expand_path(p, home) for p in spec.get("opencode_cmds", [])],
+            "stale_paths": [_expand_path(p, home) for p in spec.get("stale_paths", [])],
+            "detected_app": detected_app,
+        }
+    return targets
+
+
+def is_target_detected(target):
+    if target.get("detected_app"):
+        return True
+    if target.get("cli") and shutil.which(target["cli"]):
+        return True
+    for d in target.get("skill_dirs", []):
+        tool_root = os.path.dirname(os.path.dirname(d))
+        if os.path.isdir(tool_root):
+            return True
+    return False
 
 
 def copy_dir(src, dest):
     os.makedirs(dest, exist_ok=True)
     for item in os.listdir(src):
+        if item in ("config.json", "targets.json", "__pycache__") or item.endswith(".pyc"):
+            continue
         s = os.path.join(src, item)
         d = os.path.join(dest, item)
         if os.path.isdir(s):
             copy_dir(s, d)
-        elif item != "config.json":
+        else:
             shutil.copy2(s, d)
 
 
-def append_rule_once(file_path, marker, block):
+def upsert_rule(file_path, block):
     if not file_path:
         return
     os.makedirs(os.path.dirname(file_path), exist_ok=True)
@@ -27,11 +115,130 @@ def append_rule_once(file_path, marker, block):
     if os.path.exists(file_path):
         with open(file_path, "r", encoding="utf-8") as f:
             existing = f.read()
-    if marker in existing:
-        return
-    sep = "" if len(existing) == 0 else "\n\n"
+
+    if START_MARKER in existing and END_MARKER in existing:
+        updated = BRACKETED_RULE_RE.sub(lambda _: block.strip(), existing, count=1)
+    elif START_MARKER in existing:
+        updated = LEGACY_RULE_RE.sub(lambda _: block.strip(), existing, count=1)
+    else:
+        sep = "" if len(existing) == 0 else "\n\n"
+        updated = existing.rstrip() + sep + block.strip() + "\n"
+
+    if not updated.endswith("\n"):
+        updated += "\n"
     with open(file_path, "w", encoding="utf-8") as f:
-        f.write(existing + sep + block.strip() + "\n")
+        f.write(updated)
+
+
+def remove_rule(file_path):
+    if not file_path or not os.path.exists(file_path):
+        return False
+    with open(file_path, "r", encoding="utf-8") as f:
+        existing = f.read()
+    if START_MARKER not in existing:
+        return False
+    if END_MARKER in existing:
+        cleaned = BRACKETED_RULE_RE.sub("", existing)
+    else:
+        cleaned = LEGACY_RULE_RE.sub("", existing)
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).strip()
+    with open(file_path, "w", encoding="utf-8") as f:
+        f.write((cleaned + "\n") if cleaned else "")
+    return True
+
+
+def remove_path(target_path):
+    if not os.path.exists(target_path):
+        return False
+    if os.path.isdir(target_path):
+        shutil.rmtree(target_path)
+    else:
+        os.remove(target_path)
+    return True
+
+
+def run_uninstall(targets, selected, central_dir, purge=False):
+    print("Uninstalling prompt-distill (pdistill)...")
+    cleaned_rules = set()
+    for key in selected:
+        t = targets.get(key)
+        if not t:
+            continue
+        removed_any = False
+        for d in t["skill_dirs"] + t.get("opencode_cmds", []) + t.get("stale_paths", []):
+            if remove_path(d):
+                removed_any = True
+        for rf in t.get("rule_files", []):
+            if rf not in cleaned_rules:
+                cleaned_rules.add(rf)
+                if remove_rule(rf):
+                    removed_any = True
+        status = "removed" if removed_any else "not installed"
+        print(f"[OK] {t['label']}: {status}")
+
+    if purge and os.path.exists(central_dir):
+        shutil.rmtree(central_dir)
+        print(f"[OK] Purged central config/stats -> {central_dir}")
+    elif os.path.exists(central_dir):
+        print(f"[INFO] Kept {central_dir} (pass --purge to remove config & stats)")
+
+
+def run_doctor(targets, central_dir, central_cfg):
+    print("pdistill doctor")
+    print("=" * 40)
+    issues = 0
+
+    if not os.path.exists(central_cfg):
+        print(f"[WARN] Missing central config: {central_cfg}")
+        issues += 1
+    else:
+        try:
+            with open(central_cfg, "r", encoding="utf-8") as f:
+                cfg = json.load(f)
+            if not isinstance(cfg, dict):
+                raise ValueError("config.json is not a JSON object")
+            print(
+                f"[OK] Config: {central_cfg} "
+                f"(level={cfg.get('level', 'L1')}, mode={cfg.get('trigger_mode', 'auto')}, provider={cfg.get('provider', 'auto')})"
+            )
+        except Exception as err:
+            print(f"[FAIL] Invalid config {central_cfg}: {err}")
+            issues += 1
+
+    if os.name == "posix" and os.path.exists(central_dir):
+        mode = os.stat(central_dir).st_mode & 0o777
+        if mode != 0o700:
+            print(f"[WARN] {central_dir} permissions are {oct(mode)} (expected 0o700)")
+        else:
+            print(f"[OK] Permissions: {central_dir} (0o700)")
+
+    print("\nTargets:")
+    for key, t in targets.items():
+        cli_bin = shutil.which(t["cli"]) if t.get("cli") else None
+        cli_tag = "CLI found" if cli_bin else ("App found" if t.get("detected_app") else "CLI not on PATH")
+        skills_ok = all(os.path.isfile(os.path.join(d, "SKILL.md")) for d in t["skill_dirs"])
+        stale_found = [p for p in t.get("stale_paths", []) if os.path.exists(p)]
+        if stale_found:
+            print(f"  [CONFLICT] {t['label']} ({key}): stale conflict path(s) exist: {', '.join(stale_found)}")
+            issues += 1
+        elif skills_ok:
+            print(f"  [OK]   {t['label']} ({key}) — {cli_tag}, skill installed")
+        elif cli_bin or t.get("detected_app"):
+            print(f"  [WARN] {t['label']} ({key}) — {cli_tag}, skill missing (run pdistill-install --only={key})")
+            issues += 1
+        else:
+            print(f"  [INFO] {t['label']} ({key}) — {cli_tag}, skill not installed")
+
+    print("\nSummary:", "healthy (0 issues)" if issues == 0 else f"{issues} issue(s) found")
+    return 1 if issues > 0 else 0
+
+
+def _restrict_owner_only(path, mode):
+    if os.name == "posix" and os.path.exists(path):
+        try:
+            os.chmod(path, mode)
+        except OSError:
+            pass
 
 
 def main():
@@ -39,6 +246,9 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__))
     candidates = [
         os.path.abspath(os.path.join(here, "..", "..", "skills", "pdistill")),
+        os.path.join(sys.prefix, "share", "prompt-distill", "skills", "pdistill"),
+        os.path.join(sys.exec_prefix, "share", "prompt-distill", "skills", "pdistill"),
+        os.path.join(site.getuserbase(), "share", "prompt-distill", "skills", "pdistill"),
         os.path.join(os.getcwd(), "skills", "pdistill"),
     ]
     src_skill_dir = next((c for c in candidates if os.path.isdir(c)), None)
@@ -46,122 +256,53 @@ def main():
         print("[ERROR] Could not locate skills/pdistill directory.")
         sys.exit(1)
 
-    dsh_skill_dirs = [os.path.join(home, ".dsh", "skills", "pdistill")]
-    dsh_rule_files = [os.path.join(home, ".dsh", "AGENTS.md")]
-    if sys.platform == "darwin":
-        mac_dsh = os.path.join(home, "Library", "Application Support", "DeepSeek Harness")
-        if os.path.isdir(mac_dsh):
-            dsh_skill_dirs.append(os.path.join(mac_dsh, "skills", "pdistill"))
-            dsh_rule_files.append(os.path.join(mac_dsh, "AGENTS.md"))
-    elif os.name == "nt":
-        appdata = os.environ.get("APPDATA", "")
-        win_dsh = os.path.join(appdata, "DeepSeek Harness") if appdata else ""
-        if win_dsh and os.path.isdir(win_dsh):
-            dsh_skill_dirs.append(os.path.join(win_dsh, "skills", "pdistill"))
-            dsh_rule_files.append(os.path.join(win_dsh, "AGENTS.md"))
+    targets = load_targets(src_skill_dir, home)
+    argv = sys.argv[1:]
 
-    targets = {
-        "claude": {
-            "label": "Claude Code",
-            "skill_dirs": [os.path.join(home, ".claude", "skills", "pdistill")],
-            "rule_files": [os.path.join(home, ".claude", "CLAUDE.md")],
-        },
-        "agy": {
-            "label": "Antigravity (agy CLI)",
-            "skill_dirs": [
-                os.path.join(home, ".gemini", "config", "skills", "pdistill"),
-                os.path.join(home, ".agents", "skills", "pdistill"),
-            ],
-            "rule_files": [os.path.join(home, ".gemini", "GEMINI.md")],
-        },
-        "gemini": {
-            "label": "Gemini CLI",
-            "skill_dirs": [os.path.join(home, ".gemini", "skills", "pdistill")],
-            "rule_files": [os.path.join(home, ".gemini", "GEMINI.md")],
-        },
-        "opencode": {
-            "label": "OpenCode",
-            "skill_dirs": [os.path.join(home, ".config", "opencode", "skills", "pdistill")],
-            "rule_files": [os.path.join(home, ".config", "opencode", "AGENTS.md")],
-        },
-        "codex": {
-            "label": "Codex CLI",
-            "skill_dirs": [os.path.join(home, ".codex", "skills", "pdistill")],
-            "rule_files": [os.path.join(home, ".codex", "AGENTS.md")],
-        },
-        "jcode": {
-            "label": "JCode CLI",
-            "skill_dirs": [os.path.join(home, ".jcode", "skills", "pdistill")],
-            "rule_files": [os.path.join(home, ".jcode", "AGENTS.md")],
-        },
-        "qwen": {
-            "label": "Qwen CLI (Alibaba Cloud)",
-            "skill_dirs": [os.path.join(home, ".qwen", "skills", "pdistill")],
-            "rule_files": [os.path.join(home, ".qwen", "QWEN.md")],
-        },
-        "dsh": {
-            "label": "DeepSeek Harness App (Mac/Win) & CLI",
-            "skill_dirs": dsh_skill_dirs,
-            "rule_files": dsh_rule_files,
-        },
-        "glm": {
-            "label": "GLM CLI (Zhipu)",
-            "skill_dirs": [os.path.join(home, ".glm", "skills", "pdistill")],
-            "rule_files": [os.path.join(home, ".glm", "AGENTS.md")],
-        },
-        "kimi": {
-            "label": "Kimi CLI (Moonshot)",
-            "skill_dirs": [os.path.join(home, ".kimi", "skills", "pdistill")],
-            "rule_files": [os.path.join(home, ".kimi", "AGENTS.md")],
-        },
-        "aider": {
-            "label": "Aider CLI",
-            "skill_dirs": [os.path.join(home, ".aider", "skills", "pdistill")],
-            "rule_files": [os.path.join(home, ".aider", "CONVENTIONS.md")],
-        },
-        "warp": {
-            "label": "Warp CLI",
-            "skill_dirs": [os.path.join(home, ".warp", "skills", "pdistill")],
-            "rule_files": [os.path.join(home, ".warp", "AGENTS.md")],
-        },
-        "trae": {
-            "label": "Trae (ByteDance)",
-            "skill_dirs": [os.path.join(home, ".trae", "skills", "pdistill")],
-            "rule_files": [os.path.join(home, ".trae", "AGENTS.md")],
-        },
-    }
-
-    if "--help" in sys.argv[1:] or "-h" in sys.argv[1:]:
+    if "--help" in argv or "-h" in argv:
         print(
-            f"Usage: pdistill-install [--manual] [--output-translate] [--level=L0|L1|L2|L3|caveman] [--provider=auto|agy|...] [--yes] "
+            f"Usage: pdistill-install [--manual] [--output-translate] [--level=L0|L1|L2|L3|caveman] "
+            f"[--provider=auto|agy|...] [--installed-only] [--uninstall [--purge]] [--doctor] [--yes] "
             f"[--only={','.join(targets.keys())}]"
         )
         sys.exit(0)
 
-    is_manual = "--manual" in sys.argv[1:]
-    is_auto = "--auto" in sys.argv[1:]
-    enable_out = "--output-translate" in sys.argv[1:]
-    disable_out = "--no-output-translate" in sys.argv[1:]
-    is_yes = "--yes" in sys.argv[1:] or "-y" in sys.argv[1:]
-    level_arg = next((a for a in sys.argv[1:] if a.startswith("--level=")), None)
+    central_dir = os.path.join(home, ".pdistill")
+    central_cfg = os.path.join(central_dir, "config.json")
+
+    if "--doctor" in argv:
+        sys.exit(run_doctor(targets, central_dir, central_cfg))
+
+    only_arg = next((a for a in argv if a.startswith("--only=")), None)
+    if only_arg:
+        selected = [s.strip().lower() for s in only_arg.replace("--only=", "").split(",") if s.strip()]
+    elif "--installed-only" in argv:
+        selected = [k for k, t in targets.items() if is_target_detected(t)]
+    else:
+        selected = list(targets.keys())
+
+    if "--uninstall" in argv:
+        run_uninstall(targets, selected, central_dir, purge="--purge" in argv)
+        return
+
+    is_manual = "--manual" in argv
+    is_auto = "--auto" in argv
+    enable_out = "--output-translate" in argv
+    disable_out = "--no-output-translate" in argv
+    is_yes = "--yes" in argv or "-y" in argv
+    level_arg = next((a for a in argv if a.startswith("--level=")), None)
     chosen_level = level_arg.replace("--level=", "").strip().upper() if level_arg else None
     if chosen_level == "CAVEMAN":
         chosen_level = "L3"
-    provider_arg = next((a for a in sys.argv[1:] if a.startswith("--provider=")), None)
+    provider_arg = next((a for a in argv if a.startswith("--provider=")), None)
     chosen_provider = provider_arg.replace("--provider=", "").strip().lower() if provider_arg else None
-    only_arg = next((a for a in sys.argv[1:] if a.startswith("--only=")), None)
-    selected = (
-        [s.strip().lower() for s in only_arg.replace("--only=", "").split(",") if s.strip()]
-        if only_arg
-        else list(targets.keys())
-    )
 
-    central_dir = os.path.join(home, ".pdistill")
-    central_cfg = os.path.join(central_dir, "config.json")
-    os.makedirs(central_dir, exist_ok=True)
+    os.makedirs(central_dir, mode=0o700, exist_ok=True)
+    _restrict_owner_only(central_dir, 0o700)
     is_first_install = not os.path.exists(central_cfg)
     if is_first_install:
         shutil.copy2(os.path.join(src_skill_dir, "config.json"), central_cfg)
+        _restrict_owner_only(central_cfg, 0o600)
 
     if (
         is_first_install
@@ -206,33 +347,34 @@ def main():
         with open(central_cfg, "w", encoding="utf-8") as f:
             json.dump(cfg, f, indent=2, ensure_ascii=False)
             f.write("\n")
-
-    marker = "<!-- PDISTILL_AUTO_RULE -->"
-    rule_block = f"""{marker}
-## pdistill Auto-Compression & Translation Rule
-- Read active settings from ~/.pdistill/config.json (default level: L1, trigger_mode: auto, source_lang: auto, target_lang: en, output_translate: false, output_level: L1).
-- Input level (L0-L3) controls input prompt compression; output_level (L0-L3) controls reply verbosity independently (L0=detailed, L1=concise, L2=bullets, L3=Caveman code-only). The same single chosen lite provider handles both input & output translation.
-- When trigger_mode is "auto" and the user writes in Thai or any non-English language (unless prefixed with raw:), automatically invoke pdistill BEFORE executing code changes. When trigger_mode is "manual", run only on explicit /pdistill invocation.
-- Levels: L0=translate to technical EN only, L1=light EN compression (default), L2=medium EN compression (3-5 bullets), L3=ultra-compact EN (1-3 lines).
-- Sub-process Lite Delegation Only: NEVER switch the active session model (/model). Keep e.g. opusplan intact and delegate translation/compression to a lightweight sub-process only (claude_translate_model: "haiku" via sub-process on Claude Code to preserve Prompt Cache, or set provider: "agy" in ~/.pdistill/config.json to use agy -p --model flash-lite instead of haiku; agy_translate_model: "flash-lite" with "flash" fallback on Antigravity; or configured Chinese cloud provider such as Alibaba Cloud DashScope qwen-turbo, DeepSeek, Zhipu glm-4-flash, Moonshot, Volcengine, MiniMax, SiliconFlow).
-- Phase 2 Output Translation (toggleable via output_translate in ~/.pdistill/config.json):
-  - When output_translate is false (default): Distill input to EN, and instruct the primary model to reply directly in the user's original input language (e.g., Thai) without pdistill post-processing the output.
-  - When output_translate is true: Have the primary model respond strictly in English (EN), then use the smallest lite model to translate that English response literally into the user's conversation language (output_lang) WITHOUT summarizing or omitting any detail, code block, or path.
-- Preserve every inline image attachment, [Image #n], or image file path anchored directly to its corresponding step.
-- Split multi-clause instructions separated by "," or "." into numbered steps so nothing is dropped.
-- Show a 1-line token-savings bar after Distilled (EN): `⚡ pdistill [<level>] ███████░░░ -<pct>% tokens (~<raw>→<en>) • <lite_model> (cache intact)`.
-- Constraints: Do not run git commands or alter unrelated UI colors/styles unless explicitly requested."""
+        _restrict_owner_only(central_cfg, 0o600)
 
     print("Installing prompt-distill (pdistill)...")
+    updated_rules = set()
     for key in selected:
         t = targets.get(key)
         if not t:
             print(f"[SKIP] Unknown target: {key} (valid: {', '.join(targets.keys())})")
             continue
+        for stale in t.get("stale_paths", []):
+            if remove_path(stale):
+                print(f"[CLEAN] Removed stale conflict path: {stale}")
         for d in t["skill_dirs"]:
             copy_dir(src_skill_dir, d)
         for rf in t.get("rule_files", []):
-            append_rule_once(rf, marker, rule_block)
+            if rf not in updated_rules:
+                updated_rules.add(rf)
+                upsert_rule(rf, RULE_BODY)
+        for oc_path in t.get("opencode_cmds", []):
+            os.makedirs(os.path.dirname(oc_path), exist_ok=True)
+            with open(oc_path, "w", encoding="utf-8") as f:
+                f.write(
+                    "---\n"
+                    "description: Distill & translate non-English or verbose prompts into crisp technical EN (reads ~/.pdistill/config.json)\n"
+                    "---\n\n"
+                    "Read `~/.pdistill/config.json` and `~/.config/opencode/skills/pdistill/SKILL.md`, "
+                    "then distill the user's request (`$ARGUMENTS`) before executing.\n"
+                )
         print(f"[OK] {t['label']} -> {', '.join(t['skill_dirs'])}")
     active_mode = "manual (invoke via /pdistill)" if is_manual else "auto (runs automatically)"
     print(f"[OK] Central config -> {central_cfg}")

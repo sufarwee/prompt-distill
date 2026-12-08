@@ -14,7 +14,7 @@
 
 - **入力 ~40%–75% / 出力 ~45%–65% 削減:** 冗長な表現を削りつつ、要件・ファイルパス・エッジケースを完全保持。
 - **キャッシュ安全な軽量サブプロセス:** `/model` を絶対に切り替えず、`haiku`、無料 Gemini `flash-lite`、`qwen-turbo`、Local LLM へ委譲。
-- **13+ CLI & クラウド対応:** Claude Code、`agy`、Gemini CLI、OpenCode、Codex、JCode、Qwen、DeepSeek Harness (Mac/Win)、GLM、Kimi、Aider、Warp、Trae + Google AI Studio、Vertex AI、Alibaba Cloud & Local LLM。
+- **11+ CLI & クラウド対応:** Claude Code、`agy`、Gemini CLI、OpenCode、Codex、JCode、Qwen、DeepSeek Harness (Mac/Win)、GLM、Kimi、Trae + Google AI Studio、Vertex AI、Alibaba Cloud & Local LLM。
 
 **作成者:** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
 **リポジトリ:** https://github.com/sufarwee/prompt-distill • **ライセンス:** Apache-2.0
@@ -57,7 +57,7 @@ npx prompt-distill-skill --provider=agy      # クロスブランドで無料の
 ## インストール後の構成
 
 - **共通設定ファイル:** `~/.pdistill/config.json`（全 CLI 共有。デフォルト `level: "L1"`、`trigger_mode: "auto"`、`output_translate: false`、`output_level: "L1"`、`provider: "auto"`）。
-- **スキル導入先 (`SKILL.md` + `distill.py`):** Claude Code、Antigravity (`agy`)、Gemini CLI、OpenCode、Codex CLI、JCode CLI、Qwen CLI、DeepSeek Harness App (Mac + Windows) & CLI、GLM CLI、Kimi CLI、Aider CLI、Warp CLI、Trae。
+- **スキル導入先 (`SKILL.md` + `distill.py`):** Claude Code、Antigravity (`agy`)、Gemini CLI、OpenCode、Codex CLI、JCode CLI、Qwen CLI、DeepSeek Harness App (Mac + Windows) & CLI、GLM CLI、Kimi CLI、Trae。
 - **統計・履歴ログ:** 累計および**日別 (7日)・週別 (4週)・月別 (6ヶ月)**の削減量を `~/.pdistill/stats.json` と `~/.pdistill/history.jsonl` に保存。
 
 ---
@@ -127,4 +127,4 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update     # スキル自
 ### ChatGPT / Gemini アプリ & アンインストール
 - **ChatGPT / Gemini:** [`APP_PROMPT.md`](APP_PROMPT.md) の内容を Custom Instructions または Gem に貼り付けて `/pdistill` を使用してください。
 - **アップデート:** `distill.py --update` / `npx --yes prompt-distill-skill@latest` / `uvx --refresh --from prompt-distill pdistill-install` / `pip install -U prompt-distill && pdistill-install`
-- **アンインストール (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.gemini/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.aider/skills/pdistill ~/.warp/skills/pdistill ~/.trae/skills/pdistill`
+- **アンインストール (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill`

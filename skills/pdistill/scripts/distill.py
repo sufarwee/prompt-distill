@@ -3,6 +3,7 @@
 @author SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist
 """
 from collections import defaultdict
+from contextlib import contextmanager
 from datetime import datetime, timedelta
 import json
 import os
@@ -10,11 +11,17 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
 
-PDISTILL_VERSION = "1.13.1"
+try:
+    import fcntl
+except ImportError:
+    fcntl = None
+
+PDISTILL_VERSION = "1.13.2"
 PDISTILL_DIR = os.path.expanduser("~/.pdistill")
 CONFIG_PATH = os.path.join(PDISTILL_DIR, "config.json")
 STATS_PATH = os.path.join(PDISTILL_DIR, "stats.json")
@@ -212,6 +219,12 @@ def is_high_density_char(c):
     )
 
 
+def is_medium_density_char(c):
+    """Return True for Arabic/Cyrillic scripts (~0.45 tokens/char vs ~0.25 for Latin)."""
+    cp = ord(c)
+    return (0x0600 <= cp <= 0x06FF) or (0x0400 <= cp <= 0x04FF)
+
+
 def detect_input_lang(text):
     """Detect primary non-English script in input text for reply-language instruction."""
     if any("\u0E00" <= c <= "\u0E7F" for c in text):
@@ -222,16 +235,26 @@ def detect_input_lang(text):
         return "Korean"
     if any("\u4E00" <= c <= "\u9FFF" for c in text):
         return "Chinese"
+    if any("\u0600" <= c <= "\u06FF" for c in text):
+        return "Arabic"
+    if any("\u0400" <= c <= "\u04FF" for c in text):
+        return "Russian"
     return "the user's original input language"
 
 
 def estimate_tokens(text):
-    """Estimate token count (Thai/CJK ~1.6 chars/token, English/ASCII ~4 chars/token)."""
+    """Estimate token count (Thai/CJK ~0.6, Arabic/Cyrillic ~0.45, Latin/ASCII ~0.25 tok/char)."""
     if not text:
         return 0
-    dense_chars = sum(1 for c in text if is_high_density_char(c))
-    other_chars = len(text) - dense_chars
-    return max(1, round(dense_chars * 0.6 + other_chars * 0.25))
+    dense_chars = 0
+    med_chars = 0
+    for c in text:
+        if is_high_density_char(c):
+            dense_chars += 1
+        elif is_medium_density_char(c):
+            med_chars += 1
+    other_chars = len(text) - dense_chars - med_chars
+    return max(1, round(dense_chars * 0.6 + med_chars * 0.45 + other_chars * 0.25))
 
 
 def make_bar(pct):
@@ -244,34 +267,27 @@ def format_savings(raw_tok, out_tok, level, model):
     return f"⚡ pdistill [{level}] {make_bar(saved_pct)} -{saved_pct}% tokens (~{raw_tok}→{out_tok}) • {model} (cache intact)"
 
 
-def load_stats():
-    if os.path.exists(STATS_PATH):
+DEFAULT_STATS = {
+    "count": 0,
+    "total_raw_tokens": 0,
+    "total_distilled_tokens": 0,
+    "total_saved_tokens": 0,
+    "saved_pct": 0,
+    "output_count": 0,
+    "output_saved_tokens": 0,
+}
+
+LOCK_PATH = os.path.join(PDISTILL_DIR, ".pdistill.lock")
+STATS_BAK_PATH = STATS_PATH + ".bak"
+
+
+def _chmod_600(path):
+    """Restrict file permissions to owner read/write on POSIX."""
+    if os.name == "posix" and os.path.exists(path):
         try:
-            with open(STATS_PATH, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                data.setdefault("output_count", 0)
-                data.setdefault("output_saved_tokens", 0)
-                return data
-        except Exception:
+            os.chmod(path, 0o600)
+        except OSError:
             pass
-    return {
-        "count": 0,
-        "total_raw_tokens": 0,
-        "total_distilled_tokens": 0,
-        "total_saved_tokens": 0,
-        "saved_pct": 0,
-        "output_count": 0,
-        "output_saved_tokens": 0,
-    }
-
-
-SECRET_RE = re.compile(
-    r"(sk-[A-Za-z0-9_-]{12,}|AIza[0-9A-Za-z_-]{20,}|ghp_[A-Za-z0-9]{20,}|pypi-[A-Za-z0-9_-]{20,}|Bearer\s+[A-Za-z0-9._-]{16,})"
-)
-
-
-def redact_secrets(text):
-    return SECRET_RE.sub("[REDACTED]", text)
 
 
 def ensure_pdistill_dir():
@@ -283,8 +299,113 @@ def ensure_pdistill_dir():
             pass
 
 
-def record_stats(raw_text, distilled_text, level, model, entry_type="input"):
+@contextmanager
+def _pdistill_lock():
+    """Acquire an advisory file lock on POSIX (no-op fallback if fcntl unavailable)."""
     ensure_pdistill_dir()
+    if fcntl is None:
+        yield
+        return
+    with open(LOCK_PATH, "a+", encoding="utf-8") as lock_f:
+        _chmod_600(LOCK_PATH)
+        fcntl.flock(lock_f.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(lock_f.fileno(), fcntl.LOCK_UN)
+
+
+def _atomic_write_json(path, payload):
+    """Atomically write JSON with owner-only permissions (0o600)."""
+    ensure_pdistill_dir()
+    fd, tmp_path = tempfile.mkstemp(prefix=".tmp-", suffix=".json", dir=PDISTILL_DIR)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(payload, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+        _chmod_600(tmp_path)
+        os.replace(tmp_path, path)
+        _chmod_600(path)
+    except Exception:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+
+
+def _normalize_stats(raw):
+    """Merge partial/legacy stats dicts safely with all required numeric defaults."""
+    stats = dict(DEFAULT_STATS)
+    if isinstance(raw, dict):
+        for k, default_val in DEFAULT_STATS.items():
+            val = raw.get(k, default_val)
+            stats[k] = val if isinstance(val, (int, float)) and not isinstance(val, bool) else default_val
+    return stats
+
+
+def _rebuild_stats_from_history():
+    """Recover cumulative stats from history.jsonl when stats.json is corrupted."""
+    entries = load_history_entries()
+    if not entries:
+        return dict(DEFAULT_STATS)
+    stats = dict(DEFAULT_STATS)
+    for e in entries:
+        raw_tok = int(e.get("raw_tokens", 0) or 0)
+        out_tok = int(e.get("distilled_tokens", 0) or 0)
+        saved_tok = int(e.get("saved_tokens", max(0, raw_tok - out_tok)) or 0)
+        if e.get("type") == "output":
+            stats["output_count"] += 1
+            stats["output_saved_tokens"] += saved_tok
+        else:
+            stats["count"] += 1
+            stats["total_raw_tokens"] += raw_tok
+            stats["total_distilled_tokens"] += out_tok
+            stats["total_saved_tokens"] += saved_tok
+    total_raw = stats["total_raw_tokens"]
+    stats["saved_pct"] = (
+        max(0, round((1 - stats["total_distilled_tokens"] / total_raw) * 100))
+        if total_raw > 0
+        else 0
+    )
+    return stats
+
+
+def load_stats():
+    for candidate in (STATS_PATH, STATS_BAK_PATH):
+        if os.path.exists(candidate):
+            try:
+                with open(candidate, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                if isinstance(data, dict):
+                    return _normalize_stats(data)
+            except Exception:
+                continue
+    if os.path.exists(HISTORY_PATH):
+        return _rebuild_stats_from_history()
+    return dict(DEFAULT_STATS)
+
+
+SECRET_RE = re.compile(
+    r"("
+    r"sk-[A-Za-z0-9_-]{12,}"
+    r"|AIza[0-9A-Za-z_-]{20,}"
+    r"|gh[pousr]_[A-Za-z0-9]{20,}"
+    r"|github_pat_[A-Za-z0-9_]{20,}"
+    r"|pypi-[A-Za-z0-9_-]{20,}"
+    r"|(?:AKIA|ASIA)[0-9A-Z]{16}"
+    r"|xox[baprs]-[0-9A-Za-z-]{10,}"
+    r"|[0-9a-fA-F]{16,}\.[A-Za-z0-9_-]{12,}"
+    r"|(?:Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{16,}"
+    r")"
+)
+
+
+def redact_secrets(text):
+    return SECRET_RE.sub("[REDACTED]", text)
+
+
+def record_stats(raw_text, distilled_text, level, model, entry_type="input"):
     raw_tok = estimate_tokens(raw_text)
     out_tok = estimate_tokens(distilled_text)
 
@@ -295,26 +416,6 @@ def record_stats(raw_text, distilled_text, level, model, entry_type="input"):
     else:
         saved_tok = max(0, raw_tok - out_tok)
         saved_pct = max(0, round((1 - out_tok / raw_tok) * 100)) if raw_tok > 0 else 0
-
-    stats = load_stats()
-    if entry_type == "output":
-        stats["output_count"] = stats.get("output_count", 0) + 1
-        stats["output_saved_tokens"] = stats.get("output_saved_tokens", 0) + saved_tok
-    else:
-        stats["count"] += 1
-        stats["total_raw_tokens"] += raw_tok
-        stats["total_distilled_tokens"] += out_tok
-        stats["total_saved_tokens"] += saved_tok
-        total_raw = stats["total_raw_tokens"]
-        stats["saved_pct"] = (
-            max(0, round((1 - stats["total_distilled_tokens"] / total_raw) * 100))
-            if total_raw > 0
-            else 0
-        )
-
-    with open(STATS_PATH, "w", encoding="utf-8") as f:
-        json.dump(stats, f, indent=2)
-        f.write("\n")
 
     entry = {
         "ts": datetime.now().strftime("%Y-%m-%d %H:%M"),
@@ -327,8 +428,37 @@ def record_stats(raw_text, distilled_text, level, model, entry_type="input"):
         "saved_pct": saved_pct,
         "preview": redact_secrets(raw_text.replace("\n", " "))[:60],
     }
-    with open(HISTORY_PATH, "a", encoding="utf-8") as f:
-        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+    with _pdistill_lock():
+        stats = load_stats()
+        if entry_type == "output":
+            stats["output_count"] = stats.get("output_count", 0) + 1
+            stats["output_saved_tokens"] = stats.get("output_saved_tokens", 0) + saved_tok
+        else:
+            stats["count"] += 1
+            stats["total_raw_tokens"] += raw_tok
+            stats["total_distilled_tokens"] += out_tok
+            stats["total_saved_tokens"] += saved_tok
+            total_raw = stats["total_raw_tokens"]
+            stats["saved_pct"] = (
+                max(0, round((1 - stats["total_distilled_tokens"] / total_raw) * 100))
+                if total_raw > 0
+                else 0
+            )
+
+        if os.path.exists(STATS_PATH):
+            try:
+                with open(STATS_PATH, "r", encoding="utf-8") as existing_f:
+                    if isinstance(json.load(existing_f), dict):
+                        shutil.copy2(STATS_PATH, STATS_BAK_PATH)
+                        _chmod_600(STATS_BAK_PATH)
+            except Exception:
+                pass
+
+        _atomic_write_json(STATS_PATH, stats)
+        with open(HISTORY_PATH, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        _chmod_600(HISTORY_PATH)
     return raw_tok, out_tok, saved_tok, saved_pct
 
 
@@ -420,12 +550,13 @@ def show_stats(scope="all", as_json=False):
     pct = s.get("saved_pct", 0)
     print(f"⚡ pdistill stats | {make_bar(pct)} -{pct}% overall")
     print(
-        f"Prompts: {s['count']} | Raw: ~{s['total_raw_tokens']:,} → Distilled: ~{s['total_distilled_tokens']:,} | "
-        f"Saved: ~{s['total_saved_tokens']:,} tokens"
+        f"Prompts: {s.get('count', 0)} | Raw: ~{s.get('total_raw_tokens', 0):,} → "
+        f"Distilled: ~{s.get('total_distilled_tokens', 0):,} | "
+        f"Saved: ~{s.get('total_saved_tokens', 0):,} tokens"
     )
     if s.get("output_count", 0) > 0:
         print(
-            f"Phase 2 Output Translations: {s['output_count']} | "
+            f"Phase 2 Output Translations: {s.get('output_count', 0)} | "
             f"Primary-Model Output Saved: ~{s.get('output_saved_tokens', 0):,} tokens"
         )
 
@@ -464,8 +595,8 @@ def show_log(limit=10):
     for e in recent:
         kind = "OUT" if e.get("type") == "output" else e.get("level", "L1")
         print(
-            f"  [{e['ts']}] {kind} -{e.get('saved_pct', 0)}% "
-            f"(~{e['raw_tokens']}→{e['distilled_tokens']}) | {e['preview']}"
+            f"  [{e.get('ts', '?')}] {kind} -{e.get('saved_pct', 0)}% "
+            f"(~{e.get('raw_tokens', 0)}→{e.get('distilled_tokens', 0)}) | {e.get('preview', '')}"
         )
     print()
     show_stats(scope="summary")
@@ -473,27 +604,29 @@ def show_log(limit=10):
 
 def show_statusline():
     s = load_stats()
-    if s["count"] == 0 and s.get("output_count", 0) == 0:
+    if s.get("count", 0) == 0 and s.get("output_count", 0) == 0:
         print("pdistill ready")
         return
-    saved = s["total_saved_tokens"] + s.get("output_saved_tokens", 0)
+    saved = s.get("total_saved_tokens", 0) + s.get("output_saved_tokens", 0)
     saved_str = f"{saved / 1000:.1f}k" if saved >= 1000 else str(saved)
     entries = load_history_entries()
     daily, _, _ = aggregate_periods(entries)
     today_saved = daily.get(datetime.now().strftime("%Y-%m-%d"), {}).get("saved", 0)
-    print(f"pdistill -{s['saved_pct']}% ({saved_str} saved | today: {today_saved})")
+    print(f"pdistill -{s.get('saved_pct', 0)}% ({saved_str} saved | today: {today_saved})")
 
 
 def show_help():
     providers = ", ".join(sorted(set(PROVIDER_PRESETS.keys())))
     print(
         "Usage:\n"
-        "  distill.py [L0|L1|L2|L3] '<prompt>'        Distill & translate prompt (Phase 1)\n"
+        "  distill.py [--level L0|L1|L2|L3] '<prompt>' Distill & translate prompt (Phase 1)\n"
         "  distill.py --translate-out [--lang th]     Literal unsummarized output translation (Phase 2)\n"
         "  distill.py --output on|off                 Toggle output translation add-on in config.json\n"
         "  distill.py --output-level <L0|L1|L2|L3>    Set output verbosity independently from input level\n"
         "  distill.py --output-lang <code>            Set output translation target language (auto|th|zh|ja|ko|...)\n"
         "  distill.py --provider <name>               Override backend provider\n"
+        "  distill.py --dry-run                       Print meta prompt without calling any LLM or logging stats\n"
+        "  distill.py --force                         Do not skip short English-only prompts\n"
         "  distill.py --update [--check]              Update pdistill skills (keeps config & stats)\n"
         "  distill.py -v | --version                  Show pdistill version\n"
         "  distill.py -s | --stats [daily|weekly|monthly] [--json]\n"
@@ -501,32 +634,39 @@ def show_help():
         "  distill.py -log | --log                    Show recent distill history\n"
         "  distill.py --statusline                    Compact 1-line status bar output\n"
         "  distill.py -h | --help                     Show this help message\n"
-        f"\nSupported Cloud & Local Providers: claude, agy, gemini-cli, qwen-cli, dsh-cli, vertex, vertexai, {providers}"
+        f"\nSupported Cloud & Local Providers: claude, agy, gemini-cli, qwen-cli, dsh-cli, vertex, vertexai, cloudflare, workers-ai, {providers}"
     )
 
 
+def _str_cfg(cfg, key, default):
+    val = cfg.get(key)
+    return val.strip() if isinstance(val, str) and val.strip() else default
+
+
 def load_config():
+    defaults = {"level": "L1", "claude_translate_model": "haiku", "provider": "auto"}
     if os.path.exists(CONFIG_PATH):
         try:
             with open(CONFIG_PATH, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
-    return {"level": "L1", "claude_translate_model": "haiku", "provider": "auto"}
+                data = json.load(f)
+            if isinstance(data, dict):
+                return data
+            print(f"[WARN] Invalid config.json (expected object, got {type(data).__name__}); using defaults.", file=sys.stderr)
+        except Exception as err:
+            print(f"[WARN] Failed to parse {CONFIG_PATH}: {err}; using defaults.", file=sys.stderr)
+    return defaults
 
 
 def save_config(cfg):
-    ensure_pdistill_dir()
-    with open(CONFIG_PATH, "w", encoding="utf-8") as f:
-        json.dump(cfg, f, indent=2, ensure_ascii=False)
-        f.write("\n")
+    with _pdistill_lock():
+        _atomic_write_json(CONFIG_PATH, cfg)
 
 
 def resolve_backend(cfg, provider_override=None):
     provider = (
         provider_override
         or os.environ.get("PDISTILL_PROVIDER")
-        or cfg.get("provider", "auto")
+        or _str_cfg(cfg, "provider", "auto")
     ).strip().lower()
 
     if provider == "auto":
@@ -542,7 +682,10 @@ def resolve_backend(cfg, provider_override=None):
                     provider = preset_name
                     break
             else:
-                provider = "claude"
+                if os.environ.get("CLOUDFLARE_API_TOKEN") and os.environ.get("CLOUDFLARE_ACCOUNT_ID"):
+                    provider = "cloudflare"
+                else:
+                    provider = "claude"
 
     return provider
 
@@ -592,14 +735,18 @@ def call_openai_compat(api_base, api_key, model, prompt):
         raise RuntimeError(f"Connection error to {url}: {err.reason}") from err
 
 
-def _run_cli(cmd, label):
+def _run_cli(cmd, label, stdin_text=None):
+    env = dict(os.environ)
+    env["PDISTILL_SUBPROCESS"] = "1"
     try:
         res = subprocess.run(
             cmd,
+            input=stdin_text,
             capture_output=True,
             text=True,
             encoding="utf-8",
             timeout=60,
+            env=env,
         )
     except FileNotFoundError as err:
         raise RuntimeError(f"CLI not found for {label}: {cmd[0]}") from err
@@ -612,81 +759,139 @@ def invoke_lite_model(cfg, prompt, provider_override=None):
     provider = resolve_backend(cfg, provider_override)
 
     if provider == "agy":
-        model = cfg.get("translate_model") or cfg.get("agy_translate_model", "flash-lite")
+        model = _str_cfg(cfg, "translate_model", "") or _str_cfg(cfg, "agy_translate_model", "flash-lite")
         agy_bin = shutil.which("agy") or "agy"
-        res = _run_cli([agy_bin, "-p", "--model", model, prompt], f"agy ({model})")
+        res = _run_cli(
+            [agy_bin, "-p", "--model", model, "--disable-slash-commands"],
+            f"agy ({model})",
+            stdin_text=prompt,
+        )
         if res.returncode == 0 and res.stdout.strip():
             return res.stdout.strip(), f"agy/{model}"
-        fallback = cfg.get("agy_fallback_model", "flash")
+        fallback = _str_cfg(cfg, "agy_fallback_model", "flash")
         if fallback and fallback != model:
-            res_fb = _run_cli([agy_bin, "-p", "--model", fallback, prompt], f"agy ({fallback})")
+            res_fb = _run_cli(
+                [agy_bin, "-p", "--model", fallback, "--disable-slash-commands"],
+                f"agy ({fallback})",
+                stdin_text=prompt,
+            )
             if res_fb.returncode == 0 and res_fb.stdout.strip():
                 return res_fb.stdout.strip(), f"agy/{fallback}"
         raise RuntimeError(res.stderr.strip() or f"Failed to invoke agy ({model}).")
 
     if provider == "gemini-cli":
-        model = cfg.get("translate_model") or cfg.get("gemini_translate_model", "flash-lite")
+        model = _str_cfg(cfg, "translate_model", "") or _str_cfg(cfg, "gemini_translate_model", "gemini-2.5-flash-lite")
+        if model == "flash-lite":
+            model = "gemini-2.5-flash-lite"
         gem_bin = shutil.which("gemini") or "gemini"
-        res = _run_cli([gem_bin, "-p", prompt], "gemini CLI")
+        res = _run_cli([gem_bin, "-m", model, "-p", ""], f"gemini CLI ({model})", stdin_text=prompt)
         if res.returncode == 0 and res.stdout.strip():
             return res.stdout.strip(), f"gemini/{model}"
-        raise RuntimeError(res.stderr.strip() or "Failed to invoke gemini CLI.")
+        raise RuntimeError(res.stderr.strip() or f"Failed to invoke gemini CLI ({model}).")
 
     if provider == "claude":
-        model = cfg.get("translate_model") or cfg.get("claude_translate_model", "haiku")
+        model = _str_cfg(cfg, "translate_model", "") or _str_cfg(cfg, "claude_translate_model", "haiku")
         claude_bin = shutil.which("claude") or "claude"
-        res = _run_cli([claude_bin, "-p", "--model", model, prompt], f"claude ({model})")
+        res = _run_cli(
+            [claude_bin, "-p", "--model", model, "--disable-slash-commands"],
+            f"claude ({model})",
+            stdin_text=prompt,
+        )
         if res.returncode == 0 and res.stdout.strip():
             return res.stdout.strip(), model
         raise RuntimeError(res.stderr.strip() or f"Failed to invoke claude ({model}).")
 
     if provider == "qwen-cli":
-        model = cfg.get("translate_model") or cfg.get("qwen_translate_model", "qwen-turbo")
+        model = _str_cfg(cfg, "translate_model", "") or _str_cfg(cfg, "qwen_translate_model", "qwen-turbo")
         qwen_bin = shutil.which("qwen") or "qwen"
-        res = _run_cli([qwen_bin, "-p", prompt], "qwen CLI")
+        res = _run_cli([qwen_bin, "-m", model, "-p", ""], f"qwen CLI ({model})", stdin_text=prompt)
         if res.returncode == 0 and res.stdout.strip():
             return res.stdout.strip(), f"qwen-cli/{model}"
-        raise RuntimeError(res.stderr.strip() or "Failed to invoke qwen CLI.")
+        raise RuntimeError(res.stderr.strip() or f"Failed to invoke qwen CLI ({model}).")
 
     if provider == "dsh-cli":
-        model = cfg.get("translate_model") or cfg.get("dsh_translate_model", "deepseek-chat")
+        model = _str_cfg(cfg, "translate_model", "") or _str_cfg(cfg, "dsh_translate_model", "deepseek-chat")
         dsh_bin = shutil.which("dsh") or "dsh"
-        res = _run_cli([dsh_bin, "-p", prompt], "DeepSeek Harness (dsh)")
+        res = _run_cli([dsh_bin, "-p", ""], f"DeepSeek Harness (dsh/{model})", stdin_text=prompt)
         if res.returncode == 0 and res.stdout.strip():
             return res.stdout.strip(), f"dsh/{model}"
         raise RuntimeError(res.stderr.strip() or "Failed to invoke DeepSeek Harness (dsh).")
+
+    if provider in ("cloudflare", "workers-ai"):
+        account_id = (
+            os.environ.get("CLOUDFLARE_ACCOUNT_ID")
+            or _str_cfg(cfg, "cloudflare_account_id", "")
+        )
+        if not account_id:
+            raise RuntimeError(
+                "Missing Cloudflare Account ID. Set CLOUDFLARE_ACCOUNT_ID (or cloudflare_account_id in ~/.pdistill/config.json)."
+            )
+        gateway_id = (
+            os.environ.get("CLOUDFLARE_GATEWAY_ID")
+            or _str_cfg(cfg, "cloudflare_gateway_id", "")
+        )
+        default_cf_base = (
+            f"https://gateway.ai.cloudflare.com/v1/{account_id}/{gateway_id}/compat"
+            if gateway_id
+            else f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1"
+        )
+        api_base = os.environ.get("PDISTILL_API_BASE") or _str_cfg(cfg, "api_base", "") or default_cf_base
+        cf_host = (urllib.parse.urlparse(default_cf_base).hostname or "").lower()
+        active_host = (urllib.parse.urlparse(api_base).hostname or "").lower()
+        custom_host = bool(cf_host and active_host and active_host != cf_host)
+        api_key = os.environ.get("PDISTILL_API_KEY") or (
+            "" if custom_host else os.environ.get("CLOUDFLARE_API_TOKEN", "")
+        )
+        if not api_key:
+            raise RuntimeError(
+                "Missing Cloudflare API token. Set CLOUDFLARE_API_TOKEN (or PDISTILL_API_KEY)."
+            )
+        model = (
+            os.environ.get("PDISTILL_MODEL")
+            or _str_cfg(cfg, "translate_model", "")
+            or _str_cfg(cfg, "cloudflare_translate_model", "@cf/meta/llama-3.1-8b-instruct")
+        )
+        return call_openai_compat(api_base, api_key, model, prompt), model
 
     if provider in ("vertex", "vertexai"):
         project = (
             os.environ.get("VERTEX_PROJECT")
             or os.environ.get("GOOGLE_CLOUD_PROJECT")
-            or cfg.get("vertex_project", "")
+            or _str_cfg(cfg, "vertex_project", "")
         )
         location = (
             os.environ.get("VERTEX_LOCATION")
             or os.environ.get("GOOGLE_CLOUD_LOCATION")
-            or cfg.get("vertex_location", "us-central1")
+            or _str_cfg(cfg, "vertex_location", "us-central1")
         )
         if not project:
             raise RuntimeError("Missing Vertex AI project. Set VERTEX_PROJECT or GOOGLE_CLOUD_PROJECT (or vertex_project in ~/.pdistill/config.json).")
         api_base = (
             os.environ.get("PDISTILL_API_BASE")
-            or cfg.get("api_base")
+            or _str_cfg(cfg, "api_base", "")
             or f"https://{location}-aiplatform.googleapis.com/v1beta1/projects/{project}/locations/{location}/endpoints/openapi"
         )
         api_key = os.environ.get("PDISTILL_API_KEY") or os.environ.get("VERTEX_API_KEY") or os.environ.get("GOOGLE_ACCESS_TOKEN", "")
         if not api_key:
             gcloud_bin = shutil.which("gcloud")
             if gcloud_bin:
-                tok = subprocess.run([gcloud_bin, "auth", "print-access-token"], capture_output=True, text=True)
-                if tok.returncode == 0:
-                    api_key = tok.stdout.strip()
+                try:
+                    tok = subprocess.run(
+                        [gcloud_bin, "auth", "print-access-token"],
+                        capture_output=True,
+                        text=True,
+                        timeout=15,
+                    )
+                    if tok.returncode == 0:
+                        api_key = tok.stdout.strip()
+                except subprocess.TimeoutExpired as err:
+                    raise RuntimeError("Timed out waiting for gcloud auth token.") from err
         if not api_key:
             raise RuntimeError("Missing Vertex AI credentials. Run 'gcloud auth login' or set VERTEX_API_KEY / GOOGLE_ACCESS_TOKEN.")
         model = (
             os.environ.get("PDISTILL_MODEL")
-            or cfg.get("translate_model")
-            or cfg.get("vertex_translate_model", "google/gemini-2.5-flash-lite")
+            or _str_cfg(cfg, "translate_model", "")
+            or _str_cfg(cfg, "vertex_translate_model", "google/gemini-2.5-flash-lite")
         )
         return call_openai_compat(api_base, api_key, model, prompt), model
 
@@ -698,27 +903,38 @@ def invoke_lite_model(cfg, prompt, provider_override=None):
     api_base = (
         os.environ.get("PDISTILL_API_BASE")
         or local_base
-        or cfg.get("api_base")
+        or _str_cfg(cfg, "api_base", "")
         or preset["api_base"]
     )
     if not api_base:
         raise RuntimeError(f"Missing api_base for provider '{provider}'. Set PDISTILL_API_BASE or api_base in ~/.pdistill/config.json.")
 
-    api_key_env = cfg.get("api_key_env") or preset["api_key_env"]
-    api_key = os.environ.get("PDISTILL_API_KEY") or os.environ.get(api_key_env, "")
-    if not api_key and provider in ("google", "aistudio"):
+    preset_host = (urllib.parse.urlparse(preset["api_base"]).hostname or "").lower()
+    active_host = (urllib.parse.urlparse(api_base).hostname or "").lower()
+    custom_host = bool(preset_host and active_host and active_host != preset_host)
+
+    api_key_env = _str_cfg(cfg, "api_key_env", "") or preset["api_key_env"]
+    api_key = os.environ.get("PDISTILL_API_KEY") or (
+        "" if custom_host else os.environ.get(api_key_env, "")
+    )
+    if not api_key and not custom_host and provider in ("google", "aistudio"):
         api_key = os.environ.get("GOOGLE_API_KEY", "")
     if not api_key and preset.get("no_auth_required"):
         api_key = "local-llm"
     if not api_key:
+        if custom_host:
+            raise RuntimeError(
+                f"Custom api_base host '{active_host}' does not match preset host '{preset_host}'. "
+                "Set PDISTILL_API_KEY explicitly instead of sending a preset key."
+            )
         raise RuntimeError(
             f"Missing API key for {preset['label']}. Set {api_key_env} (or PDISTILL_API_KEY)."
         )
 
     model = (
         os.environ.get("PDISTILL_MODEL")
-        or cfg.get("translate_model")
-        or cfg.get(preset["model_key"])
+        or _str_cfg(cfg, "translate_model", "")
+        or _str_cfg(cfg, preset["model_key"], "")
         or preset["default_model"]
     )
     output = call_openai_compat(api_base, api_key, model, prompt)
@@ -744,10 +960,13 @@ def fetch_latest_version():
 
 
 def _parse_ver(v):
-    try:
-        return tuple(int(p) for p in v.strip().lstrip("v").split(".")[:3])
-    except Exception:
-        return (0, 0, 0)
+    m = re.match(r"^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?", str(v or "").strip())
+    if not m:
+        return (0, 0, 0, 0, "")
+    major, minor, patch = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    pre = m.group(4) or ""
+    is_final = 1 if not pre else 0
+    return (major, minor, patch, is_final, pre)
 
 
 def run_self_update(check_only=False):
@@ -773,7 +992,15 @@ def run_self_update(check_only=False):
         cmd = [shutil.which("uvx"), "--from", "prompt-distill", "pdistill-install", "--yes"]
     elif shutil.which("pip3") or shutil.which("pip"):
         pip_bin = shutil.which("pip3") or shutil.which("pip")
-        subprocess.run([pip_bin, "install", "--upgrade", "prompt-distill"], check=True)
+        try:
+            subprocess.run([pip_bin, "install", "--upgrade", "prompt-distill"], check=True)
+        except subprocess.CalledProcessError as err:
+            print(
+                f"pip upgrade failed (exit {err.returncode}). If using Homebrew/PEP 668 Python, run: "
+                "uvx --refresh --from prompt-distill pdistill-install --yes",
+                file=sys.stderr,
+            )
+            sys.exit(1)
         inst = shutil.which("pdistill-install")
         cmd = [inst, "--yes"] if inst else [sys.executable, "-m", "pdistill_skill.install", "--yes"]
     elif shutil.which("curl") and shutil.which("bash"):
@@ -861,21 +1088,57 @@ def main():
         return
 
     provider_override = None
+    explicit_level = None
     translate_out = False
     out_lang = None
+    dry_run = False
+    force = False
     remaining = []
     i = 0
     while i < len(args):
         a = args[i]
-        if a == "--provider" and i + 1 < len(args):
+        if a == "--provider":
+            if i + 1 >= len(args):
+                print("Missing value for --provider", file=sys.stderr)
+                sys.exit(1)
             provider_override = args[i + 1]
             i += 2
+        elif a.startswith("--provider="):
+            provider_override = a.split("=", 1)[1].strip()
+            if not provider_override:
+                print("Missing value for --provider=", file=sys.stderr)
+                sys.exit(1)
+            i += 1
+        elif a == "--level":
+            if i + 1 >= len(args):
+                print("Missing value for --level", file=sys.stderr)
+                sys.exit(1)
+            explicit_level = args[i + 1].strip().upper()
+            i += 2
+        elif a.startswith("--level="):
+            explicit_level = a.split("=", 1)[1].strip().upper()
+            i += 1
         elif a in ("--translate-out", "-to"):
             translate_out = True
             i += 1
-        elif a == "--lang" and i + 1 < len(args):
+        elif a == "--dry-run":
+            dry_run = True
+            i += 1
+        elif a == "--force":
+            force = True
+            i += 1
+        elif a == "--lang":
+            if i + 1 >= len(args):
+                print("Missing value for --lang", file=sys.stderr)
+                sys.exit(1)
             out_lang = args[i + 1]
             i += 2
+        elif a.startswith("--lang="):
+            out_lang = a.split("=", 1)[1].strip()
+            if not out_lang:
+                print("Missing value for --lang=", file=sys.stderr)
+                sys.exit(1)
+            i += 1
         else:
             remaining.append(a)
             i += 1
@@ -887,9 +1150,13 @@ def main():
         if not raw_en:
             print("Usage: distill.py --translate-out [--lang th] '<english_response>'", file=sys.stderr)
             sys.exit(1)
-        lang_code = (out_lang or cfg.get("output_lang") or "th").lower()
+        if os.environ.get("PDISTILL_SUBPROCESS") == "1":
+            print(raw_en)
+            return
+        lang_code = (out_lang or _str_cfg(cfg, "output_lang", "th")).lower()
         if lang_code == "auto":
-            lang_code = "th" if cfg.get("source_lang", "auto") in ("auto", "th") else cfg.get("source_lang")
+            src_lang = _str_cfg(cfg, "source_lang", "auto")
+            lang_code = "th" if src_lang in ("auto", "th") else src_lang
         lang_label = LANG_NAMES.get(lang_code, lang_code)
         meta = f"""Translate the following technical English response into {lang_label} literally and completely.
 Strict Rules:
@@ -900,6 +1167,9 @@ Strict Rules:
 
 English Response:
 {raw_en}"""
+        if dry_run:
+            print(meta)
+            return
         try:
             translated, model = invoke_lite_model(cfg, meta, provider_override)
             raw_tok, out_tok, saved_tok, saved_pct = record_stats(
@@ -915,11 +1185,15 @@ English Response:
             sys.exit(1)
         return
 
-    level = cfg.get("level", "L1").upper()
+    level = (explicit_level or _str_cfg(cfg, "level", "L1")).upper()
     if level == "CAVEMAN":
         level = "L3"
-    target_lang = cfg.get("target_lang", "en").lower()
-    if remaining and remaining[0].upper() in (*LEVEL_PROMPTS_EN.keys(), "CAVEMAN"):
+    if explicit_level and level not in LEVEL_PROMPTS_EN:
+        print(f"Invalid --level '{explicit_level}'. Use L0, L1, L2, L3, or caveman.", file=sys.stderr)
+        sys.exit(1)
+    target_lang = _str_cfg(cfg, "target_lang", "en").lower()
+    # Positional level syntax: `distill.py L1 "<prompt>"` (only when exactly 2 args so `L1 cache miss ...` isn't eaten)
+    if not explicit_level and len(remaining) == 2 and remaining[0].upper() in (*LEVEL_PROMPTS_EN.keys(), "CAVEMAN"):
         arg_lvl = remaining[0].upper()
         level = "L3" if arg_lvl == "CAVEMAN" else arg_lvl
         remaining = remaining[1:]
@@ -932,6 +1206,15 @@ English Response:
         show_help()
         sys.exit(1)
 
+    if os.environ.get("PDISTILL_SUBPROCESS") == "1":
+        print(raw_text)
+        return
+
+    if not force and not dry_run and not explicit_level and raw_text.isascii() and estimate_tokens(raw_text) < 20:
+        print(raw_text)
+        print(f"⚡ pdistill [skip] already short EN (~{estimate_tokens(raw_text)} tokens)")
+        return
+
     prompts = LEVEL_PROMPTS_SAME if target_lang == "same" else LEVEL_PROMPTS_EN
     rule = prompts.get(level, prompts["L1"])
     out_rule = (
@@ -940,7 +1223,7 @@ English Response:
         else "Output ONLY the final English prompt"
     )
     output_translate = bool(cfg.get("output_translate", False))
-    output_level = cfg.get("output_level", "L1").upper()
+    output_level = _str_cfg(cfg, "output_level", "L1").upper()
     if output_level == "CAVEMAN":
         output_level = "L3"
     if output_level not in OUTPUT_LEVEL_DIRECTIVES:
@@ -965,6 +1248,10 @@ Strict Rules:
 
 Input:
 {raw_text}"""
+
+    if dry_run:
+        print(meta)
+        return
 
     try:
         distilled, model = invoke_lite_model(cfg, meta, provider_override)

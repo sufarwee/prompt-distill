@@ -1,0 +1,75 @@
+{
+  "claude": {
+    "label": "Claude Code",
+    "cli": "claude",
+    "skill_dirs": ["~/.claude/skills/pdistill"],
+    "rule_files": ["~/.claude/CLAUDE.md"]
+  },
+  "agy": {
+    "label": "Antigravity (agy CLI)",
+    "cli": "agy",
+    "skill_dirs": ["~/.gemini/config/skills/pdistill", "~/.agents/skills/pdistill"],
+    "rule_files": ["~/.gemini/GEMINI.md"]
+  },
+  "gemini": {
+    "label": "Gemini CLI",
+    "cli": "gemini",
+    "skill_dirs": ["~/.agents/skills/pdistill"],
+    "rule_files": ["~/.gemini/GEMINI.md"],
+    "stale_paths": ["~/.gemini/skills/pdistill", "~/.gemini/commands/pdistill.toml"]
+  },
+  "opencode": {
+    "label": "OpenCode",
+    "cli": "opencode",
+    "skill_dirs": ["~/.config/opencode/skills/pdistill"],
+    "rule_files": ["~/.config/opencode/AGENTS.md"],
+    "opencode_cmds": [
+      "~/.config/opencode/commands/pdistill.md",
+      "~/.config/opencode/command/pdistill.md"
+    ]
+  },
+  "codex": {
+    "label": "Codex CLI",
+    "cli": "codex",
+    "skill_dirs": ["~/.codex/skills/pdistill"],
+    "rule_files": ["~/.codex/AGENTS.md"]
+  },
+  "jcode": {
+    "label": "JCode CLI",
+    "cli": "jcode",
+    "skill_dirs": ["~/.jcode/skills/pdistill"],
+    "rule_files": ["~/.jcode/AGENTS.md"]
+  },
+  "qwen": {
+    "label": "Qwen CLI (Alibaba Cloud)",
+    "cli": "qwen",
+    "skill_dirs": ["~/.qwen/skills/pdistill"],
+    "rule_files": ["~/.qwen/QWEN.md"]
+  },
+  "dsh": {
+    "label": "DeepSeek Harness App (Mac/Win) & CLI",
+    "cli": "dsh",
+    "skill_dirs": ["~/.dsh/skills/pdistill"],
+    "rule_files": ["~/.dsh/AGENTS.md"],
+    "app_dirs_darwin": ["~/Library/Application Support/DeepSeek Harness"],
+    "app_dirs_win32": ["%APPDATA%\\DeepSeek Harness"]
+  },
+  "glm": {
+    "label": "GLM CLI (Zhipu)",
+    "cli": "glm",
+    "skill_dirs": ["~/.glm/skills/pdistill"],
+    "rule_files": ["~/.glm/AGENTS.md"]
+  },
+  "kimi": {
+    "label": "Kimi CLI (Moonshot)",
+    "cli": "kimi",
+    "skill_dirs": ["~/.kimi/skills/pdistill"],
+    "rule_files": ["~/.kimi/AGENTS.md"]
+  },
+  "trae": {
+    "label": "Trae (ByteDance)",
+    "cli": "trae",
+    "skill_dirs": ["~/.trae/skills/pdistill"],
+    "rule_files": ["~/.trae/AGENTS.md"]
+  }
+}
