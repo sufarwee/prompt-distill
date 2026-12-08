@@ -14,7 +14,7 @@
 
 - **Risparmia ~40%–75% in Input e ~45%–65% in Output:** Elimina le parole superflue mantenendo ogni requisito, percorso file e caso limite.
 - **Sotto-processo leggero sicuro per la Cache:** Non cambia mai `/model` — delega a `haiku`, Gemini `flash-lite` gratuito, `qwen-turbo` o Local LLM.
-- **11+ CLI e Provider Cloud:** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Trae + Google AI Studio, Vertex AI, Alibaba Cloud & Local LLM.
+- **11+ CLI e Provider Cloud:** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Trae + Cloudflare Workers AI, Google AI Studio, Vertex AI, Alibaba Cloud & Local LLM.
 
 **Autore:** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
 **Repo:** https://github.com/sufarwee/prompt-distill • **Licenza:** Apache-2.0
@@ -23,19 +23,50 @@
 
 ## Installazione Rapida (3 Metodi Principali + 1 Alternativo)
 
+<img src="https://img.shields.io/badge/1-NPX%20(Node.js)-15803D?style=for-the-badge&labelColor=0F172A" height="32" alt="1. NPX (Node.js)" />
+
 ```bash
-# 3 Metodi Principali (Consigliato)
-npx prompt-distill-skill                        # 1. Node.js / npm (npx)
-uvx --from prompt-distill pdistill-install      # 2. Python uv / uvx (PyPI)
-pip install prompt-distill && pdistill-install  # 3. Python pip (PyPI)
+npx prompt-distill-skill
+```
 
-# Metodo Alternativo (Senza npm / PyPI)
-curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash   # macOS / Linux
-irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex         # Windows
+*Incolla → Invio → `1` → `1` → Fatto*
 
+<img src="https://img.shields.io/badge/2-CURL%20%2F%20PS1-0F766E?style=for-the-badge&labelColor=0F172A" height="32" alt="2. CURL / PowerShell" />
+
+**macOS / Linux:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash
+```
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex
+```
+
+*Incolla → Invio → `1` → `1` → Fatto*
+
+<img src="https://img.shields.io/badge/3-UVX%20(Python)-1D4ED8?style=for-the-badge&labelColor=0F172A" height="32" alt="3. UVX (Python)" />
+
+```bash
+uvx --from prompt-distill pdistill-install
+```
+
+*Incolla → Invio → `1` → `1` → Fatto*
+
+<img src="https://img.shields.io/badge/4-PIP%20(Python)-6D28D9?style=for-the-badge&labelColor=0F172A" height="32" alt="4. PIP (Python)" />
+
+```bash
+pip install prompt-distill && pdistill-install
+```
+
+*Incolla → Invio → `1` → `1` → Fatto*
+
+```bash
 # Opzioni aggiuntive
 npx prompt-distill-skill --manual            # Modalità manuale: attivo solo con /pdistill
 npx prompt-distill-skill --output-translate  # Attiva Add-on traduzione output
+npx prompt-distill-skill --doctor            # Check installs & conflicts
+npx prompt-distill-skill --uninstall         # Clean uninstall
 npx prompt-distill-skill --provider=agy      # Usa Gemini flash-lite gratuito via agy CLI
 ```
 

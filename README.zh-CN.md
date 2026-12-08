@@ -14,7 +14,7 @@
 
 - **节省 ~40%–75% 输入 & ~45%–65% 输出：** 剔除口语废话，完整保留需求、文件路径与边界条件。
 - **缓存安全的轻量子进程：** 绝不执行 `/model` 切换主模型 —— 委派给 `haiku`、免费 Gemini `flash-lite`、`qwen-turbo` 或 Local LLM。
-- **11+ CLI 与云厂商：** Claude Code、`agy`、Gemini CLI、OpenCode、Codex、JCode、Qwen、DeepSeek Harness (Mac/Win)、GLM、Kimi、Trae + Google AI Studio、Vertex AI、阿里云百炼与 Local LLM。
+- **11+ CLI 与云厂商：** Claude Code、`agy`、Gemini CLI、OpenCode、Codex、JCode、Qwen、DeepSeek Harness (Mac/Win)、GLM、Kimi、Trae + Cloudflare Workers AI, Google AI Studio、Vertex AI、阿里云百炼与 Local LLM。
 
 **作者:** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
 **仓库:** https://github.com/sufarwee/prompt-distill • **协议:** Apache-2.0
@@ -23,19 +23,50 @@
 
 ## 快速安装（3 种主要方式 + 1 种备用方式）
 
+<img src="https://img.shields.io/badge/1-NPX%20(Node.js)-15803D?style=for-the-badge&labelColor=0F172A" height="32" alt="1. NPX (Node.js)" />
+
 ```bash
-# 3 种主要方式（推荐）
-npx prompt-distill-skill                        # 1. Node.js / npm (npx)
-uvx --from prompt-distill pdistill-install      # 2. Python uv / uvx (PyPI)
-pip install prompt-distill && pdistill-install  # 3. Python pip (PyPI)
+npx prompt-distill-skill
+```
 
-# 备用方式（无需 npm / PyPI）
-curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash   # macOS / Linux
-irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex         # Windows
+*粘贴 → Enter → 按 `1` → 按 `1` → 完成*
 
+<img src="https://img.shields.io/badge/2-CURL%20%2F%20PS1-0F766E?style=for-the-badge&labelColor=0F172A" height="32" alt="2. CURL / PowerShell" />
+
+**macOS / Linux:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash
+```
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex
+```
+
+*粘贴 → Enter → 按 `1` → 按 `1` → 完成*
+
+<img src="https://img.shields.io/badge/3-UVX%20(Python)-1D4ED8?style=for-the-badge&labelColor=0F172A" height="32" alt="3. UVX (Python)" />
+
+```bash
+uvx --from prompt-distill pdistill-install
+```
+
+*粘贴 → Enter → 按 `1` → 按 `1` → 完成*
+
+<img src="https://img.shields.io/badge/4-PIP%20(Python)-6D28D9?style=for-the-badge&labelColor=0F172A" height="32" alt="4. PIP (Python)" />
+
+```bash
+pip install prompt-distill && pdistill-install
+```
+
+*粘贴 → Enter → 按 `1` → 按 `1` → 完成*
+
+```bash
 # 常用参数
 npx prompt-distill-skill --manual            # 手动模式：仅在使用 /pdistill 时触发
 npx prompt-distill-skill --output-translate  # 开启自定义输出直译 Add-on
+npx prompt-distill-skill --doctor            # Check installs & conflicts
+npx prompt-distill-skill --uninstall         # Clean uninstall
 npx prompt-distill-skill --provider=agy      # 可选：跨平台使用免费的 Gemini flash-lite (agy CLI)
 npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,kimi
 ```

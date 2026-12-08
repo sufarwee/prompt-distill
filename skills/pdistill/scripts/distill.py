@@ -45,7 +45,7 @@ OUTPUT_LEVEL_DIRECTIVES = {
     "L0": "Reply thoroughly with full explanations and details.",
     "L1": "Reply clearly, concisely, and practically.",
     "L2": "Reply in concise structured bullet points (3-5 key points plus code/commands).",
-    "L3": "Reply in ultra-terse Caveman dev style: code, commands, and essential facts only; zero fluff.",
+    "L3": "Reply in ultra-terse code-only dev style: code, commands, and essential facts only; zero fluff.",
 }
 
 PROVIDER_PRESETS = {
@@ -1065,13 +1065,11 @@ def main():
 
     if args and args[0] == "--output-level":
         if len(args) < 2:
-            print("Usage: distill.py --output-level <L0|L1|L2|L3|caveman>", file=sys.stderr)
+            print("Usage: distill.py --output-level <L0|L1|L2|L3>", file=sys.stderr)
             sys.exit(1)
         out_lvl = args[1].strip().upper()
-        if out_lvl == "CAVEMAN":
-            out_lvl = "L3"
         if out_lvl not in OUTPUT_LEVEL_DIRECTIVES:
-            print("Invalid output level. Use L0, L1, L2, L3, or caveman.", file=sys.stderr)
+            print("Invalid output level. Use L0, L1, L2, or L3.", file=sys.stderr)
             sys.exit(1)
         cfg["output_level"] = out_lvl
         save_config(cfg)
@@ -1186,16 +1184,13 @@ English Response:
         return
 
     level = (explicit_level or _str_cfg(cfg, "level", "L1")).upper()
-    if level == "CAVEMAN":
-        level = "L3"
     if explicit_level and level not in LEVEL_PROMPTS_EN:
-        print(f"Invalid --level '{explicit_level}'. Use L0, L1, L2, L3, or caveman.", file=sys.stderr)
+        print(f"Invalid --level '{explicit_level}'. Use L0, L1, L2, or L3.", file=sys.stderr)
         sys.exit(1)
     target_lang = _str_cfg(cfg, "target_lang", "en").lower()
     # Positional level syntax: `distill.py L1 "<prompt>"` (only when exactly 2 args so `L1 cache miss ...` isn't eaten)
-    if not explicit_level and len(remaining) == 2 and remaining[0].upper() in (*LEVEL_PROMPTS_EN.keys(), "CAVEMAN"):
-        arg_lvl = remaining[0].upper()
-        level = "L3" if arg_lvl == "CAVEMAN" else arg_lvl
+    if not explicit_level and len(remaining) == 2 and remaining[0].upper() in LEVEL_PROMPTS_EN:
+        level = remaining[0].upper()
         remaining = remaining[1:]
 
     raw_text = " ".join(remaining).strip()
@@ -1224,8 +1219,6 @@ English Response:
     )
     output_translate = bool(cfg.get("output_translate", False))
     output_level = _str_cfg(cfg, "output_level", "L1").upper()
-    if output_level == "CAVEMAN":
-        output_level = "L3"
     if output_level not in OUTPUT_LEVEL_DIRECTIVES:
         output_level = "L1"
 

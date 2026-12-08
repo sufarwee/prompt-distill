@@ -19,7 +19,7 @@ const END_MARKER = "<!-- /PDISTILL_AUTO_RULE -->";
 const ruleBlock = `${START_MARKER}
 ## pdistill Auto-Compression & Translation Rule
 - Read active settings from ~/.pdistill/config.json (default level: L1, trigger_mode: auto, source_lang: auto, target_lang: en, output_translate: false, output_level: L1).
-- Input level (L0-L3) controls input prompt compression; output_level (L0-L3) controls reply verbosity independently (L0=detailed, L1=concise, L2=bullets, L3=Caveman code-only). The same single chosen lite provider handles both input & output translation.
+- Input level (L0-L3) controls input prompt compression; output_level (L0-L3) controls reply verbosity independently (L0=detailed, L1=concise, L2=bullets, L3=code-only). The same single chosen lite provider handles both input & output translation.
 - When trigger_mode is "auto" and the user writes in Thai or any non-English language (unless prefixed with raw:), automatically invoke pdistill BEFORE executing code changes. When trigger_mode is "manual", run only on explicit /pdistill invocation.
 - Levels: L0=translate to technical EN only, L1=light EN compression (default), L2=medium EN compression (3-5 bullets), L3=ultra-compact EN (1-3 lines).
 - Sub-process Lite Delegation Only: NEVER switch the active session model (/model). Keep e.g. opusplan intact and delegate translation/compression to a lightweight sub-process only (claude_translate_model: "haiku" via sub-process on Claude Code to preserve Prompt Cache, or set provider: "agy" in ~/.pdistill/config.json to use agy -p --model flash-lite instead of haiku; agy_translate_model: "flash-lite" with "flash" fallback on Antigravity; or configured Chinese cloud provider such as Alibaba Cloud DashScope qwen-turbo, DeepSeek, Zhipu glm-4-flash, Moonshot, Volcengine, MiniMax, SiliconFlow).
@@ -254,7 +254,7 @@ const args = process.argv.slice(2);
 
 if (args.includes("--help") || args.includes("-h")) {
   console.log(
-    `Usage: prompt-distill [--manual] [--output-translate] [--level=L0|L1|L2|L3|caveman] [--provider=auto|agy|...] [--installed-only] [--uninstall [--purge]] [--doctor] [--yes] [--only=${validKeys.join(",")}]`
+    `Usage: prompt-distill [--manual] [--output-translate] [--level=L0|L1|L2|L3] [--provider=auto|agy|...] [--installed-only] [--uninstall [--purge]] [--doctor] [--yes] [--only=${validKeys.join(",")}]`
   );
   process.exit(0);
 }
@@ -282,7 +282,6 @@ const disableOut = args.includes("--no-output-translate");
 const isYes = args.includes("--yes") || args.includes("-y");
 const levelArg = args.find((a) => a.startsWith("--level="));
 let chosenLevel = levelArg ? levelArg.replace("--level=", "").trim().toUpperCase() : null;
-if (chosenLevel === "CAVEMAN") chosenLevel = "L3";
 const providerArg = args.find((a) => a.startsWith("--provider="));
 let chosenProvider = providerArg ? providerArg.replace("--provider=", "").trim().toLowerCase() : null;
 
@@ -304,12 +303,12 @@ async function askSetupIfFirstInstall(isFirstInstall) {
     console.log(
       "\nChoose default compression level (changeable anytime via /pdistill set L0|L1|L2|L3):"
     );
-    console.log("  1) L0 — Translate Only   (Full detail EN translation, zero omission)");
-    console.log("  2) L1 — Light [Default]  (Crisp EN, cuts filler, keeps all paths & edge cases)");
+    console.log("  1) L1 — Light [Default]  (Crisp EN, cuts filler, keeps all paths & edge cases)");
+    console.log("  2) L0 — Translate Only   (Full detail EN translation, zero omission)");
     console.log("  3) L2 — Medium           (3-5 structured bullet points: Goal, Steps, Constraints)");
-    console.log("  4) L3 — Ultra / Caveman  (Shortest input + terse code-only output, zero fluff for local dev)");
-    const ans = (await ask("Select level [1-4] (default 2): ")).trim();
-    const map = { 1: "L0", 2: "L1", 3: "L2", 4: "L3" };
+    console.log("  4) L3 — Ultra Short      (Shortest input + terse code-only output, zero fluff for local dev)");
+    const ans = (await ask("Select level [1-4] (default 1): ")).trim();
+    const map = { 1: "L1", 2: "L0", 3: "L2", 4: "L3" };
     lvl = map[ans] || "L1";
   }
   if (!prov) {

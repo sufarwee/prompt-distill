@@ -21,18 +21,47 @@
 
 ---
 
-## ติดตั้งใน 1 บรรทัด (3 วิธีหลัก + 1 วิธีสำรอง)
+## ติดตั้ง
+
+<img src="https://img.shields.io/badge/1-NPX%20(Node.js)-15803D?style=for-the-badge&labelColor=0F172A" height="32" alt="1. NPX (Node.js)" />
 
 ```bash
-# 3 วิธีหลัก (แนะนำ)
-npx prompt-distill-skill                        # 1. Node.js / npm (npx)
-uvx --from prompt-distill pdistill-install      # 2. Python uv / uvx (PyPI)
-pip install prompt-distill && pdistill-install  # 3. Python pip (PyPI)
+npx prompt-distill-skill
+```
 
-# วิธีสำรอง (ไม่ต้องใช้ npm / PyPI)
-curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash   # macOS / Linux
-irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex         # Windows (PowerShell)
+*วาง → Enter → กด `1` → กด `1` → เสร็จ*
 
+<img src="https://img.shields.io/badge/2-CURL%20%2F%20PS1-0F766E?style=for-the-badge&labelColor=0F172A" height="32" alt="2. CURL / PowerShell" />
+
+**macOS / Linux:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash
+```
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex
+```
+
+*วาง → Enter → กด `1` → กด `1` → เสร็จ*
+
+<img src="https://img.shields.io/badge/3-UVX%20(Python)-1D4ED8?style=for-the-badge&labelColor=0F172A" height="32" alt="3. UVX (Python)" />
+
+```bash
+uvx --from prompt-distill pdistill-install
+```
+
+*วาง → Enter → กด `1` → กด `1` → เสร็จ*
+
+<img src="https://img.shields.io/badge/4-PIP%20(Python)-6D28D9?style=for-the-badge&labelColor=0F172A" height="32" alt="4. PIP (Python)" />
+
+```bash
+pip install prompt-distill && pdistill-install
+```
+
+*วาง → Enter → กด `1` → กด `1` → เสร็จ*
+
+```bash
 # ตัวเลือกเพิ่มเติม
 npx prompt-distill-skill --manual            # ทำงานเฉพาะตอนพิมพ์ /pdistill
 npx prompt-distill-skill --output-translate  # เปิด Add-on แปลคำตอบกลับอัตโนมัติ

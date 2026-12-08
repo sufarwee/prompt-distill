@@ -24,7 +24,7 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
   - `/pdistill lang auto|th` -> Update `source_lang` in `~/.pdistill/config.json` and confirm in 1 line.
   - `/pdistill target en|same` -> Update `target_lang` in `~/.pdistill/config.json` (`en` = translate to EN + compress [default]; `same` = compress in original language without translating to EN).
   - `/pdistill output on|off` -> Toggle `output_translate` in `~/.pdistill/config.json` and confirm in 1 line.
-  - `/pdistill output level L0|L1|L2|L3` -> Set `output_level` independently from input `level` (`L0`=detailed, `L1`=concise, `L2`=bullets, `L3`=Caveman code-only).
+  - `/pdistill output level L0|L1|L2|L3` -> Set `output_level` independently from input `level` (`L0`=detailed, `L1`=concise, `L2`=bullets, `L3`=code-only).
   - `/pdistill output lang <auto|th|zh|ja|ko>` -> Update `output_lang` in `~/.pdistill/config.json` and confirm in 1 line.
   - `/pdistill provider <name>` -> Update `provider` in `~/.pdistill/config.json` (`auto`, `claude`, `agy`, `gemini-cli`, `alibaba`, `deepseek`, `zhipu`, `moonshot`, `volcengine`, `minimax`, `siliconflow`, `openai-compat`, `qwen-cli`).
   - `/pdistill status` -> Print active `level`, `trigger_mode`, `output_translate`, `provider`, and lite sub-process model settings in 1 line.
@@ -37,7 +37,7 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
 - **`L0` (Translate Only):** Accurate technical English translation without omitting any detail, requirement, or nuance.
 - **`L1` (Light Compression - Default):** Translate to crisp technical English; remove filler words while preserving all edge cases, paths, error details, and multi-step instructions.
 - **`L2` (Medium Compression):** Translate to English and structure into 3–5 concise bullet points (`Goal`, `Target/Context`, `Steps`, `Constraints`).
-- **`L3` (Ultra / Caveman):** Distill input into 1–3 ultra-compact imperative English lines for maximum input token efficiency (output verbosity follows `output_level` independently).
+- **`L3` (Ultra Short):** Distill input into 1–3 ultra-compact imperative English lines for maximum input token efficiency (output verbosity follows `output_level` independently).
 
 ## 3. Language, Cloud Providers & Lite Sub-Process Rules (Cache-Safe)
 - **Auto vs Manual:** When `trigger_mode` is `"auto"`, process Thai (`th`) or non-English prompts automatically (unless prefixed with `raw:`). When `trigger_mode` is `"manual"`, run only when `/pdistill` is explicitly called.
