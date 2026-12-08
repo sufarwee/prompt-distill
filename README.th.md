@@ -1,0 +1,143 @@
+# PromptDistill (`/pdistill`)
+
+[![Packaging & Installer Check](https://github.com/sufarwee/prompt-distill/actions/workflows/check.yml/badge.svg)](https://github.com/sufarwee/prompt-distill/actions/workflows/check.yml)
+[![npm version](https://img.shields.io/npm/v/prompt-distill-skill.svg)](https://www.npmjs.com/package/prompt-distill-skill)
+[![npm downloads](https://img.shields.io/npm/dm/prompt-distill-skill.svg)](https://www.npmjs.com/package/prompt-distill-skill)
+[![PyPI version](https://img.shields.io/pypi/v/prompt-distill.svg)](https://pypi.org/project/prompt-distill/)
+[![PyPI downloads](https://img.shields.io/pypi/dm/prompt-distill.svg)](https://pypi.org/project/prompt-distill/)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
+<sub>**ภาษา:** [EN](README.md) | **ไทย** | [中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [العربية](README.ar.md) | [Melayu](README.ms.md) | [Indonesia](README.id.md) | [Tiếng Việt](README.vi.md) | [Русский](README.ru.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Italiano](README.it.md) | [Español](README.es.md)</sub>
+
+> **ประหยัด Token และงบ API สูงสุด — โดยยังคงความหมายเดิมครบ 100% และไม่สลับโมเดลหลัก**  
+> ไม่ว่าคุณจะพิมพ์ด้วย **ภาษาท้องถิ่น** (ไทย, จีน, ญี่ปุ่น, เกาหลี, อาหรับ, รัสเซีย ฯลฯ) หรือ **ภาษาอังกฤษแนวเล่าเรื่อง** ที่ไม่ได้ระบุชื่อ class หรือไฟล์ชัดเจน `pdistill` จะช่วยย่อและจัดโครงสร้างให้เหลือเฉพาะสิ่งที่ AI Model ต้องรู้จริงๆ เลือกระดับได้เอง (`L0–L3`) พร้อมรักษา Prompt Cache 100%
+
+- **ประหยัด ~40%–75% ขาเข้า & ~45%–65% ขาออก:** ตัดคำฟุ่มเฟือยโดยไม่ตัดความต้องการ เงื่อนไข พาธไฟล์ หรือ edge cases ทิ้ง
+- **Lite Sub-process รักษา Cache:** ไม่เคยสลับ `/model` — ส่งงานแปลให้ `haiku`, Gemini `flash-lite` ฟรี, `qwen-turbo` หรือ Local LLM แทน
+- **รองรับครบ 13+ CLIs & ค่าย Cloud:** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Aider, Warp, Trae + Google AI Studio, Vertex AI, Alibaba Cloud & Local LLM
+
+**ผู้พัฒนา:** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
+**Repo:** https://github.com/sufarwee/prompt-distill • **License:** Apache-2.0
+
+---
+
+## ติดตั้งใน 1 บรรทัด (3 วิธีหลัก + 1 วิธีสำรอง)
+
+```bash
+# 3 วิธีหลัก (แนะนำ)
+npx prompt-distill-skill                        # 1. Node.js / npm (npx)
+uvx --from prompt-distill pdistill-install      # 2. Python uv / uvx (PyPI)
+pip install prompt-distill && pdistill-install  # 3. Python pip (PyPI)
+
+# วิธีสำรอง (ไม่ต้องใช้ npm / PyPI)
+curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash   # macOS / Linux
+irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex         # Windows (PowerShell)
+
+# ตัวเลือกเพิ่มเติม
+npx prompt-distill-skill --manual            # ทำงานเฉพาะตอนพิมพ์ /pdistill
+npx prompt-distill-skill --output-translate  # เปิด Add-on แปลคำตอบกลับอัตโนมัติ
+npx prompt-distill-skill --provider=agy      # ใช้ Gemini flash-lite ฟรีผ่าน agy CLI
+npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,kimi,aider,warp
+```
+
+---
+
+## สถาปัตยกรรมและตัวอย่างการทำงาน
+
+![PromptDistill Workflow](docs/assets/pdistill-workflow.svg)
+
+![Claude Code opusplan & Alibaba Cloud Examples](docs/assets/pdistill-claude-examples.svg)
+
+## ตัวอย่างการใช้งานจริง (Claude Code & Antigravity `agy` CLI)
+
+![Claude Code pdistill Preview](docs/assets/claude-code-preview.webp)
+![Antigravity agy CLI pdistill Preview](docs/assets/agy-cli-preview.webp)
+
+---
+
+## ติดตั้งแล้วได้อะไรบ้าง?
+
+- **ไฟล์ตั้งค่ากลาง:** `~/.pdistill/config.json` (ใช้ร่วมกันทุก CLI; ค่าเริ่มต้น `level: "L1"`, `trigger_mode: "auto"`, `output_translate: false`, `output_level: "L1"`, `provider: "auto"`)
+- **ติดตั้ง Skill (`SKILL.md` + `distill.py`) ให้ครบ:** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex CLI, JCode CLI, Qwen CLI, DeepSeek Harness App (Mac + Windows) & CLI, GLM CLI, Kimi CLI, Aider CLI, Warp CLI และ Trae
+- **ระบบเก็บสถิติและประวัติ:** บันทึกยอดประหยัดสะสม, **รายวัน (7 วัน), รายสัปดาห์ (4 สัปดาห์) และรายเดือน (6 เดือน)** ใน `~/.pdistill/stats.json` และ `~/.pdistill/history.jsonl`
+
+---
+
+## ฟีเจอร์หลัก & Add-on เสริม (Extra Settings)
+
+### 1. ฟีเจอร์หลัก: บีบอัดคำสั่งขาเข้า (ทุกภาษา → อังกฤษเชิงเทคนิค)
+- ภาษาที่ไม่ใช่อังกฤษกิน Token มากกว่า 2–3 เท่า `pdistill` แปลและย่อให้กระชับผ่าน sub-process แยกโดยไม่สลับ `/model` รักษา Prompt Cache 100%
+
+### 2. Add-on 1: จัดการ Output ด้วยตัวเอง (`output_translate` & `output_level`)
+- **ช่วยเรื่องอะไร?** ปกติ **Output Token ของโมเดลหลัก (Opus / Sonnet / GPT-4o / Qwen-Max) แพงกว่า Input Token ถึง 3–5 เท่า** และการให้มันตอบเป็นภาษาไทย/จีน/ญี่ปุ่นโดยตรงจะกิน Output Token มากกว่าภาษาอังกฤษ 2–3 เท่า
+- **เมื่อปิด (`output_translate: false`, ค่าเริ่มต้น):** โมเดลหลัก **ตอบเป็นภาษาที่ผู้ใช้พิมพ์เข้ามาโดยตรง** รวดเร็วที่สุด ไม่มีดีเลย์เพิ่ม
+- **เมื่อเปิด (`/pdistill output on`):** โมเดลหลักตอบเป็นภาษาอังกฤษทั้งหมด (ประหยัด Output Token ของโมเดลแพงลง **~45%–65%**) แล้วให้โมเดลเล็กสุด **แปลตรงตัวไม่สรุป** กลับเป็นภาษาไทย (คงโค้ดและพาธไฟล์ครบถ้วน)
+- **คุมความยาว Output แยกจาก Input ได้อิสระ (`/pdistill output level L0|L1|L2|L3`):** เช่น ส่ง Input แบบ `L3` (สั้นสุด) แต่ตั้ง Output เป็น `L1` หรือ `L0` (อธิบายละเอียด) ได้ทันที โดยเลือกโมเดลแปลครั้งเดียวใช้ได้ทั้งขาเข้าและขาออก
+
+| โหมด | Output ของโมเดลหลัก | การแปลของ Lite Model | ผลต่อค่าใช้จ่าย / โควตา | เหมาะกับ |
+| :--- | :--- | :--- | :--- | :--- |
+| **`output_translate: false`** *(ค่าเริ่มต้น)* | ~600 Thai tokens (เรตแพง 100%) | 0 tokens | ค่าใช้จ่ายปกติ, เร็วที่สุด | คำตอบสั้นๆ ทั่วไป |
+| **`output_translate: true`** *(Add-on)* | ~250 EN tokens (**ลด output โมเดลแพง ~58%**) | ~250 in + ~600 out (ถูกกว่า 10–30 เท่า หรือ **ฟรีผ่าน `agy`**) | **ประหยัดค่าใช้จ่ายจริง ~40–58%** (+1–2 วินาที) | คำตอบยาวๆ, ประหยัดงบ Opus/Sonnet |
+
+### 3. Add-on 2: ใช้ Lite Model จากภายนอก / ข้ามยี่ห้อ (`provider`)
+
+| ค่ายผู้ให้บริการ | ค่า `provider` | โมเดลเริ่มต้น | API Key / Env Var |
+| :--- | :--- | :--- | :--- |
+| **Antigravity (`agy` CLI)** | `agy` | `flash-lite` | ฟรีผ่าน `agy` CLI |
+| **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` |
+| **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` |
+| **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | ไม่ต้องใช้ Key (`LOCAL_LLM_BASE`) |
+| **Alibaba Cloud (DashScope CN/Intl)** | `alibaba` / `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **DeepSeek / Zhipu GLM / Moonshot** | `deepseek` / `zhipu` / `moonshot` | `deepseek-chat` / `glm-4-flash` / `moonshot-v1-8k` | `DEEPSEEK_API_KEY` / `ZHIPU_API_KEY` / `MOONSHOT_API_KEY` |
+| **Volcano Engine / MiniMax / SiliconFlow** | `volcengine` / `minimax` / `siliconflow` | `doubao-lite-4k` / `MiniMax-Text-01` / `Qwen2.5-7B` | `ARK_API_KEY` / `MINIMAX_API_KEY` / `SILICONFLOW_API_KEY` |
+
+> **ความปลอดภัยของ API Key:**  
+> `pdistill` ไม่เก็บ API Key ลงใน `~/.pdistill/config.json` หรือ `history.jsonl` (ตัด/ซ่อน key อัตโนมัติ และล็อกโฟลเดอร์ `~/.pdistill` เป็น `chmod 700`) แนะนำให้ใส่ผ่าน Environment Variable (`export GEMINI_API_KEY="..."` ใน `~/.zshrc` พร้อม `chmod 600`), ตั้งวงเงินจำกัด (Spending Cap) บน Dashboard ค่ายนั้นๆ หรือเลือกแบบ **ไม่ต้องใช้ API Key เลย** (`--provider=agy` หรือ `--provider=local` ผ่าน Ollama)
+
+---
+
+## ระดับการบีบอัด (`L1` ค่าเริ่มต้น — คงความหมายเดิม 100%)
+
+| ระดับ | โหมด | รายละเอียด |
+| :--- | :--- | :--- |
+| **`L0`** | **Full Detail** | แปลเป็นอังกฤษเชิงเทคนิคตรงตัว ไม่ตัดรายละเอียดใดๆ |
+| **`L1`** | **Balanced *(ค่าเริ่มต้น)*** | แปลและตัดคำฟุ่มเฟือย คงพาธไฟล์, error และเงื่อนไขครบ |
+| **`L2`** | **Key Bullets** | จัดโครงสร้างเป็น Bullet 3–5 ข้อ ครบทุกความต้องการ |
+| **`L3`** | **Ultra Short** | บีบเหลือ 1–3 บรรทัด + ตอบสั้นเน้นโค้ด/คำสั่ง (เหมาะกับ dev ทำเอง) |
+
+## คำสั่งใช้งานหลัก & สถิติใน Terminal
+
+```text
+/pdistill <ข้อความ>                  # สั่งย่อทันที
+/pdistill set L0|L1|L2|L3            # ตั้งค่าระดับความสั้นของ Input
+/pdistill target en|same             # en = แปล EN + ย่อ | same = ย่อในภาษาเดิม
+/pdistill output on|off              # เปิด/ปิด Add-on แปลคำตอบกลับ (แปลอย่างเดียว ไม่สรุป)
+/pdistill output level L0|L1|L2|L3   # ตั้งระดับความสั้น-ยาวของ Output แยกอิสระจาก Input
+/pdistill output lang th|zh|auto     # ตั้งภาษาปลายทางสำหรับ Add-on แปลคำตอบ
+/pdistill provider <name>            # เลือกค่าย Cloud / Local LLM สำหรับงานแปล
+/pdistill auto | manual              # สลับโหมดอัตโนมัติ / เรียกเอง
+/pdistill stats | log                # ดูสถิติรายวัน-รายสัปดาห์-รายเดือน หรือประวัติล่าสุด
+raw: <ข้อความ>                       # ข้าม pdistill เฉพาะข้อความนี้
+```
+
+```bash
+python3 ~/.claude/skills/pdistill/scripts/distill.py -s           # สรุปรวม + วันต่อวัน + สัปดาห์ + เดือน
+python3 ~/.claude/skills/pdistill/scripts/distill.py -s daily     # ดูเฉพาะรายวัน (หรือ weekly, monthly, --json)
+python3 ~/.claude/skills/pdistill/scripts/distill.py -log         # ประวัติ 10 รายการล่าสุด
+python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline # แสดง 1 บรรทัดสำหรับ Status Bar
+python3 ~/.claude/skills/pdistill/scripts/distill.py --update     # อัปเดตเวอร์ชันใหม่ (คง config & stats เดิม)
+```
+
+### แอป ChatGPT & Gemini + อัปเดต & ถอนการติดตั้ง (แยกตามวิธีติดตั้ง)
+*(การอัปเดตจะไม่เขียนทับ `~/.pdistill/config.json` และไม่ลบสถิติเดิมของคุณครับ)*
+
+| วิธี | ติดตั้ง (Install) | อัปเดต (Update) | ถอนการติดตั้ง (Uninstall) |
+| :--- | :--- | :--- | :--- |
+| **คำสั่งในตัว** | *(วิธีใดก็ได้)* | `python3 ~/.claude/skills/pdistill/scripts/distill.py --update` | รันคำสั่งลบไฟล์ด้านล่าง |
+| **npm (`npx`)** | `npx prompt-distill-skill` | `npx --yes prompt-distill-skill@latest` | รันคำสั่งลบไฟล์ด้านล่าง |
+| **Python (`uvx`)** | `uvx --from prompt-distill pdistill-install` | `uvx --refresh --from prompt-distill pdistill-install` | รันคำสั่งลบไฟล์ด้านล่าง |
+| **Python (`pip`)** | `pip install prompt-distill && pdistill-install` | `pip install -U prompt-distill && pdistill-install` | `pip uninstall -y prompt-distill` + ลบไฟล์ด้านล่าง |
+| **curl / PowerShell** | `curl ... \| bash` / `irm ... \| iex` | รันคำสั่ง `curl` / `irm` เดิมซ้ำ | รันคำสั่งลบไฟล์ด้านล่าง |
+
+- **ChatGPT / Gemini:** ก๊อปปี้คำสั่งจาก [`APP_PROMPT.md`](APP_PROMPT.md) ไปวางใน Custom Instructions หรือ Gem แล้วพิมพ์ `/pdistill <ข้อความ>`
+- **ถอนการติดตั้ง (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.gemini/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.aider/skills/pdistill ~/.warp/skills/pdistill ~/.trae/skills/pdistill`

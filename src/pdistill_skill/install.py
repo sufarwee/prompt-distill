@@ -133,7 +133,7 @@ def main():
 
     if "--help" in sys.argv[1:] or "-h" in sys.argv[1:]:
         print(
-            f"Usage: pdistill-install [--manual] [--output-translate] [--provider=auto|agy|...] [--yes] "
+            f"Usage: pdistill-install [--manual] [--output-translate] [--level=L0|L1|L2|L3|caveman] [--provider=auto|agy|...] [--yes] "
             f"[--only={','.join(targets.keys())}]"
         )
         sys.exit(0)
@@ -143,6 +143,10 @@ def main():
     enable_out = "--output-translate" in sys.argv[1:]
     disable_out = "--no-output-translate" in sys.argv[1:]
     is_yes = "--yes" in sys.argv[1:] or "-y" in sys.argv[1:]
+    level_arg = next((a for a in sys.argv[1:] if a.startswith("--level=")), None)
+    chosen_level = level_arg.replace("--level=", "").strip().upper() if level_arg else None
+    if chosen_level == "CAVEMAN":
+        chosen_level = "L3"
     provider_arg = next((a for a in sys.argv[1:] if a.startswith("--provider=")), None)
     chosen_provider = provider_arg.replace("--provider=", "").strip().lower() if provider_arg else None
     only_arg = next((a for a in sys.argv[1:] if a.startswith("--only=")), None)
@@ -161,22 +165,34 @@ def main():
 
     if (
         is_first_install
-        and not chosen_provider
         and not is_yes
         and not os.environ.get("CI")
         and sys.stdin.isatty()
         and sys.stdout.isatty()
     ):
-        print("\nChoose your lite translation/compression backend (can be changed anytime in ~/.pdistill/config.json):")
-        print("  1) Own CLI's smallest model [Default: auto — e.g. haiku on Claude Code, qwen-turbo, etc.]")
-        print("  2) Cross-provider free Gemini Flash-Lite via agy CLI (saves Haiku/primary quota)")
-        try:
-            ans = input("Select [1/2] (default 1): ").strip()
-            chosen_provider = "agy" if ans == "2" else "auto"
-        except (EOFError, KeyboardInterrupt):
-            chosen_provider = "auto"
+        if not chosen_level:
+            print("\nChoose default compression level (changeable anytime via /pdistill set L0|L1|L2|L3):")
+            print("  1) L0 — Translate Only   (Full detail EN translation, zero omission)")
+            print("  2) L1 — Light [Default]  (Crisp EN, cuts filler, keeps all paths & edge cases)")
+            print("  3) L2 — Medium           (3-5 structured bullet points: Goal, Steps, Constraints)")
+            print("  4) L3 — Ultra / Caveman  (Shortest input + terse code-only output, zero fluff for local dev)")
+            try:
+                lvl_ans = input("Select level [1-4] (default 2): ").strip()
+                lvl_map = {"1": "L0", "2": "L1", "3": "L2", "4": "L3"}
+                chosen_level = lvl_map.get(lvl_ans, "L1")
+            except (EOFError, KeyboardInterrupt):
+                chosen_level = "L1"
+        if not chosen_provider:
+            print("\nChoose your lite translation/compression backend (can be changed anytime in ~/.pdistill/config.json):")
+            print("  1) Own CLI's smallest model [Default: auto — e.g. haiku on Claude Code, qwen-turbo, etc.]")
+            print("  2) Cross-provider free Gemini Flash-Lite via agy CLI (saves Haiku/primary quota)")
+            try:
+                ans = input("Select backend [1/2] (default 1): ").strip()
+                chosen_provider = "agy" if ans == "2" else "auto"
+            except (EOFError, KeyboardInterrupt):
+                chosen_provider = "auto"
 
-    if is_manual or is_auto or enable_out or disable_out or chosen_provider:
+    if is_manual or is_auto or enable_out or disable_out or chosen_provider or chosen_level:
         with open(central_cfg, "r", encoding="utf-8") as f:
             cfg = json.load(f)
         if is_manual or is_auto:
@@ -185,6 +201,8 @@ def main():
             cfg["output_translate"] = enable_out
         if chosen_provider:
             cfg["provider"] = chosen_provider
+        if chosen_level in ("L0", "L1", "L2", "L3"):
+            cfg["level"] = chosen_level
         with open(central_cfg, "w", encoding="utf-8") as f:
             json.dump(cfg, f, indent=2, ensure_ascii=False)
             f.write("\n")
@@ -192,7 +210,8 @@ def main():
     marker = "<!-- PDISTILL_AUTO_RULE -->"
     rule_block = f"""{marker}
 ## pdistill Auto-Compression & Translation Rule
-- Read active settings from ~/.pdistill/config.json (default level: L1, trigger_mode: auto, source_lang: auto, target_lang: en, output_translate: false).
+- Read active settings from ~/.pdistill/config.json (default level: L1, trigger_mode: auto, source_lang: auto, target_lang: en, output_translate: false, output_level: L1).
+- Input level (L0-L3) controls input prompt compression; output_level (L0-L3) controls reply verbosity independently (L0=detailed, L1=concise, L2=bullets, L3=Caveman code-only). The same single chosen lite provider handles both input & output translation.
 - When trigger_mode is "auto" and the user writes in Thai or any non-English language (unless prefixed with raw:), automatically invoke pdistill BEFORE executing code changes. When trigger_mode is "manual", run only on explicit /pdistill invocation.
 - Levels: L0=translate to technical EN only, L1=light EN compression (default), L2=medium EN compression (3-5 bullets), L3=ultra-compact EN (1-3 lines).
 - Sub-process Lite Delegation Only: NEVER switch the active session model (/model). Keep e.g. opusplan intact and delegate translation/compression to a lightweight sub-process only (claude_translate_model: "haiku" via sub-process on Claude Code to preserve Prompt Cache, or set provider: "agy" in ~/.pdistill/config.json to use agy -p --model flash-lite instead of haiku; agy_translate_model: "flash-lite" with "flash" fallback on Antigravity; or configured Chinese cloud provider such as Alibaba Cloud DashScope qwen-turbo, DeepSeek, Zhipu glm-4-flash, Moonshot, Volcengine, MiniMax, SiliconFlow).

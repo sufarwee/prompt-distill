@@ -4,6 +4,7 @@
   "source_lang": "auto",
   "target_lang": "en",
   "output_translate": false,
+  "output_level": "L1",
   "output_lang": "auto",
   "provider": "auto",
   "api_base": "",
@@ -27,6 +28,11 @@
   "volcengine_translate_model": "doubao-lite-4k",
   "minimax_translate_model": "MiniMax-Text-01",
   "siliconflow_translate_model": "Qwen/Qwen2.5-7B-Instruct",
+  "google_translate_model": "gemini-2.5-flash-lite",
+  "vertex_translate_model": "google/gemini-2.5-flash-lite",
+  "vertex_project": "",
+  "vertex_location": "us-central1",
+  "local_translate_model": "qwen2.5:7b",
   "preserve_images": true,
   "split_clauses": true
 }

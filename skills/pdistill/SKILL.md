@@ -12,9 +12,10 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
   - `trigger_mode`: `"auto"` | `"manual"` (default: `"auto"`)
   - `source_lang`: `"auto"` | `"th"` | `"non-en"` (default: `"auto"`)
   - `target_lang`: `"en"` | `"same"` (default: `"en"`; `"same"` = compress in original language without translating to EN, always preserving core intent across all levels `L0`–`L3`)
-  - `output_translate`: `false` | `true` (default: `false`; Phase 2 toggle — when `true`, primary model answers in EN and lite model translates literally back to user's language without summarizing)
+  - `output_translate`: `false` | `true` (default: `false`; when `true`, primary model answers in EN and lite model translates literally back to user's language without summarizing)
+  - `output_level`: `"L0"` | `"L1"` | `"L2"` | `"L3"` (default: `"L1"`; controls reply length/style independently from input `level` — e.g. `level: "L3"` short input with `output_level: "L0"` detailed output)
   - `output_lang`: `"auto"` | `"th"` | `"zh"` | `"ja"` | `"ko"` | `...` (default: `"auto"`, matches user's conversation language)
-  - `provider`: `"auto"` | `"claude"` | `"agy"` | `"gemini-cli"` | `"qwen-cli"` | `"dsh-cli"` | `"alibaba"` (`"dashscope"`) | `"alibaba-intl"` | `"deepseek"` | `"zhipu"` | `"moonshot"` | `"volcengine"` | `"minimax"` | `"siliconflow"` | `"openai-compat"`
+  - `provider`: `"auto"` | `"claude"` | `"agy"` | `"gemini-cli"` | `"google"` (`"aistudio"`) | `"vertex"` (`"vertexai"`) | `"local"` (`"ollama"` / `"lmstudio"`) | `"qwen-cli"` | `"dsh-cli"` | `"alibaba"` (`"dashscope"`) | `"alibaba-intl"` | `"deepseek"` | `"zhipu"` | `"moonshot"` | `"volcengine"` | `"minimax"` | `"siliconflow"` | `"openai-compat"`
   - `api_base` / `api_key_env` / `translate_model`: optional overrides for OpenAI-compatible or Chinese cloud endpoints
   - Lite model keys: `claude_translate_model` (`"haiku"`), `agy_translate_model` (`"flash-lite"`), `agy_fallback_model` (`"flash"`), `opencode_translate_model` (`"auto-lite"`), `codex_translate_model` (`"auto-lite"`), `qwen_translate_model` (`"qwen-turbo"`), `dsh_translate_model` (`"deepseek-chat"`), `alibaba_translate_model` (`"qwen-turbo"`), `zhipu_translate_model` (`"glm-4-flash"`), `moonshot_translate_model` (`"moonshot-v1-8k"`), `volcengine_translate_model` (`"doubao-lite-4k"`), `minimax_translate_model` (`"MiniMax-Text-01"`), `siliconflow_translate_model` (`"Qwen/Qwen2.5-7B-Instruct"`)
 - **Quick Config Commands:**
@@ -22,18 +23,20 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
   - `/pdistill auto` | `/pdistill manual` -> Switch `trigger_mode` between automatic non-English trigger and `/pdistill`-only mode.
   - `/pdistill lang auto|th` -> Update `source_lang` in `~/.pdistill/config.json` and confirm in 1 line.
   - `/pdistill target en|same` -> Update `target_lang` in `~/.pdistill/config.json` (`en` = translate to EN + compress [default]; `same` = compress in original language without translating to EN).
-  - `/pdistill output on|off` -> Toggle Phase 2 `output_translate` in `~/.pdistill/config.json` and confirm in 1 line.
+  - `/pdistill output on|off` -> Toggle `output_translate` in `~/.pdistill/config.json` and confirm in 1 line.
+  - `/pdistill output level L0|L1|L2|L3` -> Set `output_level` independently from input `level` (`L0`=detailed, `L1`=concise, `L2`=bullets, `L3`=Caveman code-only).
   - `/pdistill output lang <auto|th|zh|ja|ko>` -> Update `output_lang` in `~/.pdistill/config.json` and confirm in 1 line.
   - `/pdistill provider <name>` -> Update `provider` in `~/.pdistill/config.json` (`auto`, `claude`, `agy`, `gemini-cli`, `alibaba`, `deepseek`, `zhipu`, `moonshot`, `volcengine`, `minimax`, `siliconflow`, `openai-compat`, `qwen-cli`).
   - `/pdistill status` -> Print active `level`, `trigger_mode`, `output_translate`, `provider`, and lite sub-process model settings in 1 line.
   - `/pdistill stats` (`-s`) -> Run `python3 ~/.claude/skills/pdistill/scripts/distill.py -s` to show overall + daily/weekly/monthly token savings.
   - `/pdistill log` (`-log`) -> Run `python3 ~/.claude/skills/pdistill/scripts/distill.py -log` to show recent distill history.
+  - `/pdistill update` (`--update`) -> Run `python3 ~/.claude/skills/pdistill/scripts/distill.py --update` to update skills while keeping `~/.pdistill/config.json` & stats intact.
 
 ## 2. Compression Levels (Phase 1: Input)
 - **`L0` (Translate Only):** Accurate technical English translation without omitting any detail, requirement, or nuance.
 - **`L1` (Light Compression - Default):** Translate to crisp technical English; remove filler words while preserving all edge cases, paths, error details, and multi-step instructions.
 - **`L2` (Medium Compression):** Translate to English and structure into 3–5 concise bullet points (`Goal`, `Target/Context`, `Steps`, `Constraints`).
-- **`L3` (Ultra Compression):** Distill into 1–3 ultra-compact imperative English lines for maximum token efficiency.
+- **`L3` (Ultra / Caveman):** Distill input into 1–3 ultra-compact imperative English lines for maximum input token efficiency (output verbosity follows `output_level` independently).
 
 ## 3. Language, Cloud Providers & Lite Sub-Process Rules (Cache-Safe)
 - **Auto vs Manual:** When `trigger_mode` is `"auto"`, process Thai (`th`) or non-English prompts automatically (unless prefixed with `raw:`). When `trigger_mode` is `"manual"`, run only when `/pdistill` is explicitly called.

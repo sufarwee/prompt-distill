@@ -2,60 +2,129 @@
 
 [![Packaging & Installer Check](https://github.com/sufarwee/prompt-distill/actions/workflows/check.yml/badge.svg)](https://github.com/sufarwee/prompt-distill/actions/workflows/check.yml)
 [![npm version](https://img.shields.io/npm/v/prompt-distill-skill.svg)](https://www.npmjs.com/package/prompt-distill-skill)
+[![npm downloads](https://img.shields.io/npm/dm/prompt-distill-skill.svg)](https://www.npmjs.com/package/prompt-distill-skill)
+[![PyPI version](https://img.shields.io/pypi/v/prompt-distill.svg)](https://pypi.org/project/prompt-distill/)
+[![PyPI downloads](https://img.shields.io/pypi/dm/prompt-distill.svg)](https://pypi.org/project/prompt-distill/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-**언어:** [English](README.md) | [ภาษาไทย](README.md#ภาษาไทย) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | **한국어**
+<sub>**언어:** [EN](README.md) | [ไทย](README.md#ภาษาไทย) | [中文](README.zh-CN.md) | [日本語](README.ja.md) | **한국어** | [العربية](README.ar.md) | [Melayu](README.ms.md) | [Indonesia](README.id.md) | [Tiếng Việt](README.vi.md) | [Русский](README.ru.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Italiano](README.it.md) | [Español](README.es.md)</sub>
 
-> **메인 모델을 바꾸지 않고 입력·출력 토큰 절약 — 모든 언어 · 13+ CLI · DeepSeek Harness App (Mac + Windows) · Alibaba Cloud 지원**  
-> **Claude Code**를 중심으로 **Antigravity (`agy` CLI)**, **Gemini CLI**, **OpenCode**, **Codex CLI**, **JCode**, **Qwen CLI**, **DeepSeek Harness App (Mac + Windows) & CLI (`dsh`)**, **GLM CLI**, **Kimi CLI**, **Aider CLI**, **Warp CLI**, **Trae**는 물론 **Alibaba Cloud (DashScope)**, **DeepSeek**, **Zhipu GLM**, **Moonshot**, **Volcano Engine**, **MiniMax**, **SiliconFlow**까지 폭넓게 지원합니다.
+> **메인 모델을 바꾸지 않고, 원래 의미를 100% 유지하면서 토큰과 API 예산을 최대 절감.**  
+> **한국어·태국어·중국어·아랍어 같은 현지 언어**는 물론, 정확한 클래스나 파일명을 적지 않은 **서술형 영어** 프롬프트도 AI 모델이 실제로 필요로 하는 **핵심 기술 명세**로 정제합니다 (`L0–L3` 선택 가능 · Prompt Cache 유지).
+
+- **입력 ~40%–75% / 출력 ~45%–65% 절감:** 불필요한 수식어를 제거하고 요구사항·파일 경로·엣지 케이스는 그대로 보존합니다.
+- **캐시 안전 경량 서브프로세스:** `/model`을 절대 전환하지 않으며 `haiku`, 무료 Gemini `flash-lite`, `qwen-turbo` 또는 Local LLM에 위임합니다.
+- **13+ CLI & 클라우드 지원:** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Aider, Warp, Trae + Google AI Studio, Vertex AI, Alibaba Cloud & Local LLM.
 
 **작성자:** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
 **저장소:** https://github.com/sufarwee/prompt-distill • **라이선스:** Apache-2.0
 
 ---
 
-## 빠른 설치 (Mac / Windows / Linux)
+## 빠른 설치 (3가지 주요 방법 + 1가지 대체 방법)
 
 ```bash
-npx prompt-distill-skill                     # 기본값: 자동 백그라운드 모드 (권장)
+# 3가지 주요 방법 (권장)
+npx prompt-distill-skill                        # 1. Node.js / npm (npx)
+uvx --from prompt-distill pdistill-install      # 2. Python uv / uvx (PyPI)
+pip install prompt-distill && pdistill-install  # 3. Python pip (PyPI)
+
+# 대체 방법 (npm / PyPI 불필요)
+curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash   # macOS / Linux
+irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex         # Windows
+
+# 추가 옵션
 npx prompt-distill-skill --manual            # 수동 모드: /pdistill 입력 시에만 실행
-npx prompt-distill-skill --output-translate  # Phase 2 출력 번역 활성화
-```
-
-기타 설치 방법:
-```bash
-uvx --from git+https://github.com/sufarwee/prompt-distill pdistill-install
-curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash
-npx prompt-distill-skill --only=claude,agy,opencode,qwen,dsh,trae,kimi
+npx prompt-distill-skill --output-translate  # 출력 번역 Add-on 활성화
+npx prompt-distill-skill --provider=agy      # 크로스 브랜드 무료 Gemini flash-lite (agy CLI) 사용
 ```
 
 ---
 
-## 핵심 기능
+## 아키텍처 & 실전 예시
 
-1. **Phase 1 (입력 압축 및 번역):** 한국어·태국어·중국어·일본어 프롬프트를 기본값으로 각 CLI의 경량 서브프로세스(`haiku`, `flash-lite`, `qwen-turbo`, `glm-4-flash`, `deepseek-chat`)로 간결한 기술 영어로 변환합니다. 최초 대화형 설치 시 또는 `--provider=agy` 옵션으로 Claude Code에서도 Haiku 대신 무료 Gemini `flash-lite`(`agy` CLI 경유)를 선택할 수 있으며, `/model`을 전환하지 않아 Prompt Cache가 100% 유지됩니다.
-2. **Phase 2 (출력 직역 모드 — ON/OFF 가능, 요약 없음):**
-   - **OFF 상태 (기본값 `output_translate: false`):** 입력만 기술 영어로 압축·번역하고, 메인 모델에는 **사용자가 입력한 언어(한국어·태국어 등)로 직접 답변**하도록 지시하며 Skill은 출력에 개입하지 않습니다.
-   - **ON 상태 (`/pdistill output on`):** 메인 모델(Claude Code / OpenCode 등)은 **영어**로만 답변하여 고비용 출력 토큰을 절약하고, 가장 작은 경량 모델이 답변을 한국어로 **요약 없이 그대로 직역**합니다(코드 블록·경로·명령어 보존).
-3. **Alibaba Cloud 및 중국 클라우드 지원:** 추가 패키지 없이 Python 표준 라이브러리만으로 `alibaba` / `dashscope`, `alibaba-intl`, `deepseek`, `zhipu`, `moonshot`, `volcengine`, `minimax`, `siliconflow`, `openai-compat`를 지원합니다.
-4. **일별·주별·월별 토큰 절약 통계:**
-   ```bash
-   python3 ~/.claude/skills/pdistill/scripts/distill.py -s           # 전체 + 일별(7일) + 주별(4주) + 월별(6개월)
-   python3 ~/.claude/skills/pdistill/scripts/distill.py -s daily     # 일별만 보기 (weekly / monthly / --json 지원)
-   python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline # 상태바용 1줄 요약
-   ```
+![PromptDistill Workflow](docs/assets/pdistill-workflow.svg)
+
+![Claude Code opusplan & Alibaba Cloud Examples](docs/assets/pdistill-claude-examples.svg)
+
+## 미리보기 (Claude Code & Antigravity `agy` CLI)
+
+![Claude Code pdistill Preview](docs/assets/claude-code-preview.webp)
+![Antigravity agy CLI pdistill Preview](docs/assets/agy-cli-preview.webp)
 
 ---
 
-## 주요 명령어
+## 설치 구성 요소
+
+- **중앙 설정 파일:** `~/.pdistill/config.json` (모든 CLI 공유; 기본값 `level: "L1"`, `trigger_mode: "auto"`, `output_translate: false`, `output_level: "L1"`, `provider: "auto"`).
+- **스킬 설치 대상 (`SKILL.md` + `distill.py`):** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex CLI, JCode CLI, Qwen CLI, DeepSeek Harness App (Mac + Windows) & CLI, GLM CLI, Kimi CLI, Aider CLI, Warp CLI, Trae.
+- **통계 및 기록:** 누적 및 **일별(7일)·주별(4주)·월별(6개월)** 토큰 절약 내역을 `~/.pdistill/stats.json` 및 `~/.pdistill/history.jsonl`에 저장.
+
+---
+
+## 핵심 기능 & Add-on (Extra Settings)
+
+### 1. 핵심 기능: 입력 압축 및 번역 (모든 언어 → 간결한 기술 영어)
+- 한국어·태국어·중국어·일본어·아랍어 등은 영어보다 2~3배 많은 토큰을 소비합니다. `pdistill`은 `/model` 전환 없이 서브프로세스로 변환해 Prompt Cache를 100% 유지합니다.
+
+### 2. Add-on 1: 출력 제어 (`output_translate` & `output_level`)
+- **왜 필요한가요?** 상위 모델(Opus / Sonnet / GPT-4o / Qwen-Max)의 출력 토큰 단가는 입력보다 **3~5배 비싸며**, 한국어로 직접 답변하면 영어보다 **2~3배 많은 출력 토큰**이 소모됩니다.
+- **OFF 상태 (`output_translate: false`, 기본값):** 메인 모델이 **사용자의 입력 언어(한국어 등)**로 직접 답변합니다.
+- **ON 상태 (`/pdistill output on`):** 메인 모델은 영어로만 답변해 고비용 출력을 **~45%–65%** 절감하고, 경량 모델이 코드·경로를 보존해 **요약 없이 직역**합니다.
+- **독립적 출력 길이 설정 (`/pdistill output level L0|L1|L2|L3`):** 입력은 `L3`(초단축)로 보내고 출력은 `L0/L1`(상세)로 받을 수 있습니다.
+
+| 모드 | 메인 모델 출력 | 경량 모델 번역 | 비용 / 할당량 영향 | 추천 용도 |
+| :--- | :--- | :--- | :--- | :--- |
+| **`output_translate: false`** *(기본값)* | ~600 한국어 토큰 (100% 고단가) | 0 | 기본 비용, 가장 빠른 응답 | 짧은 질의응답 |
+| **`output_translate: true`** *(Add-on)* | ~250 영어 토큰 (**메인 출력 -58%**) | ~250 입력 + ~600 출력 (10–30× 저렴, **`agy` 무료**) | **실제 ~40–58% 비용 절감** (+1–2초) | 긴 설명, API 예산 절약 |
+
+### 3. Add-on 2: 외부 · 크로스 브랜드 경량 모델 라우팅 (`provider`)
+
+| 제공사 | `provider` 값 | 기본 경량 모델 | API 키 / 환경변수 |
+| :--- | :--- | :--- | :--- |
+| **Antigravity (`agy` CLI)** | `agy` | `flash-lite` | `agy` CLI로 무료 |
+| **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` |
+| **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` |
+| **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | 키 불필요 (`LOCAL_LLM_BASE`) |
+| **Alibaba Cloud (DashScope)** | `alibaba` / `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **DeepSeek / Zhipu GLM / Moonshot** | `deepseek` / `zhipu` / `moonshot` | `deepseek-chat` / `glm-4-flash` / `moonshot-v1-8k` | `DEEPSEEK_API_KEY` / `ZHIPU_API_KEY` / `MOONSHOT_API_KEY` |
+| **Volcano Engine / MiniMax / SiliconFlow** | `volcengine` / `minimax` / `siliconflow` | `doubao-lite-4k` / `MiniMax-Text-01` / `Qwen2.5-7B` | `ARK_API_KEY` / `MINIMAX_API_KEY` / `SILICONFLOW_API_KEY` |
+
+---
+
+## 압축 레벨 (기본 `L1` — 원래 의미 100% 유지)
+
+| 레벨 | 모드 | 동작 |
+| :--- | :--- | :--- |
+| **`L0`** | **Full Detail** | 세부 사항을 생략하지 않고 정확한 기술 영어로 번역 |
+| **`L1`** | **Balanced *(기본값)*** | 군더더기를 줄이고 경로·오류·엣지 케이스 보존 |
+| **`L2`** | **Key Bullets** | 모든 요구사항을 유지하며 3~5개 핵심 요점으로 구조화 |
+| **`L3`** | **Ultra Short** | 1~3줄 초단축 입력 + 코드/명령어 중심의 간결한 응답 |
+
+## 주요 명령어 & 터미널 통계
 
 ```text
-/pdistill <프롬프트>            # 즉시 압축 및 실행
-/pdistill set L0|L1|L2|L3      # 기본 압축 레벨 설정
-/pdistill target en|same       # en = 영어 번역+압축 | same = 원어 그대로 압축
-/pdistill output on|off        # Phase 2 출력 직역 켜기/끄기
-/pdistill output lang ko|th|auto # Phase 2 대상 언어 설정
-/pdistill provider alibaba|... # 클라우드 프로바이더 변경
-/pdistill stats | log          # 일별·주별·월별 통계 또는 최근 기록 보기
-raw: <프롬프트>                 # 이 메시지만 pdistill 건너뛰기
+/pdistill <프롬프트>                 # 즉시 압축 및 실행
+/pdistill set L0|L1|L2|L3            # 입력 압축 레벨 설정
+/pdistill target en|same             # en = 영어 번역+압축 | same = 원어 그대로 압축
+/pdistill output on|off              # 출력 직역 Add-on 켜기/끄기
+/pdistill output level L0|L1|L2|L3   # 입력 레벨과 독립적으로 출력 길이 설정
+/pdistill output lang ko|th|auto     # 출력 직역 대상 언어 설정
+/pdistill provider <name>            # 클라우드/로컬 프로바이더 변경
+/pdistill auto | manual              # 자동/수동 모드 전환
+/pdistill stats | log                # 일별·주별·월별 통계 또는 최근 기록 보기
+raw: <프롬프트>                      # 이 메시지만 pdistill 건너뛰기
 ```
+
+```bash
+python3 ~/.claude/skills/pdistill/scripts/distill.py -s           # 전체 + 일별(7일) + 주별(4주) + 월별(6개월)
+python3 ~/.claude/skills/pdistill/scripts/distill.py -s daily     # 일별만 보기 (weekly / monthly / --json 지원)
+python3 ~/.claude/skills/pdistill/scripts/distill.py -log         # 최근 10건 기록
+python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline # 상태바용 1줄 요약
+python3 ~/.claude/skills/pdistill/scripts/distill.py --update     # 스킬 자동 업데이트 (설정 및 통계 유지)
+```
+
+### ChatGPT / Gemini 앱 & 제거
+- **ChatGPT / Gemini:** [`APP_PROMPT.md`](APP_PROMPT.md) 내용을 Custom Instructions 또는 Gem에 붙여넣고 `/pdistill`을 입력하세요.
+- **업데이트:** `distill.py --update` / `npx --yes prompt-distill-skill@latest` / `uvx --refresh --from prompt-distill pdistill-install` / `pip install -U prompt-distill && pdistill-install`
+- **제거 (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.gemini/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.aider/skills/pdistill ~/.warp/skills/pdistill ~/.trae/skills/pdistill`

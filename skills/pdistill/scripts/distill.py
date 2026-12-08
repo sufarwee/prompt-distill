@@ -6,12 +6,15 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
+PDISTILL_VERSION = "1.13.1"
 PDISTILL_DIR = os.path.expanduser("~/.pdistill")
 CONFIG_PATH = os.path.join(PDISTILL_DIR, "config.json")
 STATS_PATH = os.path.join(PDISTILL_DIR, "stats.json")
@@ -29,6 +32,13 @@ LEVEL_PROMPTS_SAME = {
     "L1": "Keep the exact original language (DO NOT translate to English). Compress lightly while ALWAYS preserving the core intent, file paths, edge cases, and sub-tasks.",
     "L2": "Keep the exact original language (DO NOT translate to English). Compress into 3-5 concise bullet points while ALWAYS preserving the core intent (Goal, Steps, Constraints).",
     "L3": "Keep the exact original language (DO NOT translate to English). Distill into 1-3 ultra-compact lines while ALWAYS preserving the core intent and main action.",
+}
+
+OUTPUT_LEVEL_DIRECTIVES = {
+    "L0": "Reply thoroughly with full explanations and details.",
+    "L1": "Reply clearly, concisely, and practically.",
+    "L2": "Reply in concise structured bullet points (3-5 key points plus code/commands).",
+    "L3": "Reply in ultra-terse Caveman dev style: code, commands, and essential facts only; zero fluff.",
 }
 
 PROVIDER_PRESETS = {
@@ -116,6 +126,44 @@ PROVIDER_PRESETS = {
         "model_key": "siliconflow_translate_model",
         "default_model": "Qwen/Qwen2.5-7B-Instruct",
     },
+    "google": {
+        "label": "Google AI Studio (Gemini)",
+        "api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "api_key_env": "GEMINI_API_KEY",
+        "model_key": "google_translate_model",
+        "default_model": "gemini-2.5-flash-lite",
+    },
+    "aistudio": {
+        "label": "Google AI Studio (Gemini)",
+        "api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "api_key_env": "GEMINI_API_KEY",
+        "model_key": "google_translate_model",
+        "default_model": "gemini-2.5-flash-lite",
+    },
+    "local": {
+        "label": "Local LLM (Ollama / LM Studio / vLLM)",
+        "api_base": "http://localhost:11434/v1",
+        "api_key_env": "LOCAL_LLM_API_KEY",
+        "model_key": "local_translate_model",
+        "default_model": "qwen2.5:7b",
+        "no_auth_required": True,
+    },
+    "ollama": {
+        "label": "Local LLM (Ollama)",
+        "api_base": "http://localhost:11434/v1",
+        "api_key_env": "LOCAL_LLM_API_KEY",
+        "model_key": "local_translate_model",
+        "default_model": "qwen2.5:7b",
+        "no_auth_required": True,
+    },
+    "lmstudio": {
+        "label": "Local LLM (LM Studio)",
+        "api_base": "http://localhost:1234/v1",
+        "api_key_env": "LOCAL_LLM_API_KEY",
+        "model_key": "local_translate_model",
+        "default_model": "local-model",
+        "no_auth_required": True,
+    },
     "openai-compat": {
         "label": "OpenAI-Compatible",
         "api_base": "",
@@ -126,6 +174,8 @@ PROVIDER_PRESETS = {
 }
 
 ENV_AUTODETECT_ORDER = [
+    ("GEMINI_API_KEY", "google"),
+    ("GOOGLE_API_KEY", "google"),
     ("DASHSCOPE_API_KEY", "alibaba"),
     ("DEEPSEEK_API_KEY", "deepseek"),
     ("ZHIPU_API_KEY", "zhipu"),
@@ -215,8 +265,26 @@ def load_stats():
     }
 
 
+SECRET_RE = re.compile(
+    r"(sk-[A-Za-z0-9_-]{12,}|AIza[0-9A-Za-z_-]{20,}|ghp_[A-Za-z0-9]{20,}|pypi-[A-Za-z0-9_-]{20,}|Bearer\s+[A-Za-z0-9._-]{16,})"
+)
+
+
+def redact_secrets(text):
+    return SECRET_RE.sub("[REDACTED]", text)
+
+
+def ensure_pdistill_dir():
+    os.makedirs(PDISTILL_DIR, mode=0o700, exist_ok=True)
+    if os.name == "posix":
+        try:
+            os.chmod(PDISTILL_DIR, 0o700)
+        except OSError:
+            pass
+
+
 def record_stats(raw_text, distilled_text, level, model, entry_type="input"):
-    os.makedirs(PDISTILL_DIR, exist_ok=True)
+    ensure_pdistill_dir()
     raw_tok = estimate_tokens(raw_text)
     out_tok = estimate_tokens(distilled_text)
 
@@ -257,7 +325,7 @@ def record_stats(raw_text, distilled_text, level, model, entry_type="input"):
         "distilled_tokens": out_tok,
         "saved_tokens": saved_tok,
         "saved_pct": saved_pct,
-        "preview": raw_text.replace("\n", " ")[:60],
+        "preview": redact_secrets(raw_text.replace("\n", " "))[:60],
     }
     with open(HISTORY_PATH, "a", encoding="utf-8") as f:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
@@ -422,15 +490,18 @@ def show_help():
         "Usage:\n"
         "  distill.py [L0|L1|L2|L3] '<prompt>'        Distill & translate prompt (Phase 1)\n"
         "  distill.py --translate-out [--lang th]     Literal unsummarized output translation (Phase 2)\n"
-        "  distill.py --output on|off                 Toggle Phase 2 output translation in config.json\n"
-        "  distill.py --output-lang <code>            Set Phase 2 target language (auto|th|zh|ja|ko|...)\n"
+        "  distill.py --output on|off                 Toggle output translation add-on in config.json\n"
+        "  distill.py --output-level <L0|L1|L2|L3>    Set output verbosity independently from input level\n"
+        "  distill.py --output-lang <code>            Set output translation target language (auto|th|zh|ja|ko|...)\n"
         "  distill.py --provider <name>               Override backend provider\n"
+        "  distill.py --update [--check]              Update pdistill skills (keeps config & stats)\n"
+        "  distill.py -v | --version                  Show pdistill version\n"
         "  distill.py -s | --stats [daily|weekly|monthly] [--json]\n"
         "                                             Show cumulative + daily/weekly/monthly savings\n"
         "  distill.py -log | --log                    Show recent distill history\n"
         "  distill.py --statusline                    Compact 1-line status bar output\n"
         "  distill.py -h | --help                     Show this help message\n"
-        f"\nSupported Cloud Providers: claude, agy, gemini-cli, qwen-cli, dsh-cli, {providers}"
+        f"\nSupported Cloud & Local Providers: claude, agy, gemini-cli, qwen-cli, dsh-cli, vertex, vertexai, {providers}"
     )
 
 
@@ -445,7 +516,7 @@ def load_config():
 
 
 def save_config(cfg):
-    os.makedirs(PDISTILL_DIR, exist_ok=True)
+    ensure_pdistill_dir()
     with open(CONFIG_PATH, "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=2, ensure_ascii=False)
         f.write("\n")
@@ -476,8 +547,21 @@ def resolve_backend(cfg, provider_override=None):
     return provider
 
 
+def validate_api_base(api_base):
+    parsed = urllib.parse.urlparse(api_base)
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme == "https":
+        return api_base
+    if parsed.scheme == "http" and host in ("localhost", "127.0.0.1", "::1"):
+        return api_base
+    raise RuntimeError(
+        f"Unsafe api_base '{api_base}': only https:// (or http:// on localhost/127.0.0.1) is allowed."
+    )
+
+
 def call_openai_compat(api_base, api_key, model, prompt):
-    url = api_base.rstrip("/") + "/chat/completions"
+    safe_base = validate_api_base(api_base)
+    url = safe_base.rstrip("/") + "/chat/completions"
     body = json.dumps(
         {
             "model": model,
@@ -508,28 +592,34 @@ def call_openai_compat(api_base, api_key, model, prompt):
         raise RuntimeError(f"Connection error to {url}: {err.reason}") from err
 
 
+def _run_cli(cmd, label):
+    try:
+        res = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=60,
+        )
+    except FileNotFoundError as err:
+        raise RuntimeError(f"CLI not found for {label}: {cmd[0]}") from err
+    except subprocess.TimeoutExpired as err:
+        raise RuntimeError(f"Timed out after 60s invoking {label}.") from err
+    return res
+
+
 def invoke_lite_model(cfg, prompt, provider_override=None):
     provider = resolve_backend(cfg, provider_override)
 
     if provider == "agy":
         model = cfg.get("translate_model") or cfg.get("agy_translate_model", "flash-lite")
         agy_bin = shutil.which("agy") or "agy"
-        res = subprocess.run(
-            [agy_bin, "-p", "--model", model, prompt],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-        )
+        res = _run_cli([agy_bin, "-p", "--model", model, prompt], f"agy ({model})")
         if res.returncode == 0 and res.stdout.strip():
             return res.stdout.strip(), f"agy/{model}"
         fallback = cfg.get("agy_fallback_model", "flash")
         if fallback and fallback != model:
-            res_fb = subprocess.run(
-                [agy_bin, "-p", "--model", fallback, prompt],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-            )
+            res_fb = _run_cli([agy_bin, "-p", "--model", fallback, prompt], f"agy ({fallback})")
             if res_fb.returncode == 0 and res_fb.stdout.strip():
                 return res_fb.stdout.strip(), f"agy/{fallback}"
         raise RuntimeError(res.stderr.strip() or f"Failed to invoke agy ({model}).")
@@ -537,12 +627,7 @@ def invoke_lite_model(cfg, prompt, provider_override=None):
     if provider == "gemini-cli":
         model = cfg.get("translate_model") or cfg.get("gemini_translate_model", "flash-lite")
         gem_bin = shutil.which("gemini") or "gemini"
-        res = subprocess.run(
-            [gem_bin, "-p", prompt],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-        )
+        res = _run_cli([gem_bin, "-p", prompt], "gemini CLI")
         if res.returncode == 0 and res.stdout.strip():
             return res.stdout.strip(), f"gemini/{model}"
         raise RuntimeError(res.stderr.strip() or "Failed to invoke gemini CLI.")
@@ -550,12 +635,7 @@ def invoke_lite_model(cfg, prompt, provider_override=None):
     if provider == "claude":
         model = cfg.get("translate_model") or cfg.get("claude_translate_model", "haiku")
         claude_bin = shutil.which("claude") or "claude"
-        res = subprocess.run(
-            [claude_bin, "-p", "--model", model, prompt],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-        )
+        res = _run_cli([claude_bin, "-p", "--model", model, prompt], f"claude ({model})")
         if res.returncode == 0 and res.stdout.strip():
             return res.stdout.strip(), model
         raise RuntimeError(res.stderr.strip() or f"Failed to invoke claude ({model}).")
@@ -563,12 +643,7 @@ def invoke_lite_model(cfg, prompt, provider_override=None):
     if provider == "qwen-cli":
         model = cfg.get("translate_model") or cfg.get("qwen_translate_model", "qwen-turbo")
         qwen_bin = shutil.which("qwen") or "qwen"
-        res = subprocess.run(
-            [qwen_bin, "-p", prompt],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-        )
+        res = _run_cli([qwen_bin, "-p", prompt], "qwen CLI")
         if res.returncode == 0 and res.stdout.strip():
             return res.stdout.strip(), f"qwen-cli/{model}"
         raise RuntimeError(res.stderr.strip() or "Failed to invoke qwen CLI.")
@@ -576,22 +651,53 @@ def invoke_lite_model(cfg, prompt, provider_override=None):
     if provider == "dsh-cli":
         model = cfg.get("translate_model") or cfg.get("dsh_translate_model", "deepseek-chat")
         dsh_bin = shutil.which("dsh") or "dsh"
-        res = subprocess.run(
-            [dsh_bin, "-p", prompt],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-        )
+        res = _run_cli([dsh_bin, "-p", prompt], "DeepSeek Harness (dsh)")
         if res.returncode == 0 and res.stdout.strip():
             return res.stdout.strip(), f"dsh/{model}"
         raise RuntimeError(res.stderr.strip() or "Failed to invoke DeepSeek Harness (dsh).")
+
+    if provider in ("vertex", "vertexai"):
+        project = (
+            os.environ.get("VERTEX_PROJECT")
+            or os.environ.get("GOOGLE_CLOUD_PROJECT")
+            or cfg.get("vertex_project", "")
+        )
+        location = (
+            os.environ.get("VERTEX_LOCATION")
+            or os.environ.get("GOOGLE_CLOUD_LOCATION")
+            or cfg.get("vertex_location", "us-central1")
+        )
+        if not project:
+            raise RuntimeError("Missing Vertex AI project. Set VERTEX_PROJECT or GOOGLE_CLOUD_PROJECT (or vertex_project in ~/.pdistill/config.json).")
+        api_base = (
+            os.environ.get("PDISTILL_API_BASE")
+            or cfg.get("api_base")
+            or f"https://{location}-aiplatform.googleapis.com/v1beta1/projects/{project}/locations/{location}/endpoints/openapi"
+        )
+        api_key = os.environ.get("PDISTILL_API_KEY") or os.environ.get("VERTEX_API_KEY") or os.environ.get("GOOGLE_ACCESS_TOKEN", "")
+        if not api_key:
+            gcloud_bin = shutil.which("gcloud")
+            if gcloud_bin:
+                tok = subprocess.run([gcloud_bin, "auth", "print-access-token"], capture_output=True, text=True)
+                if tok.returncode == 0:
+                    api_key = tok.stdout.strip()
+        if not api_key:
+            raise RuntimeError("Missing Vertex AI credentials. Run 'gcloud auth login' or set VERTEX_API_KEY / GOOGLE_ACCESS_TOKEN.")
+        model = (
+            os.environ.get("PDISTILL_MODEL")
+            or cfg.get("translate_model")
+            or cfg.get("vertex_translate_model", "google/gemini-2.5-flash-lite")
+        )
+        return call_openai_compat(api_base, api_key, model, prompt), model
 
     preset = PROVIDER_PRESETS.get(provider)
     if not preset:
         raise RuntimeError(f"Unknown provider: {provider}")
 
+    local_base = os.environ.get("LOCAL_LLM_BASE") if provider in ("local", "ollama", "lmstudio") else ""
     api_base = (
         os.environ.get("PDISTILL_API_BASE")
+        or local_base
         or cfg.get("api_base")
         or preset["api_base"]
     )
@@ -600,6 +706,10 @@ def invoke_lite_model(cfg, prompt, provider_override=None):
 
     api_key_env = cfg.get("api_key_env") or preset["api_key_env"]
     api_key = os.environ.get("PDISTILL_API_KEY") or os.environ.get(api_key_env, "")
+    if not api_key and provider in ("google", "aistudio"):
+        api_key = os.environ.get("GOOGLE_API_KEY", "")
+    if not api_key and preset.get("no_auth_required"):
+        api_key = "local-llm"
     if not api_key:
         raise RuntimeError(
             f"Missing API key for {preset['label']}. Set {api_key_env} (or PDISTILL_API_KEY)."
@@ -615,6 +725,71 @@ def invoke_lite_model(cfg, prompt, provider_override=None):
     return output, model
 
 
+def fetch_latest_version():
+    """Check latest published version from PyPI or npm (best-effort)."""
+    for url, key in (
+        ("https://pypi.org/pypi/prompt-distill/json", "pypi"),
+        ("https://registry.npmjs.org/prompt-distill-skill/latest", "npm"),
+    ):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "pdistill-updater"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                ver = data["info"]["version"] if key == "pypi" else data.get("version")
+                if ver:
+                    return ver, key
+        except Exception:
+            continue
+    return None, None
+
+
+def _parse_ver(v):
+    try:
+        return tuple(int(p) for p in v.strip().lstrip("v").split(".")[:3])
+    except Exception:
+        return (0, 0, 0)
+
+
+def run_self_update(check_only=False):
+    latest, source = fetch_latest_version()
+    if latest:
+        has_newer = _parse_ver(latest) > _parse_ver(PDISTILL_VERSION)
+        status = (
+            f"update available ({PDISTILL_VERSION} → {latest} on {source})"
+            if has_newer
+            else f"up to date (published: {latest} on {source})"
+        )
+        print(f"pdistill v{PDISTILL_VERSION} | {status}")
+        if check_only or not has_newer:
+            return
+    elif check_only:
+        print(f"pdistill v{PDISTILL_VERSION} | Could not reach npm/PyPI.")
+        return
+
+    print("Updating pdistill skills (keeping ~/.pdistill/config.json & stats intact)...")
+    if shutil.which("npx"):
+        cmd = [shutil.which("npx"), "--yes", "prompt-distill-skill@latest", "--yes"]
+    elif shutil.which("uvx"):
+        cmd = [shutil.which("uvx"), "--from", "prompt-distill", "pdistill-install", "--yes"]
+    elif shutil.which("pip3") or shutil.which("pip"):
+        pip_bin = shutil.which("pip3") or shutil.which("pip")
+        subprocess.run([pip_bin, "install", "--upgrade", "prompt-distill"], check=True)
+        inst = shutil.which("pdistill-install")
+        cmd = [inst, "--yes"] if inst else [sys.executable, "-m", "pdistill_skill.install", "--yes"]
+    elif shutil.which("curl") and shutil.which("bash"):
+        cmd = [
+            "bash",
+            "-c",
+            "curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash -s -- --yes",
+        ]
+    else:
+        print("No supported updater found (npx, uvx, pip, curl). Run: npx prompt-distill-skill@latest", file=sys.stderr)
+        sys.exit(1)
+
+    res = subprocess.run(cmd)
+    sys.exit(res.returncode)
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -626,6 +801,12 @@ def main():
         return
     if args and args[0] in ("-h", "--help"):
         show_help()
+        return
+    if args and args[0] in ("-v", "--version"):
+        print(f"pdistill v{PDISTILL_VERSION}")
+        return
+    if args and args[0] == "--update":
+        run_self_update(check_only="--check" in args[1:])
         return
     if args and args[0] in ("-s", "--stats"):
         scope = "all"
@@ -653,6 +834,21 @@ def main():
         save_config(cfg)
         state = "ON (EN → literal native via lite model)" if enabled else "OFF"
         print(f"pdistill Phase 2 output_translate: {state}")
+        return
+
+    if args and args[0] == "--output-level":
+        if len(args) < 2:
+            print("Usage: distill.py --output-level <L0|L1|L2|L3|caveman>", file=sys.stderr)
+            sys.exit(1)
+        out_lvl = args[1].strip().upper()
+        if out_lvl == "CAVEMAN":
+            out_lvl = "L3"
+        if out_lvl not in OUTPUT_LEVEL_DIRECTIVES:
+            print("Invalid output level. Use L0, L1, L2, L3, or caveman.", file=sys.stderr)
+            sys.exit(1)
+        cfg["output_level"] = out_lvl
+        save_config(cfg)
+        print(f"pdistill output_level: {out_lvl}")
         return
 
     if args and args[0] == "--output-lang":
@@ -720,9 +916,12 @@ English Response:
         return
 
     level = cfg.get("level", "L1").upper()
+    if level == "CAVEMAN":
+        level = "L3"
     target_lang = cfg.get("target_lang", "en").lower()
-    if remaining and remaining[0].upper() in LEVEL_PROMPTS_EN:
-        level = remaining[0].upper()
+    if remaining and remaining[0].upper() in (*LEVEL_PROMPTS_EN.keys(), "CAVEMAN"):
+        arg_lvl = remaining[0].upper()
+        level = "L3" if arg_lvl == "CAVEMAN" else arg_lvl
         remaining = remaining[1:]
 
     raw_text = " ".join(remaining).strip()
@@ -741,13 +940,21 @@ English Response:
         else "Output ONLY the final English prompt"
     )
     output_translate = bool(cfg.get("output_translate", False))
+    output_level = cfg.get("output_level", "L1").upper()
+    if output_level == "CAVEMAN":
+        output_level = "L3"
+    if output_level not in OUTPUT_LEVEL_DIRECTIVES:
+        output_level = "L1"
+
     if output_translate:
-        reply_constraint = "Respond strictly in English (EN) for Phase 2 translation."
+        reply_constraint = "Respond strictly in English (EN) for output translation."
     elif target_lang == "same":
         reply_constraint = "Respond in the user's original input language."
     else:
         in_lang = detect_input_lang(raw_text)
         reply_constraint = f"Respond strictly in {in_lang} (the user's input language)."
+
+    reply_constraint += " " + OUTPUT_LEVEL_DIRECTIVES[output_level]
 
     meta = f"""{rule}
 Strict Rules:
