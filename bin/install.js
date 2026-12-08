@@ -169,13 +169,19 @@ function restrictOwnerOnly(targetPath, mode) {
 
 function runUninstall(allTargets, selected, purge) {
   console.log("Uninstalling prompt-distill (pdistill)...");
-  const cleanedRules = new Set();
+  const inUse = new Set();
+  for (const [key, t] of Object.entries(allTargets)) {
+    if (!selected.includes(key) && (t.detectedApp || whichCli(t.cli))) {
+      [...t.skillDirs, ...t.ruleFiles].forEach((p) => inUse.add(p));
+    }
+  }
+  const cleanedRules = new Set(inUse);
   for (const key of selected) {
     const t = allTargets[key];
     if (!t) continue;
     let removedAny = false;
     for (const d of [...t.skillDirs, ...t.opencodeCmds, ...t.stalePaths]) {
-      if (removePath(d)) removedAny = true;
+      if (!inUse.has(d) && removePath(d)) removedAny = true;
     }
     for (const rf of t.ruleFiles) {
       if (!cleanedRules.has(rf)) {
@@ -259,6 +265,14 @@ if (args.includes("--help") || args.includes("-h")) {
   process.exit(0);
 }
 
+const flags = ["--manual", "--auto", "--output-translate", "--no-output-translate", "--installed-only",
+  "--uninstall", "--purge", "--doctor", "--yes", "-y"];
+const badArgs = args.filter((a) => !flags.includes(a) && !/^--(only|level|provider)=/.test(a));
+if (badArgs.length) {
+  console.log(`[ERROR] Unknown argument(s): ${badArgs.join(" ")} (use --name=value; see --help)`);
+  process.exit(2);
+}
+
 if (args.includes("--doctor")) {
   process.exit(runDoctor(allTargets));
 }
@@ -336,7 +350,14 @@ async function askSetupIfFirstInstall(isFirstInstall) {
   chosenLevel = setup.level;
   chosenProvider = setup.provider;
   if (isManual || isAuto || enableOut || disableOut || chosenProvider || chosenLevel) {
-    const cfg = JSON.parse(fs.readFileSync(centralConfigPath, "utf8"));
+    let cfg;
+    try {
+      cfg = JSON.parse(fs.readFileSync(centralConfigPath, "utf8"));
+      if (!cfg || Array.isArray(cfg) || typeof cfg !== "object") throw new Error("not a JSON object");
+    } catch (err) {
+      console.log(`[ERROR] Invalid ${centralConfigPath}: ${err.message}. Fix or delete it, then retry.`);
+      process.exit(1);
+    }
     if (isManual || isAuto) cfg.trigger_mode = isManual ? "manual" : "auto";
     if (enableOut || disableOut) cfg.output_translate = enableOut;
     if (chosenProvider) cfg.provider = chosenProvider;
@@ -381,7 +402,11 @@ async function askSetupIfFirstInstall(isFirstInstall) {
     }
     console.log(`[OK] ${t.label} -> ${t.skillDirs.join(", ")}`);
   }
-  const activeMode = isManual ? "manual (invoke via /pdistill)" : "auto (runs automatically)";
+  let final = {};
+  try {
+    final = JSON.parse(fs.readFileSync(centralConfigPath, "utf8")) || {};
+  } catch {}
+  const activeMode = final.trigger_mode === "manual" ? "manual (invoke via /pdistill)" : "auto (runs automatically)";
   console.log(`[OK] Central config -> ${centralConfigPath}`);
-  console.log(`Done! Default level: L1 | Mode: ${activeMode}.`);
+  console.log(`Done! Default level: ${final.level || "L1"} | Mode: ${activeMode}.`);
 })();

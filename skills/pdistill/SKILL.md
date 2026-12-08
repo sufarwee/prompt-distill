@@ -6,6 +6,8 @@ description: Auto-distill and translate Thai and non-English prompts into crisp,
 # pdistill Skill
 Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist
 
+`<skill_dir>` below means the folder that contains this `SKILL.md`; replace it with that real path before running a command.
+
 ## 1. Central Configuration (`~/.pdistill/config.json`)
 - Always read `~/.pdistill/config.json` before processing:
   - `level`: `"L0"` | `"L1"` | `"L2"` | `"L3"` (default: `"L1"`)
@@ -28,9 +30,9 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
   - `/pdistill output lang <auto|th|zh|ja|ko>` -> Update `output_lang` in `~/.pdistill/config.json` and confirm in 1 line.
   - `/pdistill provider <name>` -> Update `provider` in `~/.pdistill/config.json` (`auto`, `claude`, `agy`, `gemini-cli`, `alibaba`, `deepseek`, `zhipu`, `moonshot`, `volcengine`, `minimax`, `siliconflow`, `openai-compat`, `qwen-cli`).
   - `/pdistill status` -> Print active `level`, `trigger_mode`, `output_translate`, `provider`, and lite sub-process model settings in 1 line.
-  - `/pdistill stats` (`-s`) -> Run `python3 ~/.claude/skills/pdistill/scripts/distill.py -s` to show overall + daily/weekly/monthly token savings.
-  - `/pdistill log` (`-log`) -> Run `python3 ~/.claude/skills/pdistill/scripts/distill.py -log` to show recent distill history.
-  - `/pdistill update` (`--update`) -> Run `python3 ~/.claude/skills/pdistill/scripts/distill.py --update` to update skills while keeping `~/.pdistill/config.json` & stats intact.
+  - `/pdistill stats` (`-s`) -> Run `python3 <skill_dir>/scripts/distill.py -s` to show overall + daily/weekly/monthly token savings.
+  - `/pdistill log` (`-log`) -> Run `python3 <skill_dir>/scripts/distill.py -log` to show recent distill history.
+  - `/pdistill update` (`--update`) -> Run `python3 <skill_dir>/scripts/distill.py --update` to update skills while keeping `~/.pdistill/config.json` & stats intact.
   - CLI debug/health flags: `distill.py --dry-run "<prompt>"` (preview meta prompt without calling LLM), `distill.py --level L0|L1|L2|L3 "<prompt>"`, `pdistill-install --doctor` (verify installs & conflicts), `pdistill-install --uninstall` (clean removal).
 
 ## 2. Compression Levels (Phase 1: Input)
@@ -42,16 +44,24 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
 ## 3. Language, Cloud Providers & Lite Sub-Process Rules (Cache-Safe)
 - **Auto vs Manual:** When `trigger_mode` is `"auto"`, process Thai (`th`) or non-English prompts automatically (unless prefixed with `raw:`). When `trigger_mode` is `"manual"`, run only when `/pdistill` is explicitly called.
 - **English (`en`):** Skip translation; compress per `level` (`L1`–`L3`), or pass through unchanged on `L0`.
-- **Claude Code Sub-Process Rule (Strictly Do NOT Switch Session Model):** NEVER run `/model` to change the active session model (e.g. if using `/model opusplan`, keep `opusplan` intact so the session Prompt Cache is preserved). Invoke `claude_translate_model` (`"haiku"`) strictly as an isolated sub-process (`python3 ~/.claude/skills/pdistill/scripts/distill.py` or `claude -p --model haiku`), OR set `provider: "agy"` in `~/.pdistill/config.json` to offload translation/compression to **`agy -p --model flash-lite`** instead of Haiku.
+- **Claude Code Sub-Process Rule (Strictly Do NOT Switch Session Model):** NEVER run `/model` to change the active session model (e.g. if using `/model opusplan`, keep `opusplan` intact so the session Prompt Cache is preserved). Invoke `claude_translate_model` (`"haiku"`) strictly as an isolated sub-process (`python3 <skill_dir>/scripts/distill.py`, which runs `claude -p` with tools disabled; do not call `claude -p` directly), OR set `provider: "agy"` in `~/.pdistill/config.json` to offload translation/compression to **`agy -p --model flash-lite`** instead of Haiku.
 - **Antigravity (`agy`) Sub-Task Rule:** Delegate translation and context compression to `agy_translate_model` (`"flash-lite"`) first; escalate to `agy_fallback_model` (`"flash"`) only when complex code context requires deeper reasoning.
 - **OpenCode, Codex CLI, JCode, Gemini CLI, Qwen CLI, DeepSeek Harness App (Mac + Windows / `dsh`), GLM CLI, Kimi CLI & Trae:** Follow `~/.pdistill/config.json` and use lightweight `auto-lite` or configured cloud provider (`alibaba`/`dashscope`, `deepseek`, `zhipu`, `moonshot`, `volcengine`, `minimax`, `siliconflow`) before heavy implementation steps.
 - **Subprocess Guard:** When `PDISTILL_SUBPROCESS=1` is set in the environment, `distill.py` returns the input untouched to prevent recursive re-distillation.
+
+- **Shell safety (Strict):** NEVER put prompt or response text inside shell arguments (backticks and `$()` would execute). Pass it on stdin with a quoted heredoc delimiter, using a delimiter that does not appear as a line in the text:
+  ```bash
+  python3 <skill_dir>/scripts/distill.py <<'PDISTILL_EOF'
+  <text>
+  PDISTILL_EOF
+  ```
+  Add `--level L2` or `--translate-out --lang th` before `<<` as needed.
 
 ## 4. Phase 2: Output Translation Rule (Toggleable, Literal, Unsummarized)
 - Check `output_translate` in `~/.pdistill/config.json` (default: `false`).
 - **When `output_translate` is `true`:**
   1. The primary session model (Claude Code, OpenCode, Antigravity, etc.) MUST generate its response strictly in **English (`en`)** — never directly in Thai or the user's non-English language — to save expensive primary-model output tokens.
-  2. Delegate the English response to the **smallest/lite model** (`haiku`, `flash-lite`, `qwen-turbo`, `glm-4-flash`, `deepseek-chat`, `auto-lite`, or `python3 ~/.claude/skills/pdistill/scripts/distill.py --translate-out --lang <code>`) to translate into `output_lang` (or the user's conversation language when `output_lang` is `"auto"`).
+  2. Delegate the English response to the **smallest/lite model** (`haiku`, `flash-lite`, `qwen-turbo`, `glm-4-flash`, `deepseek-chat`, `auto-lite`, or `python3 <skill_dir>/scripts/distill.py --translate-out --lang <code>`) to translate into `output_lang` (or the user's conversation language when `output_lang` is `"auto"`).
   3. **Strict Literal Translation (NO Summarization):** Translate ONLY; NEVER summarize, shorten, condense, or omit any detail, step, warning, code block, file path, or CLI command.
 - **When `output_translate` is `false` (Default — Input-Only Mode):**
   - Distill/translate the user's input into crisp technical English, AND explicitly instruct the primary session model to **respond directly in the user's original input language** (e.g., if the user prompted in Thai, Claude Code / OpenCode replies directly in Thai). `pdistill` does NOT intercept or post-process the output.

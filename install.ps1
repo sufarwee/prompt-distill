@@ -9,6 +9,7 @@ try {
         exit 1
     }
     git clone --depth 1 $RepoUrl $TmpDir | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Failed to clone $RepoUrl" }
     if (Get-Command node -ErrorAction SilentlyContinue) {
         node "$TmpDir\bin\install.js" $args
     } elseif (Get-Command python -ErrorAction SilentlyContinue) {

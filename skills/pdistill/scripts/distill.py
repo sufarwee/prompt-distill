@@ -277,6 +277,8 @@ DEFAULT_STATS = {
     "output_saved_tokens": 0,
 }
 
+HISTORY_MAX_BYTES = 5 * 1024 * 1024
+HISTORY_KEEP_LINES = 10000
 LOCK_PATH = os.path.join(PDISTILL_DIR, ".pdistill.lock")
 STATS_BAK_PATH = STATS_PATH + ".bak"
 
@@ -396,6 +398,8 @@ SECRET_RE = re.compile(
     r"|(?:AKIA|ASIA)[0-9A-Z]{16}"
     r"|xox[baprs]-[0-9A-Za-z-]{10,}"
     r"|[0-9a-fA-F]{16,}\.[A-Za-z0-9_-]{12,}"
+    r"|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"
+    r"|(?i:password|passwd|secret|api[_-]?key|token)[\"']?\s*[=:]\s*[\"']?[^\s,;\"']{6,}"
     r"|(?:Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{16,}"
     r")"
 )
@@ -403,6 +407,18 @@ SECRET_RE = re.compile(
 
 def redact_secrets(text):
     return SECRET_RE.sub("[REDACTED]", text)
+
+
+def _trim_history():
+    """Drop the oldest entries once history.jsonl is large; totals stay in stats.json."""
+    if os.path.getsize(HISTORY_PATH) <= HISTORY_MAX_BYTES:
+        return
+    with open(HISTORY_PATH, "r", encoding="utf-8", errors="replace") as f:
+        lines = f.readlines()[-HISTORY_KEEP_LINES:]
+    fd, tmp_path = tempfile.mkstemp(prefix=".tmp-", suffix=".jsonl", dir=PDISTILL_DIR)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.writelines(lines)
+    os.replace(tmp_path, HISTORY_PATH)
 
 
 def record_stats(raw_text, distilled_text, level, model, entry_type="input"):
@@ -458,8 +474,19 @@ def record_stats(raw_text, distilled_text, level, model, entry_type="input"):
         _atomic_write_json(STATS_PATH, stats)
         with open(HISTORY_PATH, "a", encoding="utf-8") as f:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        _trim_history()
         _chmod_600(HISTORY_PATH)
     return raw_tok, out_tok, saved_tok, saved_pct
+
+
+def record_stats_safe(raw_text, distilled_text, level, model, entry_type="input"):
+    try:
+        return record_stats(raw_text, distilled_text, level, model, entry_type=entry_type)
+    except Exception as err:
+        print(f"[WARN] Stats not saved: {err}", file=sys.stderr)
+        raw_tok, out_tok = estimate_tokens(raw_text), estimate_tokens(distilled_text)
+        saved = out_tok - raw_tok if entry_type == "output" else raw_tok - out_tok
+        return raw_tok, out_tok, max(0, saved), 0
 
 
 def load_history_entries():
@@ -473,7 +500,13 @@ def load_history_entries():
                 continue
             try:
                 e = json.loads(ln)
-                entries.append(e)
+                if isinstance(e, dict):
+                    # drop hand-edited/corrupt values so every reader falls back to its default
+                    for k in ("raw_tokens", "distilled_tokens", "saved_tokens", "saved_pct"):
+                        if k in e and type(e[k]) is not int:
+                            del e[k]
+                    e["ts"] = str(e.get("ts", ""))
+                    entries.append(e)
             except Exception:
                 continue
     return entries
@@ -659,6 +692,15 @@ def load_config():
 
 def save_config(cfg):
     with _pdistill_lock():
+        if os.path.exists(CONFIG_PATH):
+            try:
+                with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+                    valid = isinstance(json.load(f), dict)
+            except ValueError:
+                valid = False
+            if not valid:
+                shutil.copy2(CONFIG_PATH, CONFIG_PATH + ".bak")
+                _chmod_600(CONFIG_PATH + ".bak")
         _atomic_write_json(CONFIG_PATH, cfg)
 
 
@@ -702,6 +744,11 @@ def validate_api_base(api_base):
     )
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None  # urllib would forward Authorization to the redirect host
+
+
 def call_openai_compat(api_base, api_key, model, prompt):
     safe_base = validate_api_base(api_base)
     url = safe_base.rstrip("/") + "/chat/completions"
@@ -722,11 +769,13 @@ def call_openai_compat(api_base, api_key, model, prompt):
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
+        with urllib.request.build_opener(_NoRedirect).open(req, timeout=60) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             choices = data.get("choices") or []
             if choices and "message" in choices[0]:
-                return choices[0]["message"].get("content", "").strip()
+                content = (choices[0]["message"].get("content") or "").strip()
+                if content:
+                    return content
             raise RuntimeError(f"Unexpected API response: {data}")
     except urllib.error.HTTPError as err:
         detail = err.read().decode("utf-8", errors="replace")
@@ -793,7 +842,7 @@ def invoke_lite_model(cfg, prompt, provider_override=None):
         model = _str_cfg(cfg, "translate_model", "") or _str_cfg(cfg, "claude_translate_model", "haiku")
         claude_bin = shutil.which("claude") or "claude"
         res = _run_cli(
-            [claude_bin, "-p", "--model", model, "--disable-slash-commands"],
+            [claude_bin, "-p", "--model", model, "--disable-slash-commands", "--tools", "", "--strict-mcp-config"],
             f"claude ({model})",
             stdin_text=prompt,
         )
@@ -866,12 +915,15 @@ def invoke_lite_model(cfg, prompt, provider_override=None):
         )
         if not project:
             raise RuntimeError("Missing Vertex AI project. Set VERTEX_PROJECT or GOOGLE_CLOUD_PROJECT (or vertex_project in ~/.pdistill/config.json).")
-        api_base = (
-            os.environ.get("PDISTILL_API_BASE")
-            or _str_cfg(cfg, "api_base", "")
-            or f"https://{location}-aiplatform.googleapis.com/v1beta1/projects/{project}/locations/{location}/endpoints/openapi"
-        )
-        api_key = os.environ.get("PDISTILL_API_KEY") or os.environ.get("VERTEX_API_KEY") or os.environ.get("GOOGLE_ACCESS_TOKEN", "")
+        prefix = "" if location == "global" else f"{location}-"
+        default_base = f"https://{prefix}aiplatform.googleapis.com/v1beta1/projects/{project}/locations/{location}/endpoints/openapi"
+        api_base = os.environ.get("PDISTILL_API_BASE") or _str_cfg(cfg, "api_base", "") or default_base
+        host = urllib.parse.urlparse(api_base).hostname or ""
+        custom_host = not re.fullmatch(r"(?:[a-z0-9-]+-)?aiplatform\.googleapis\.com", host)
+        api_key = os.environ.get("PDISTILL_API_KEY", "")
+        if custom_host and not api_key:
+            raise RuntimeError("Custom api_base host for Vertex AI: set PDISTILL_API_KEY; Google tokens are not sent there.")
+        api_key = api_key or os.environ.get("VERTEX_API_KEY") or os.environ.get("GOOGLE_ACCESS_TOKEN", "")
         if not api_key:
             gcloud_bin = shutil.which("gcloud")
             if gcloud_bin:
@@ -1007,7 +1059,7 @@ def run_self_update(check_only=False):
         cmd = [
             "bash",
             "-c",
-            "curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash -s -- --yes",
+            "set -o pipefail; curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash -s -- --yes",
         ]
     else:
         print("No supported updater found (npx, uvx, pip, curl). Run: npx prompt-distill-skill@latest", file=sys.stderr)
@@ -1170,7 +1222,7 @@ English Response:
             return
         try:
             translated, model = invoke_lite_model(cfg, meta, provider_override)
-            raw_tok, out_tok, saved_tok, saved_pct = record_stats(
+            raw_tok, out_tok, saved_tok, saved_pct = record_stats_safe(
                 raw_en, translated, f"OUT:{lang_code}", model, entry_type="output"
             )
             print(translated)
@@ -1217,7 +1269,7 @@ English Response:
         if target_lang == "same"
         else "Output ONLY the final English prompt"
     )
-    output_translate = bool(cfg.get("output_translate", False))
+    output_translate = str(cfg.get("output_translate", False)).lower() in ("true", "on")
     output_level = _str_cfg(cfg, "output_level", "L1").upper()
     if output_level not in OUTPUT_LEVEL_DIRECTIVES:
         output_level = "L1"
@@ -1237,7 +1289,7 @@ Strict Rules:
 - {out_rule} (no intro, no markdown fences).
 - Keep every image tag/path ([Image #n], file paths) anchored to its exact step.
 - Split multi-clause tasks separated by ',' or '.' into numbered steps.
-- Append: 'Constraints: No git commands; preserve existing UI/colors/styles. {reply_constraint}'
+- Append: 'Constraints: No git commands; preserve existing UI/colors/styles (unless the input explicitly asks). {reply_constraint}'
 
 Input:
 {raw_text}"""
@@ -1248,7 +1300,7 @@ Input:
 
     try:
         distilled, model = invoke_lite_model(cfg, meta, provider_override)
-        raw_tok, out_tok, _, _ = record_stats(raw_text, distilled, level, model, entry_type="input")
+        raw_tok, out_tok, _, _ = record_stats_safe(raw_text, distilled, level, model, entry_type="input")
         print(distilled)
         print(format_savings(raw_tok, out_tok, level, model))
     except Exception as exc:

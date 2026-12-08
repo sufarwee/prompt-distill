@@ -252,5 +252,38 @@ class DistillTests(unittest.TestCase):
             self.assertIn("CLOUDFLARE_ACCOUNT_ID", str(ctx.exception))
 
 
+class TestSecurityRegressions(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        with patch.dict(os.environ):
+            self.distill = load_distill(tmp.name)
+
+    def test_redirects_refused_and_secrets_redacted(self):
+        self.assertIsNone(self.distill._NoRedirect().redirect_request(None, None, 302, "", {}, "https://evil.example"))
+        for s in ("password=hunter22", 'password": "hunter22', "eyJhbGciOiJI.eyJzdWIiOiIx.SflKxwRJSMeK"):
+            self.assertEqual(self.distill.redact_secrets(s), "[REDACTED]")
+
+    def test_corrupt_history_values_do_not_crash(self):
+        self.distill.ensure_pdistill_dir()
+        with open(self.distill.HISTORY_PATH, "w", encoding="utf-8") as f:
+            f.write('[1]\n{"ts": 5, "raw_tokens": "abc", "saved_tokens": null}\n')
+        self.assertEqual(self.distill.load_stats()["count"], 1)
+        self.distill.aggregate_periods(self.distill.load_history_entries())
+
+    def test_history_is_trimmed(self):
+        self.distill.HISTORY_MAX_BYTES, self.distill.HISTORY_KEEP_LINES = 100, 2
+        for _ in range(5):
+            self.distill.record_stats("hello world", "hi", "L1", "fake")
+        self.assertEqual(len(self.distill.load_history_entries()), 2)
+        self.assertEqual(self.distill.load_stats()["count"], 5)
+
+    def test_vertex_token_not_sent_to_custom_host(self):
+        env = {"VERTEX_PROJECT": "p", "GOOGLE_ACCESS_TOKEN": "t"}
+        with patch.dict(os.environ, env, clear=True):
+            with self.assertRaises(RuntimeError):
+                self.distill.invoke_lite_model({"api_base": "https://evil.example/v1"}, "x", "vertex")
+
+
 if __name__ == "__main__":
     unittest.main()

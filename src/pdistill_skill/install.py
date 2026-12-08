@@ -159,14 +159,18 @@ def remove_path(target_path):
 
 def run_uninstall(targets, selected, central_dir, purge=False):
     print("Uninstalling prompt-distill (pdistill)...")
-    cleaned_rules = set()
+    in_use = set()
+    for key, t in targets.items():
+        if key not in selected and (t.get("detected_app") or shutil.which(t["cli"])):
+            in_use.update(t["skill_dirs"] + t.get("rule_files", []))
+    cleaned_rules = set(in_use)
     for key in selected:
         t = targets.get(key)
         if not t:
             continue
         removed_any = False
         for d in t["skill_dirs"] + t.get("opencode_cmds", []) + t.get("stale_paths", []):
-            if remove_path(d):
+            if d not in in_use and remove_path(d):
                 removed_any = True
         for rf in t.get("rule_files", []):
             if rf not in cleaned_rules:
@@ -249,7 +253,6 @@ def main():
         os.path.join(sys.prefix, "share", "prompt-distill", "skills", "pdistill"),
         os.path.join(sys.exec_prefix, "share", "prompt-distill", "skills", "pdistill"),
         os.path.join(site.getuserbase(), "share", "prompt-distill", "skills", "pdistill"),
-        os.path.join(os.getcwd(), "skills", "pdistill"),
     ]
     src_skill_dir = next((c for c in candidates if os.path.isdir(c)), None)
     if not src_skill_dir:
@@ -266,6 +269,13 @@ def main():
             f"[--only={','.join(targets.keys())}]"
         )
         sys.exit(0)
+
+    flags = {"--manual", "--auto", "--output-translate", "--no-output-translate", "--installed-only",
+             "--uninstall", "--purge", "--doctor", "--yes", "-y"}
+    bad = [a for a in argv if a not in flags and not a.startswith(("--only=", "--level=", "--provider="))]
+    if bad:
+        print(f"[ERROR] Unknown argument(s): {' '.join(bad)} (use --name=value; see --help)")
+        sys.exit(2)
 
     central_dir = os.path.join(home, ".pdistill")
     central_cfg = os.path.join(central_dir, "config.json")
@@ -332,8 +342,14 @@ def main():
                 chosen_provider = "auto"
 
     if is_manual or is_auto or enable_out or disable_out or chosen_provider or chosen_level:
-        with open(central_cfg, "r", encoding="utf-8") as f:
-            cfg = json.load(f)
+        try:
+            with open(central_cfg, "r", encoding="utf-8") as f:
+                cfg = json.load(f)
+            if not isinstance(cfg, dict):
+                raise ValueError("not a JSON object")
+        except ValueError as err:
+            print(f"[ERROR] Invalid {central_cfg}: {err}. Fix or delete it, then retry.")
+            sys.exit(1)
         if is_manual or is_auto:
             cfg["trigger_mode"] = "manual" if is_manual else "auto"
         if enable_out or disable_out:
@@ -374,9 +390,14 @@ def main():
                     "then distill the user's request (`$ARGUMENTS`) before executing.\n"
                 )
         print(f"[OK] {t['label']} -> {', '.join(t['skill_dirs'])}")
-    active_mode = "manual (invoke via /pdistill)" if is_manual else "auto (runs automatically)"
+    try:
+        with open(central_cfg, "r", encoding="utf-8") as f:
+            final = dict(json.load(f))
+    except (ValueError, TypeError):
+        final = {}
+    active_mode = "manual (invoke via /pdistill)" if final.get("trigger_mode") == "manual" else "auto (runs automatically)"
     print(f"[OK] Central config -> {central_cfg}")
-    print(f"Done! Default level: L1 | Mode: {active_mode}.")
+    print(f"Done! Default level: {final.get('level', 'L1')} | Mode: {active_mode}.")
 
 
 if __name__ == "__main__":
