@@ -56,7 +56,7 @@ html.js .rv{opacity:0;transform:translateY(36px);transition:opacity .9s cubic-be
 
 :focus-visible{outline:2px solid var(--y);outline-offset:3px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:52px;padding-bottom:36px;font-size:15px}
+nav.wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:52px;padding-bottom:36px;font-size:15px}
 nav b{font:700 20px var(--disp)}nav b i{font-style:normal;color:var(--y)}
 nav div{display:flex;gap:22px}
 h1,h2{font-family:var(--disp);font-weight:700;line-height:1.1;letter-spacing:-.025em;text-wrap:balance}
@@ -74,7 +74,7 @@ button:hover{color:var(--ink)}
 .tabs button{padding:14px 22px;font:600 17px var(--mono);border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs button[aria-selected=true]{color:var(--y);border-color:var(--y)}
 .line{display:flex;gap:14px;align-items:center;padding:22px 20px;min-height:92px}
-.line code{flex:1;min-width:0;white-space:nowrap;overflow-x:auto;scrollbar-width:none;font:600 clamp(16px,2vw,21px)/1.5 var(--mono)}.line code.long{font-size:clamp(13px,1.45vw,15.5px)}.line code.xl{white-space:normal;overflow-wrap:anywhere;font-size:13px}.line code::-webkit-scrollbar{display:none}
+.line code{flex:1;min-width:0;white-space:nowrap;overflow-x:auto;scrollbar-width:none;font:600 clamp(16px,2vw,21px)/1.5 var(--mono)}.line code.long{font-size:clamp(13px,1.45vw,15.5px)}.line code.xl{white-space:normal;overflow-wrap:anywhere;font-size:13px}.line code::-webkit-scrollbar{display:none}.howto{margin:16px 0 0;font-size:14.5px;line-height:1.6;max-width:600px}
 .line button{flex:none;background:var(--y);color:#000;border-radius:999px;padding:9px 18px;font:700 15px var(--disp)}
 section{padding:96px 0;border-top:1px solid var(--line)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
@@ -116,7 +116,7 @@ footer{border-top:1px solid var(--line);padding:36px 0 56px;font-size:14px;color
 .box:hover{transform:translateY(-8px)}
 .flow{fill:none;stroke:var(--y);stroke-width:2.5;stroke-dasharray:3 17;stroke-linecap:round;animation:flow 1.1s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-20}}
-@media(max-width:860px){.hero,.split,.squeeze{grid-template-columns:minmax(0,1fr);gap:32px}nav{padding-top:24px;padding-bottom:16px}.shots{grid-template-columns:minmax(0,1fr)}.squeeze svg{width:64px;margin:0 auto;transform:rotate(90deg)}.hero{min-height:0;padding-top:24px}nav div a:nth-child(n+5){display:none}section{padding:64px 0}}
+@media(max-width:860px){.hero,.split,.squeeze{grid-template-columns:minmax(0,1fr);gap:32px}nav.wrap{padding-top:28px;padding-bottom:20px}.shots{grid-template-columns:minmax(0,1fr)}.squeeze svg{width:64px;margin:0 auto;transform:rotate(90deg)}.hero{min-height:0;padding-top:24px}nav div a:nth-child(n+5){display:none}section{padding:64px 0}}
 @media(prefers-reduced-motion:reduce){.flow{animation:none}.box{transition:none}html{scroll-behavior:auto}}
 .ghlink{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:-8px 0;border:1px solid var(--line);border-radius:999px}
 .ghlink:hover{background:var(--y);color:#000;border-color:var(--y)}nav div{align-items:center}.gh{width:22px;height:22px}
@@ -150,6 +150,7 @@ svg.mark{display:inline-block;width:.95em;height:1.34em;vertical-align:-.28em;ma
       </div>
       <div class="line"><code id="cmd">npx prompt-distill-skill</code><button id="copy">คัดลอก</button></div>
     </div>
+    <p class="howto">รันคำสั่ง แล้วกด Enter, 1, 1 ระบบจะถามระดับและ backend ค่าที่เลือกถูกเก็บในไฟล์เดียวที่ทุกเครื่องมือใช้ร่วมกัน จึงพร้อมใช้ในทุก tool แนะนำให้อ่านเอกสารทำความเข้าใจก่อนสักรอบ</p>
   </div>
   <svg id="scene" viewBox="-290 -190 590 430" role="img" aria-label="Prompts in Thai, Japanese, Chinese and Arabic flow into the pdistill core, which sends a spec to your main model"></svg>
 </div>
@@ -311,16 +312,16 @@ svg.mark{display:inline-block;width:.95em;height:1.34em;vertical-align:-.28em;ma
 </div></section>
 
 <section id="logo"><div class="wrap split">
-  <img class="story" loading="lazy" width="96" height="96" src="../assets/logo/mark-stack.svg" alt="pdistill logo: a flame with a drop inside, standing on three plates">
+  <img class="story" loading="lazy" width="96" height="96" src="../assets/logo/mark-stack.svg" alt="pdistill logo: a flame with a drop inside, standing on three layers">
   <div>
-    <h2>หนึ่งหยด หนึ่งเปลว สามแผ่น</h2>
-    <p>เริ่มมองที่ใจกลาง หยดเล็กๆ นั้นคือสิ่งที่เหลือหลังการกลั่น เรื่องที่เล่ายาว คำที่วนไปมา และคำสร้อย ระเหยไปหมด เหลือไว้แต่เนื้อความ</p>
-    <p style="margin-top:14px">ถอยออกมาหนึ่งก้าว รอบหยดนั้นคือเปลวไฟที่เอนเล็กน้อย เหมือนเพิ่งติด มันคือประกายที่ทุกคนมีอยู่ในตัว แอปที่อยากสร้าง bug ที่อยากให้หาย หรือไอเดียที่ยังไม่มีใครมองเห็น</p>
+    <h2>หนึ่งหยด หนึ่งเปลว สามพลัง</h2>
+    <p>เริ่มมองที่ใจกลาง หยดเล็กๆ สีเข้มคือสิ่งที่เหลือหลังการกลั่น เรื่องเล่ายาว ทางอ้อม และคำสร้อยระเหยไปหมด เหลือไว้แต่สิ่งที่สำคัญ</p>
+    <p style="margin-top:14px">ลองมองอีกมุม หยดนั้นคือประกายไฟดวงเล็กๆ ที่เพิ่งติด ประกายนั้นคือ dev ที่เพิ่งเริ่มต้น คนที่ทำสตาร์ตอัปคนเดียว ทีมเล็กๆ ที่มีไอเดียใหญ่แต่งบน้อย ผมทำ pdistill ขึ้นมาเพื่อเติมเชื้อให้ประกายนั้น</p>
     <ul class="apps">
-      <li><b>คิด ทำ กลั่น</b><span>ใต้เปลวไฟมีแผ่นสามชั้น ไล่จากสีเทาขึ้นไปเป็นสีทอง คือการคิด การทำ และการกลั่น บน Claude Code ผู้รับหน้าที่คือ Opus, Sonnet และ Haiku เครื่องมืออื่นก็มีทีมของตัวเอง</span></li>
-      <li><b>คน เครื่องมือ AI</b><span>มองอีกครั้ง สามแผ่นเดียวกันคือคน เครื่องมือ และ AI ไม่มีชั้นไหนจุดไฟได้ลำพัง แต่เมื่อซ้อนกัน ก็หนุนเปลวไฟให้ลุกอยู่ได้</span></li>
+      <li><b>คิด ทำ กลั่น</b><span>สามพลังที่พยุงเปลวไฟไว้ คือการคิด การทำ และการกลั่น บน Claude Code ก็คือ Opus, Sonnet และ Haiku เครื่องมืออื่นก็มีทีมของตัวเอง</span></li>
+      <li><b>คน เครื่องมือ AI</b><span>มองอีกครั้ง สามพลังนั้นคือคน เครื่องมือ และ AI ไม่มีใครจุดไฟได้ลำพัง แต่เมื่อรวมกัน ไฟก็โตขึ้นได้</span></li>
     </ul>
-    <p class="closing">ผมทำ pdistill ให้คนที่เพิ่งเริ่มต้นและมีงบน้อย ถ้ามีใครสักคนที่ไหนสักแห่งทำงานได้ง่ายขึ้นนิดหนึ่ง ผมก็ดีใจแล้ว</p>
+    <p class="closing">ผมทำ pdistill เพื่อสนับสนุน dev ทั่วโลก โดยเฉพาะคนที่เพิ่งเริ่มต้น ไม่ว่าจะอยู่ในสตาร์ตอัปหรือทำงานคนเดียว ถ้ามีใครสักคนที่ไหนสักแห่งทำงานได้ง่ายขึ้นนิดหนึ่ง ผมก็ดีใจแล้ว</p>
     <p class="by"><a href="about.html">อ่านบทสัมภาษณ์</a></p>
   </div>
 </div></section>
