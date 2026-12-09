@@ -74,7 +74,7 @@ button:hover{color:var(--ink)}
 .tabs button{padding:14px 22px;font:600 17px var(--mono);border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs button[aria-selected=true]{color:var(--y);border-color:var(--y)}
 .line{display:flex;gap:14px;align-items:center;padding:22px 20px;min-height:92px}
-.line code{flex:1;min-width:0;white-space:nowrap;overflow-x:auto;scrollbar-width:none;font:600 clamp(16px,2vw,21px)/1.5 var(--mono)}.line code.long{font-size:clamp(13px,1.45vw,15.5px)}.line code.xl{white-space:normal;overflow-wrap:anywhere;font-size:13px}.line code::-webkit-scrollbar{display:none}.statusfig{margin:28px 0 0;max-width:900px}.term{background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden}.term .bar{display:flex;gap:7px;padding:12px 14px;border-bottom:1px solid var(--line)}.term .bar i{width:11px;height:11px;border-radius:50%;background:#2a2a2e}.term pre{background:none;border:0;border-radius:0;padding:20px 22px;font-size:clamp(11px,1.5vw,15px);overflow-x:auto;white-space:pre}.term .d{color:var(--dim)}.term .y{color:var(--y)}.term b{color:var(--ink);font-weight:600}.statusfig figcaption{margin-top:10px;font-size:14px;color:var(--dim)}.howto{margin:16px 0 0;font-size:14.5px;line-height:1.6;max-width:600px}
+.line code{flex:1;min-width:0;white-space:nowrap;overflow-x:auto;scrollbar-width:none;font:600 clamp(16px,2vw,21px)/1.5 var(--mono)}.line code.long{font-size:clamp(13px,1.45vw,15.5px)}.line code.xl{white-space:normal;overflow-wrap:anywhere;font-size:13px}.line code::-webkit-scrollbar{display:none}.statusfig{margin:28px 0 0}.term.wide{grid-column:1/-1}.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:860px){.terms{grid-template-columns:minmax(0,1fr)}}.term .bar span{margin-left:8px;font:500 13px var(--mono);color:var(--dim)}.term{background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden}.term .bar{display:flex;gap:7px;padding:12px 14px;border-bottom:1px solid var(--line)}.term .bar i{width:11px;height:11px;border-radius:50%;background:#2a2a2e}.term pre{background:none;border:0;border-radius:0;padding:20px 22px;font-size:clamp(10px,.98vw,12px);padding:18px 16px;overflow-x:auto;white-space:pre}.term .d{color:var(--dim)}.term .y{color:var(--y)}.term b{color:var(--ink);font-weight:600}.statusfig figcaption{margin-top:10px;font-size:14px;color:var(--dim)}.howto{margin:16px 0 0;font-size:14.5px;line-height:1.6;max-width:600px}
 .line button{flex:none;background:var(--y);color:#000;border-radius:999px;padding:9px 18px;font:700 15px var(--disp)}
 section{padding:96px 0;border-top:1px solid var(--line)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
@@ -237,11 +237,26 @@ svg.mark{display:inline-block;width:.95em;height:1.34em;vertical-align:-.28em;ma
 <section id="status"><div class="wrap">
   <h2>ยอดที่ประหยัด แสดงบนหน้าจอตลอด</h2>
   <p>แถบสถานะแสดงยอดที่ pdistill ประหยัดได้ใต้ทุก prompt ไม่เสีย token เพราะแค่อ่านไฟล์สถิติเล็กๆ ในเครื่อง</p>
-  <figure class="statusfig"><div class="term" role="img" aria-label="A black terminal. The status line reads: pdistill saved 52 percent, 1589 to 758 tokens, 20 prompts today, 137 total."><div class="bar"><i></i><i></i><i></i></div><pre><span class="d">&gt; fix the promo code on checkout</span>
-<span class="y">⚡ pdistill [L1] █████░░░░░ 52% saved this prompt (~1589→758 tokens)</span>
+  <figure class="statusfig"><div class="terms"><div class="term" role="img" aria-label="Claude Code terminal. The status line reads: pdistill saved 46 percent, 9820 to 5310 tokens, 20 prompts today, 138 total"><div class="bar"><i></i><i></i><i></i><span>Claude Code</span></div><pre><span class="d">&gt; fix the promo code on checkout</span>
+<span class="y">⚡ pdistill [L1] █████░░░░░ 52% saved</span>
 
-<span class="d">─────────────────────────────────────────────────────────</span>
-<b>pdistill saved 52% (1589→758 tokens) | 20 prompt today | 137 total</b></pre></div><figcaption>ตัวอย่าง ตัวเลขเป็นเพียงภาพประกอบ</figcaption></figure>
+<span class="d">──────────────────────────────────────────</span>
+<b>pdistill saved 46% (9820→5310 tokens) | 20 prompt today | 138 total</b>
+<span class="d">⏵⏵ auto mode on (shift+tab to cycle)</span></pre></div><div class="term" role="img" aria-label="Antigravity CLI terminal. The status line reads: pdistill saved 52 percent, 1589 to 758 tokens, 12 prompts today, 64 total"><div class="bar"><i></i><i></i><i></i><span>Antigravity CLI</span></div><pre><span class="d">&gt; fix the promo code on checkout</span>
+<span class="y">⚡ pdistill [L1] ████░░░░░░ 44% saved</span>
+
+<span class="d">──────────────────────────────────────────</span>
+<b>pdistill saved 52% (1589→758 tokens) | 12 prompt today | 64 total</b>
+<span class="d">▸▸ auto mode on (shift+tab to cycle)</span></pre></div><div class="term wide" role="img" aria-label="/pdistill stats output: 138 prompts, about 46 percent saved overall, with daily, weekly and monthly rows"><div class="bar"><i></i><i></i><i></i><span>/pdistill stats</span></div><pre><span class="y">⚡ pdistill stats | █████░░░░░ 46% saved overall</span>
+<b>Prompts: 138 | Raw: ~9,820 → Distilled: ~5,310 | Saved: ~4,510 tokens</b>
+<span class="d">Summary -&gt; Today: ~610 (20 reqs) | This Week: ~2,110 (71 reqs) | This Month: ~4,510 (138 reqs)</span>
+
+<span class="d">Daily (last 7 days):</span>
+  2026-12-09 |  20 reqs | █████░░░░░ 52% | saved ~610 tokens
+  2026-12-08 |  34 reqs | ████░░░░░░ 44% | saved ~1,020 tokens
+  2026-12-07 |  17 reqs | █████░░░░░ 47% | saved ~480 tokens
+  2026-12-06 |  28 reqs | ████░░░░░░ 41% | saved ~930 tokens
+  2026-12-05 |  39 reqs | █████░░░░░ 46% | saved ~1,470 tokens</pre></div></div><figcaption>ตัวอย่าง ตัวเลขเป็นเพียงภาพประกอบ</figcaption></figure>
   <ul class="apps">
     <li><b>แถบสถานะ</b> Claude Code, Antigravity (agy) และ Qwen CLI เปิดด้วย <code>/pdistill statusline on</code>.</li>
     <li><b>บรรทัดสุดท้ายของคำตอบ</b> Codex, Gemini CLI, OpenCode, JCode และตัวอื่นที่ไม่มีแถบสถานะแบบกำหนดเอง ใช้ <code>/pdistill stats</code> ดูยอดรวมได้ทุกที่</li>
