@@ -16,7 +16,7 @@
 يحوّل `pdistill` الطلب المكتوب بالتايلاندية أو الصينية أو اليابانية أو العربية أو الروسية أو بإنجليزية مسهبة إلى مواصفة تقنية منظمة، باستخدام نموذج صغير يعمل على الجانب.
 
 - **يحذف الحشو:** تُسقط التحيات وعبارات المجاملة والتكرار (من المستوى `L1` فما فوق). تبقى المتطلبات ومسارات الملفات وتفاصيل الأخطاء.
-- **Tokens أقل:** طلبات أقصر بنحو 40–75%، ومع تشغيل ترجمة المخرجات تقل مخرجات النموذج الرئيسي بنسبة 45–65%. *هذه تقديرات. في الوضع التلقائي داخل المحادثة يظل النموذج الرئيسي يستلم رسالتك الأصلية ويحمّل المهارة.*
+- **تحكّم في الرموز:** اضبط مستوى المدخلات ومستوى الرد كلًّا على حدة. قد تصبح المطالبات القصيرة جدًا أطول. *في الوضع التلقائي داخل المحادثة، يظل النموذج الرئيسي يستلم رسالتك الأصلية ويحمّل المهارة.*
 - **دون تبديل النموذج:** لا يشغّل `/model` أبداً، فيبقى prompt cache لديك.
 - **يعمل مع:** Claude Code و Antigravity (`agy`) و Gemini CLI و OpenCode و Codex و JCode و Qwen و DeepSeek Harness (Mac/Windows) و GLM و Kimi و Trae.
 
@@ -91,7 +91,7 @@ pip install prompt-distill && pdistill-install
 ```bash
 npx prompt-distill-skill --manual                                            # التشغيل عند /pdistill فقط
 npx prompt-distill-skill --output-translate                                  # إضافة: تفعيل ترجمة المخرجات المخصصة
-npx prompt-distill-skill --provider=agy                                      # إضافة: Gemini 4 Hydrogen المجاني من مزود آخر (agy CLI)
+npx prompt-distill-skill --provider=agy                                      # Add-on: Gemini 4 Hydrogen (agy CLI)
 npx prompt-distill-skill --installed-only                                    # التثبيت لأدوات CLI/التطبيقات المكتشفة فقط
 npx prompt-distill-skill --doctor                                            # فحص التثبيت والأذونات والتعارضات
 npx prompt-distill-skill --uninstall [--purge]                               # إزالة المهارات والقواعد التلقائية بشكل نظيف
@@ -213,12 +213,7 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 
 يُضبط طول الرد بشكل منفصل عن مستوى الإدخال: `/pdistill output level L0|L1|L2|L3`.
 
-**مثال: رد واحد بالتايلاندية أو CJK (تقدير)**
-
-| الوضع | مخرجات النموذج الرئيسي | ترجمة النموذج الخفيف | التأثير الإجمالي على التكلفة / الحصة | الأنسب لـ |
-| :--- | :--- | :--- | :--- | :--- |
-| **`output_translate: false`** *(افتراضي)* | ~600 token تايلاندي (100% بالسعر المرتفع) | 0 token | خط الأساس (100% من تكلفة الرئيسي)، أقل زمن استجابة | الردود القصيرة والسرعة اليومية |
-| **`output_translate: true`** *(إضافة)* | ~250 token إنجليزي (**-58% من مخرجات الرئيسي**) | ~250 إدخال + ~600 إخراج (أرخص 10–30×، أو **مجاني عبر `agy`**) | **أرخص إجمالاً بنحو 40–58%** (مجموع Tokens الخام في النموذجين أعلى قليلاً، وزمن استجابة +1–2 ثانية) | الشروحات الطويلة وتوفير ميزانية Opus/Sonnet/GPT-4o |
+**قياس فعلي:** تقرير خطأ واحد بلغ على Claude Sonnet 5.5 ‏98 رمزًا بالتايلندية و42 بالإنجليزية (33 و30 على Gemini Flash)، ديسمبر 2026. يعتمد توفير المال بترجمة الردود على نموذجك وطول الرد، فخطوة الترجمة تستهلك رموزًا أيضًا.
 
 ### مزودون آخرون
 
@@ -226,15 +221,15 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 
 | المزود | إعداد `provider` | النموذج الخفيف الافتراضي | المصادقة / متغير البيئة |
 | :--- | :--- | :--- | :--- |
-| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | مجاني عبر `agy` CLI |
+| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | `agy` CLI |
 | **Google AI Studio** | `google` / `aistudio` | `gemini-3.5-flash-lite` | `GEMINI_API_KEY` أو `GOOGLE_API_KEY` |
 | **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-3.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` أو `VERTEX_API_KEY` |
 | **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (+ `CLOUDFLARE_GATEWAY_ID` اختياري) |
 | **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | لا شيء (`LOCAL_LLM_BASE` اختياري) |
-| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
-| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen3.8-flash` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen3.8-flash` | `DASHSCOPE_API_KEY` |
 | **DeepSeek** | `deepseek` | `deepseek-chat` | `DEEPSEEK_API_KEY` |
-| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4-flash` | `ZHIPU_API_KEY` |
+| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4.7-flash` | `ZHIPU_API_KEY` |
 | **Moonshot AI (Kimi)** | `moonshot` / `kimi` | `moonshot-v1-8k` | `MOONSHOT_API_KEY` |
 | **Volcano Engine (Doubao / Ark)** | `volcengine` / `doubao` | `doubao-lite-4k` | `ARK_API_KEY` |
 | **MiniMax** | `minimax` | `MiniMax-Text-01` | `MINIMAX_API_KEY` |
@@ -282,6 +277,8 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill provider <name>      # ضبط مزود الواجهة الخلفية (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # التبديل بين الوضع التلقائي في الخلفية ووضع /pdistill فقط
 /pdistill stats | log          # عرض التوفير الإجمالي + اليومي/الأسبوعي/الشهري أو السجل
+/pdistill reset               # مسح الإحصاءات والسجل (تُحفظ نسخة احتياطية)
+/pdistill statusline on|off   # إظهار شريط الحالة في Claude Code أو إخفاؤه
 raw: <prompt>                  # تجاوز pdistill لرسالة واحدة
 ```
 
@@ -308,7 +305,7 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # ا�
 
 ### تطبيقات سطح المكتب والويب
 
-تشغّل هذه التطبيقات التعليمات فقط، لا `distill.py`.
+تشغّل هذه التطبيقات التعليمات فقط، لا `distill.py`. لا يوجد أمر `/pdistill` في محادثة Gemini أو ChatGPT: اطلب ذلك بعبارة عادية.
 
 - **ChatGPT:** الصق [`APP_PROMPT.md`](https://github.com/sufarwee/prompt-distill/blob/main/APP_PROMPT.md) في Settings → Personalization → Custom Instructions.
 - **Gemini (الويب وتطبيق Mac):** في [gemini.google.com](https://gemini.google.com/)، انتقل إلى Customize (أو More) → Skills → Upload، واختر [`SKILL.md`](https://github.com/sufarwee/prompt-distill/blob/main/skills/pdistill/SKILL.md). أو الصق `APP_PROMPT.md` في Gem جديد.

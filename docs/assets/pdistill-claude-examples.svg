@@ -24,7 +24,7 @@
   <rect x="20" y="66" width="720" height="434" fill="url(#isoFadeE)"/>
 
   <text x="380" y="36" text-anchor="middle" font-size="18" font-weight="700" fill="#f9fafb">Claude Code Workflows — Anthropic vs. Alibaba Cloud Endpoint</text>
-  <text x="380" y="56" text-anchor="middle" font-size="11.5" fill="#fb923c" font-weight="600">Save ~40–75% in / ~45–65% out* while Keeping 100% Original Intent</text>
+  <text x="380" y="56" text-anchor="middle" font-size="11.5" fill="#fb923c" font-weight="600">Same flow on either endpoint</text>
 
   <!-- ==================== EXAMPLE 1: CLAUDE CODE (ANTHROPIC OFFICIAL) ==================== -->
   <text x="48" y="96" class="acc">Example 1: Claude Code (Anthropic) — /model opusplan + Haiku or External Gemini 4 Hydrogen</text>
@@ -36,9 +36,9 @@
   </circle>
 
   <!-- Input savings label on line -->
-  <text x="370" y="156" text-anchor="middle" class="acc">save ~40–75% in</text>
+  <text x="370" y="156" text-anchor="middle" class="acc">English spec</text>
   <!-- Output savings label in Cyan matching Extra Output Saver -->
-  <text x="596" y="156" text-anchor="middle" class="ext">save ~45–65% out*</text>
+  <text x="596" y="156" text-anchor="middle" class="ext">reply</text>
 
   <!-- E1 Cube 1: Input -->
   <g transform="translate(95,172)">
@@ -57,7 +57,7 @@
     <path d="M -5 -13 L 5 -13 L 0 -5 Z" fill="#fb923c"/>
     <text x="0" y="-32" text-anchor="middle" class="acc">pdistill</text>
     <text x="0" y="44" text-anchor="middle" class="sub">haiku (default)</text>
-    <text x="0" y="59" text-anchor="middle" class="sub">or Gemini 4 Hydrogen (free)</text>
+    <text x="0" y="59" text-anchor="middle" class="sub">or Gemini 4 Hydrogen</text>
   </g>
 
   <!-- E1 Cube 3: Claude Code opusplan -->
@@ -69,7 +69,7 @@
     <rect x="-5" y="-15" width="10" height="8" rx="1.5" fill="none" stroke="#ffffff" stroke-width="1.4"/>
     <text x="0" y="-34" text-anchor="middle" class="lbl">/model opusplan</text>
     <text x="0" y="44" text-anchor="middle" class="sub">Opus plans • Sonnet works</text>
-    <text x="0" y="59" text-anchor="middle" class="acc">Prompt Cache 100% Intact</text>
+    <text x="0" y="59" text-anchor="middle" class="acc">Prompt cache kept</text>
   </g>
 
   <!-- E1 Cube 4: Output -->
@@ -86,7 +86,7 @@
   <line x1="48" y1="268" x2="712" y2="268" stroke="#1f2937" stroke-width="1.2"/>
 
   <!-- ==================== EXAMPLE 2: CLAUDE CODE VIA ALIBABA CLOUD ENDPOINT ==================== -->
-  <text x="48" y="300" class="lbl">Example 2: Claude Code via Alibaba Cloud (Built-in Claude Code Endpoint)</text>
+  <text x="48" y="300" class="lbl">Example 2: Claude Code via Alibaba Cloud (Anthropic-compatible Endpoint)</text>
   <line x1="95" y1="376" x2="265" y2="376" stroke="#a78bfa" stroke-width="1.8"/>
   <line x1="265" y1="376" x2="475" y2="376" stroke="#f97316" stroke-width="2.2"/>
   <line x1="475" y1="376" x2="672" y2="376" stroke="#9ca3af" stroke-width="1.8"/>
@@ -94,8 +94,8 @@
     <animateMotion dur="2.8s" begin="1.4s" repeatCount="indefinite" path="M 95 376 L 672 376"/>
   </circle>
 
-  <text x="370" y="360" text-anchor="middle" class="acc">save ~40–75% in</text>
-  <text x="596" y="360" text-anchor="middle" class="ext">save ~45–65% out*</text>
+  <text x="370" y="360" text-anchor="middle" class="acc">English spec</text>
+  <text x="596" y="360" text-anchor="middle" class="ext">reply</text>
 
   <!-- E2 Cube 1 -->
   <g transform="translate(95,376)">
@@ -113,8 +113,8 @@
     <polygon points="0,4 28,-10 28,12 0,26" fill="#09090b" stroke="#ea580c" stroke-width="1.1"/>
     <circle cx="0" cy="-10" r="5.5" fill="none" stroke="#fb923c" stroke-width="1.4"/>
     <text x="0" y="-32" text-anchor="middle" class="acc">pdistill</text>
-    <text x="0" y="44" text-anchor="middle" class="sub">qwen-turbo or GLM</text>
-    <text x="0" y="59" text-anchor="middle" class="sub">or Gemini 4 Hydrogen (free)</text>
+    <text x="0" y="44" text-anchor="middle" class="sub">haiku slot: qwen3.6-flash</text>
+    <text x="0" y="59" text-anchor="middle" class="sub">or qwen3.8-flash / GLM-4.7-Flash</text>
   </g>
 
   <!-- E2 Cube 3: Alibaba Claude Code Endpoint -->
@@ -125,8 +125,8 @@
     <polygon points="0,4 30,-11 30,13 0,28" fill="#09090b" stroke="#52525b" stroke-width="1.1"/>
     <rect x="-5" y="-15" width="10" height="8" rx="1.5" fill="none" stroke="#fb923c" stroke-width="1.4"/>
     <text x="0" y="-34" text-anchor="middle" class="lbl">Alibaba Endpoint</text>
-    <text x="0" y="44" text-anchor="middle" class="sub">Qwen Plus / Coder / GLM</text>
-    <text x="0" y="59" text-anchor="middle" class="acc">Native Claude Code API</text>
+    <text x="0" y="44" text-anchor="middle" class="sub">qwen3.7-max / qwen4-max</text>
+    <text x="0" y="59" text-anchor="middle" class="acc">Anthropic-compatible API</text>
   </g>
 
   <!-- E2 Cube 4: Output -->
@@ -140,5 +140,6 @@
   </g>
 
   <!-- Footnote -->
-  <text x="380" y="488" text-anchor="middle" font-size="10.5" fill="#9ca3af">* Output savings (~45%–65%) apply when Extra Setting output_translate: true is enabled (non-EN replies)</text>
+  <text x="380" y="488" text-anchor="middle" font-size="10.5" fill="#9ca3af">Output translation is optional (output_translate).</text>
+  <text x="380" y="466" text-anchor="middle" class="sub">Coding Plan maps every slot to qwen3.7-plus. GLM-4.7-Flash needs a Z.ai or Zhipu key. Checked Dec 2026.</text>
 </svg>

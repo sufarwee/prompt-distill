@@ -14,7 +14,7 @@
 `pdistill` turns a prompt in Thai, Chinese, Japanese, Arabic, Russian, or long-winded English into a structured technical spec, using a small model on the side.
 
 - **Cuts filler words:** greetings, politeness, and repetition are dropped (level `L1` and up). Requirements, file paths, and error details stay.
-- **Fewer tokens:** about 40–75% shorter prompts and, with output translation on, 45–65% less primary-model output. *These are estimates. In chat auto mode the main model still receives your original message and loads the skill.*
+- **Token control:** set the input level and the reply level separately. Very short prompts can come out longer. *In chat auto mode the main model still receives your original message and loads the skill.*
 - **No model switching:** it never runs `/model`, so your prompt cache survives.
 - **Works with:** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Windows), GLM, Kimi, and Trae.
 
@@ -70,7 +70,7 @@ pip install prompt-distill && pdistill-install
 ```bash
 npx prompt-distill-skill --manual                                            # Run only on /pdistill
 npx prompt-distill-skill --output-translate                                  # Add-on: enable custom output translation
-npx prompt-distill-skill --provider=agy                                      # Add-on: cross-brand free Gemini 4 Hydrogen (agy CLI)
+npx prompt-distill-skill --provider=agy                                      # Add-on: Gemini 4 Hydrogen (agy CLI)
 npx prompt-distill-skill --installed-only                                    # Only install for detected CLIs/Apps
 npx prompt-distill-skill --doctor                                            # Verify installs, permissions & conflicts
 npx prompt-distill-skill --uninstall [--purge]                               # Remove skills & auto-rules cleanly
@@ -168,12 +168,7 @@ When it is off (the default), the main model replies in your language and `pdist
 
 Reply length is set separately from the input level: `/pdistill output level L0|L1|L2|L3`.
 
-**Example: one Thai or CJK reply (estimate)**
-
-| Mode | Primary Model Output | Lite Model Translation | Total Cost / Quota Impact | Best For |
-| :--- | :--- | :--- | :--- | :--- |
-| **`output_translate: false`** *(Default)* | ~600 Thai tokens (100% expensive rate) | 0 tokens | Baseline (100% primary cost), fastest latency | Short replies & everyday speed |
-| **`output_translate: true`** *(Add-on)* | ~250 EN tokens (**-58% primary output**) | ~250 in + ~600 out (10–30× cheaper, or **free via `agy`**) | **~40–58% cheaper overall** (slightly more total raw tokens across both models, +1–2s latency) | Long explanations, Opus/Sonnet/GPT-4o budget saving |
+**Measured:** one identical bug report was 98 tokens in Thai and 42 in English on Claude Sonnet 5.5 (33 and 30 on Gemini Flash), December 2026. Whether translating replies saves money depends on your model and reply length; the translation step costs tokens too.
 
 ### Other providers
 
@@ -181,15 +176,15 @@ Reply length is set separately from the input level: `/pdistill output level L0|
 
 | Provider | Config `provider` | Default Lite Model | Auth / Env Var |
 | :--- | :--- | :--- | :--- |
-| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | Free via `agy` CLI |
+| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | `agy` CLI |
 | **Google AI Studio** | `google` / `aistudio` | `gemini-3.5-flash-lite` | `GEMINI_API_KEY` or `GOOGLE_API_KEY` |
 | **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-3.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` or `VERTEX_API_KEY` |
 | **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (+ optional `CLOUDFLARE_GATEWAY_ID`) |
 | **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | None (`LOCAL_LLM_BASE` optional) |
-| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
-| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen3.8-flash` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen3.8-flash` | `DASHSCOPE_API_KEY` |
 | **DeepSeek** | `deepseek` | `deepseek-chat` | `DEEPSEEK_API_KEY` |
-| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4-flash` | `ZHIPU_API_KEY` |
+| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4.7-flash` | `ZHIPU_API_KEY` |
 | **Moonshot AI (Kimi)** | `moonshot` / `kimi` | `moonshot-v1-8k` | `MOONSHOT_API_KEY` |
 | **Volcano Engine (Doubao / Ark)** | `volcengine` / `doubao` | `doubao-lite-4k` | `ARK_API_KEY` |
 | **MiniMax** | `minimax` | `MiniMax-Text-01` | `MINIMAX_API_KEY` |
@@ -228,6 +223,8 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill provider <name>      # Set backend provider (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # Switch between auto background mode and /pdistill-only
 /pdistill stats | log          # View overall + daily/weekly/monthly savings or history
+/pdistill reset               # Clear stats and history (backup kept)
+/pdistill statusline on|off   # Show or hide the status bar in Claude Code
 raw: <prompt>                  # Bypass pdistill for a single message
 ```
 
@@ -247,7 +244,7 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # Hel
 
 ### Desktop and web apps
 
-These run the instructions only, not `distill.py`.
+These run the instructions only, not `distill.py`. Gemini and ChatGPT chat have no `/pdistill` command: ask in plain words.
 
 - **ChatGPT:** paste [`APP_PROMPT.md`](https://github.com/sufarwee/prompt-distill/blob/main/APP_PROMPT.md) into Settings → Personalization → Custom Instructions.
 - **Gemini (web and Mac app):** at [gemini.google.com](https://gemini.google.com/), go to Customize (or More) → Skills → Upload, and choose [`SKILL.md`](https://github.com/sufarwee/prompt-distill/blob/main/skills/pdistill/SKILL.md). Or paste `APP_PROMPT.md` into a new Gem.

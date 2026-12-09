@@ -14,7 +14,7 @@
 `pdistill` 在旁路使用一个小模型，把泰语、中文、日语、阿拉伯语、俄语或冗长的英语提示词转换为结构化的技术规范。
 
 - **删减废话：** 去掉问候语、客套话和重复内容（`L1` 及以上级别）。需求、文件路径和错误细节保留。
-- **更少的 token：** 提示词缩短约 40–75%；开启输出翻译后，主模型输出减少 45–65%。*以上为估算值。在聊天自动模式下，主模型仍会收到你的原始消息并加载技能。*
+- **控制 token：** 输入级别和回复级别分别设置。非常短的提示词可能反而变长。*在聊天自动模式下，主模型仍会收到你的原始消息并加载该 skill。*
 - **不切换模型：** 从不执行 `/model`，因此提示缓存得以保留。
 - **支持：** Claude Code、Antigravity (`agy`)、Gemini CLI、OpenCode、Codex、JCode、Qwen、DeepSeek Harness (Mac/Windows)、GLM、Kimi 和 Trae。
 
@@ -70,7 +70,7 @@ pip install prompt-distill && pdistill-install
 ```bash
 npx prompt-distill-skill --manual                                            # 仅在使用 /pdistill 时运行
 npx prompt-distill-skill --output-translate                                  # Add-on：启用自定义输出翻译
-npx prompt-distill-skill --provider=agy                                      # Add-on：跨品牌使用免费的 Gemini 4 Hydrogen (agy CLI)
+npx prompt-distill-skill --provider=agy                                      # Add-on: Gemini 4 Hydrogen (agy CLI)
 npx prompt-distill-skill --installed-only                                    # 仅为检测到的 CLI/应用安装
 npx prompt-distill-skill --doctor                                            # 检查安装、权限与冲突
 npx prompt-distill-skill --uninstall [--purge]                               # 干净移除技能与自动规则
@@ -168,12 +168,7 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 
 回复长度与输入级别分开设置：`/pdistill output level L0|L1|L2|L3`。
 
-**示例：一次泰语或中日韩语回复（估算）**
-
-| 模式 | 主模型输出 | 轻量模型翻译 | 总费用 / 额度影响 | 适用场景 |
-| :--- | :--- | :--- | :--- | :--- |
-| **`output_translate: false`** *（默认）* | ~600 泰语 token（100% 按高价计费） | 0 token | 基准（100% 主模型费用），延迟最低 | 简短回复与日常速度 |
-| **`output_translate: true`** *(Add-on)* | ~250 英语 token（**主模型输出 -58%**） | ~250 输入 + ~600 输出（便宜 10–30×，或**通过 `agy` 免费**） | **总体便宜约 40–58%**（两个模型的原始 token 总量略多，延迟 +1–2 秒） | 长篇解释，节省 Opus/Sonnet/GPT-4o 预算 |
+**实测：** 同一条缺陷报告在 Claude Sonnet 5.5 上泰语为 98 个 token，英语 42 个（Gemini Flash 上为 33 和 30），2026 年 12 月。翻译回复能否省钱取决于模型和回复长度，翻译步骤本身也消耗 token。
 
 ### 其他提供商
 
@@ -181,15 +176,15 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 
 | 提供商 | `provider` 配置值 | 默认轻量模型 | 认证 / 环境变量 |
 | :--- | :--- | :--- | :--- |
-| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | 通过 `agy` CLI 免费 |
+| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | `agy` CLI |
 | **Google AI Studio** | `google` / `aistudio` | `gemini-3.5-flash-lite` | `GEMINI_API_KEY` 或 `GOOGLE_API_KEY` |
 | **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-3.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` 或 `VERTEX_API_KEY` |
 | **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`（+ 可选 `CLOUDFLARE_GATEWAY_ID`） |
 | **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | 无（`LOCAL_LLM_BASE` 可选） |
-| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
-| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen3.8-flash` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen3.8-flash` | `DASHSCOPE_API_KEY` |
 | **DeepSeek** | `deepseek` | `deepseek-chat` | `DEEPSEEK_API_KEY` |
-| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4-flash` | `ZHIPU_API_KEY` |
+| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4.7-flash` | `ZHIPU_API_KEY` |
 | **Moonshot AI (Kimi)** | `moonshot` / `kimi` | `moonshot-v1-8k` | `MOONSHOT_API_KEY` |
 | **Volcano Engine (Doubao / Ark)** | `volcengine` / `doubao` | `doubao-lite-4k` | `ARK_API_KEY` |
 | **MiniMax** | `minimax` | `MiniMax-Text-01` | `MINIMAX_API_KEY` |
@@ -228,6 +223,8 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill provider <name>      # 设置后端提供商 (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # 在后台自动模式与仅 /pdistill 之间切换
 /pdistill stats | log          # 查看总体 + 每日/每周/每月节省量或历史记录
+/pdistill reset               # 清除统计和历史（保留备份）
+/pdistill statusline on|off   # 在 Claude Code 中显示或隐藏状态栏
 raw: <prompt>                  # 单条消息跳过 pdistill
 ```
 
@@ -247,7 +244,7 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # 帮
 
 ### 桌面与网页应用
 
-这些应用只执行指令文本，不运行 `distill.py`。
+这些应用只执行指令文本，不运行 `distill.py`。 Gemini 和 ChatGPT 聊天中没有 `/pdistill` 命令，请直接用普通语言提出。
 
 - **ChatGPT：** 将 [`APP_PROMPT.md`](https://github.com/sufarwee/prompt-distill/blob/main/APP_PROMPT.md) 粘贴到 Settings → Personalization → Custom Instructions。
 - **Gemini（网页和 Mac 应用）：** 在 [gemini.google.com](https://gemini.google.com/) 进入 Customize（或 More）→ Skills → Upload，选择 [`SKILL.md`](https://github.com/sufarwee/prompt-distill/blob/main/skills/pdistill/SKILL.md)。或将 `APP_PROMPT.md` 粘贴到新的 Gem 中。

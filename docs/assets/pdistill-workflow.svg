@@ -25,8 +25,8 @@
   <rect x="20" y="72" width="880" height="448" fill="url(#isoFade)"/>
 
   <!-- Title & Core Guarantee -->
-  <text x="460" y="34" text-anchor="middle" font-size="18.5" font-weight="700" fill="#f9fafb">PromptDistill (/pdistill) — Workflow for Save Token &amp; Optimize Budget</text>
-  <text x="460" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fb923c">Saves Token &amp; Budget — While 100% Preserving Original Meaning &amp; Requirements</text>
+  <text x="460" y="34" text-anchor="middle" font-size="18.5" font-weight="700" fill="#f9fafb">PromptDistill (/pdistill) — How a prompt travels</text>
+  <text x="460" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fb923c">Your words in, a clear spec out</text>
 
   <!-- ==================== STRAIGHT HORIZONTAL EYE-LINE (y = 235) ==================== -->
   <!-- 1 -> 2 -->
@@ -106,8 +106,8 @@
   </g>
 
   <!-- Savings badge in open space between Node 2 (x=381) and Node 3 (x=608) -->
-  <text x="488" y="216" text-anchor="middle" class="acc">~40%–75% input saved</text>
-  <text x="488" y="258" text-anchor="middle" class="sub">100% intent intact • 1 lite model</text>
+  <text x="488" y="216" text-anchor="middle" class="acc">clear English spec</text>
+  <text x="488" y="258" text-anchor="middle" class="sub">requirements kept • 1 lite model</text>
 
   <!-- ==================== 3. PRIMARY LLM CUBE (x = 640, y = 235) ==================== -->
   <g transform="translate(640,235)">
@@ -118,7 +118,7 @@
     <rect x="-5.5" y="-17" width="11" height="9" rx="2" fill="none" stroke="#ffffff" stroke-width="1.5"/>
     <text x="0" y="-44" text-anchor="middle" class="lbl">3. primary LLM</text>
     <text x="0" y="-61" text-anchor="middle" class="sub">Opus / Sonnet / GPT / Qwen-Max</text>
-    <text x="0" y="54" text-anchor="middle" class="acc">Prompt Cache 100% Intact</text>
+    <text x="0" y="54" text-anchor="middle" class="acc">Prompt cache kept</text>
   </g>
 
   <!-- ==================== 4. DEFAULT OUTPUT CUBE (x = 835, y = 235) ==================== -->
@@ -140,7 +140,7 @@
     <circle cx="0" cy="-9" r="5.5" fill="none" stroke="#67e8f9" stroke-width="1.3"/>
     <ellipse cx="0" cy="-9" rx="2.2" ry="5.5" fill="none" stroke="#67e8f9" stroke-width="1"/>
     <text x="0" y="44" text-anchor="middle" class="ext">extra: external lite</text>
-    <text x="0" y="61" text-anchor="middle" class="sub">Gemini 4 Hydrogen (free) • AI Studio • Vertex</text>
+    <text x="0" y="61" text-anchor="middle" class="sub">Gemini 4 Hydrogen • AI Studio • Vertex</text>
     <text x="0" y="77" text-anchor="middle" class="sub">Alibaba • DeepSeek • Local LLM</text>
   </g>
 
@@ -152,12 +152,12 @@
     <polygon points="0,4 26,-9 26,13 0,26" fill="#020617" stroke="#06b6d4" stroke-width="1.1"/>
     <path d="M -6 -12 L 6 -12 M 3 -15 L 6 -12 L 3 -9 M 6 -6 L -6 -6 M -3 -9 L -6 -6 L -3 -3" fill="none" stroke="#67e8f9" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
     <text x="0" y="44" text-anchor="middle" class="ext">extra: output saver</text>
-    <text x="0" y="61" text-anchor="middle" class="sub">EN output (~45%–65% out saved)</text>
+    <text x="0" y="61" text-anchor="middle" class="sub">optional EN output</text>
     <text x="0" y="77" text-anchor="middle" class="sub">→ same lite translates literally</text>
   </g>
 
   <!-- Bottom Guarantee Highlight -->
   <rect x="40" y="532" width="840" height="50" rx="10" fill="#161b22" stroke="#f97316" stroke-width="1"/>
-  <text x="460" y="553" text-anchor="middle" font-size="11.5" font-weight="700" fill="#f9fafb">Core Guarantee: Save tokens &amp; budget while 100% preserving your original intent &amp; specs.</text>
+  <text x="460" y="553" text-anchor="middle" font-size="11.5" font-weight="700" fill="#f9fafb">One small model does the translating. Your main model keeps working.</text>
   <text x="460" y="571" text-anchor="middle" font-size="10" fill="#9ca3af">11+ CLIs: Claude Code • agy • Gemini • OpenCode • Codex • JCode • Qwen • DeepSeek • GLM • Kimi • Trae</text>
 </svg>

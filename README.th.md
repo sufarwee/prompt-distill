@@ -14,7 +14,7 @@
 `pdistill` ใช้โมเดลเล็กทำงานอยู่ด้านข้าง เพื่อแปลง prompt ภาษาไทย จีน ญี่ปุ่น อาหรับ รัสเซีย หรือภาษาอังกฤษที่เยิ่นเย้อ ให้เป็นสเปกเชิงเทคนิคที่มีโครงสร้าง
 
 - **ตัดคำฟุ่มเฟือย:** คำทักทาย คำสุภาพ และคำซ้ำถูกตัดออก (ตั้งแต่ระดับ `L1` ขึ้นไป) ส่วนความต้องการ พาธไฟล์ และรายละเอียด error ยังอยู่ครบ
-- **ใช้ token น้อยลง:** prompt สั้นลงประมาณ 40–75% และเมื่อเปิดการแปลคำตอบ output ของโมเดลหลักลดลง 45–65% *ตัวเลขเหล่านี้เป็นค่าประมาณ ในโหมด auto ของแชต โมเดลหลักยังได้รับข้อความต้นฉบับของคุณและโหลด skill ด้วย*
+- **คุม token ได้:** ตั้งระดับข้อความขาเข้าและคำตอบแยกกัน prompt ที่สั้นมากอาจยาวขึ้น *ในโหมด auto ของแชต โมเดลหลักยังได้รับข้อความต้นฉบับของคุณและโหลด skill ด้วย*
 - **ไม่สลับโมเดล:** ไม่รัน `/model` เลย prompt cache ของคุณจึงยังอยู่
 - **ใช้งานได้กับ:** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Windows), GLM, Kimi และ Trae
 
@@ -70,7 +70,7 @@ pip install prompt-distill && pdistill-install
 ```bash
 npx prompt-distill-skill --manual                                            # ทำงานเฉพาะเมื่อพิมพ์ /pdistill
 npx prompt-distill-skill --output-translate                                  # Add-on: เปิดการแปลคำตอบแบบกำหนดเอง
-npx prompt-distill-skill --provider=agy                                      # Add-on: ใช้ Gemini 4 Hydrogen ฟรีข้ามค่าย (agy CLI)
+npx prompt-distill-skill --provider=agy                                      # Add-on: Gemini 4 Hydrogen (agy CLI)
 npx prompt-distill-skill --installed-only                                    # ติดตั้งเฉพาะ CLI/แอปที่ตรวจพบ
 npx prompt-distill-skill --doctor                                            # ตรวจการติดตั้ง สิทธิ์ไฟล์ และการชนกัน
 npx prompt-distill-skill --uninstall [--purge]                               # ถอน skill และกฎ auto อย่างสะอาด
@@ -168,12 +168,7 @@ output token ของโมเดลเรือธงแพงกว่า inp
 
 ความยาวคำตอบตั้งแยกจากระดับของข้อความขาเข้า: `/pdistill output level L0|L1|L2|L3`
 
-**ตัวอย่าง: คำตอบภาษาไทยหรือ CJK หนึ่งครั้ง (ค่าประมาณ)**
-
-| โหมด | Output ของโมเดลหลัก | การแปลโดยโมเดลเล็ก | ผลต่อค่าใช้จ่ายรวม / โควตา | เหมาะกับ |
-| :--- | :--- | :--- | :--- | :--- |
-| **`output_translate: false`** *(ค่าเริ่มต้น)* | ~600 token ภาษาไทย (คิดเรตแพง 100%) | 0 token | ค่าฐาน (ค่าใช้จ่ายโมเดลหลัก 100%), หน่วงเวลาน้อยที่สุด | คำตอบสั้นและความเร็วในงานประจำวัน |
-| **`output_translate: true`** *(Add-on)* | ~250 token ภาษาอังกฤษ (**output โมเดลหลัก -58%**) | ~250 in + ~600 out (ถูกกว่า 10–30× หรือ **ฟรีผ่าน `agy`**) | **ถูกลงโดยรวม ~40–58%** (token ดิบรวมสองโมเดลมากขึ้นเล็กน้อย, หน่วงเพิ่ม +1–2 วินาที) | คำอธิบายยาว, ประหยัดงบ Opus/Sonnet/GPT-4o |
+**วัดจริง:** รายงาน bug ข้อความเดียวกันบน Claude Sonnet 5.5 ภาษาไทยใช้ 98 token ภาษาอังกฤษ 42 token (บน Gemini Flash 33 และ 30) วัดเมื่อธันวาคม 2026 การแปลคำตอบจะประหยัดเงินหรือไม่ขึ้นกับโมเดลและความยาวคำตอบ เพราะขั้นตอนแปลก็ใช้ token
 
 ### ผู้ให้บริการอื่น
 
@@ -181,15 +176,15 @@ output token ของโมเดลเรือธงแพงกว่า inp
 
 | ผู้ให้บริการ | ค่า `provider` | โมเดลเล็กเริ่มต้น | การยืนยันตัวตน / Env Var |
 | :--- | :--- | :--- | :--- |
-| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | ฟรีผ่าน `agy` CLI |
+| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | `agy` CLI |
 | **Google AI Studio** | `google` / `aistudio` | `gemini-3.5-flash-lite` | `GEMINI_API_KEY` หรือ `GOOGLE_API_KEY` |
 | **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-3.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` หรือ `VERTEX_API_KEY` |
 | **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (+ `CLOUDFLARE_GATEWAY_ID` ไม่บังคับ) |
 | **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | ไม่ต้องใช้ (`LOCAL_LLM_BASE` ไม่บังคับ) |
-| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
-| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen3.8-flash` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen3.8-flash` | `DASHSCOPE_API_KEY` |
 | **DeepSeek** | `deepseek` | `deepseek-chat` | `DEEPSEEK_API_KEY` |
-| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4-flash` | `ZHIPU_API_KEY` |
+| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4.7-flash` | `ZHIPU_API_KEY` |
 | **Moonshot AI (Kimi)** | `moonshot` / `kimi` | `moonshot-v1-8k` | `MOONSHOT_API_KEY` |
 | **Volcano Engine (Doubao / Ark)** | `volcengine` / `doubao` | `doubao-lite-4k` | `ARK_API_KEY` |
 | **MiniMax** | `minimax` | `MiniMax-Text-01` | `MINIMAX_API_KEY` |
@@ -228,6 +223,8 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill provider <name>      # ตั้งผู้ให้บริการเบื้องหลัง (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # สลับระหว่างโหมดทำงานอัตโนมัติ กับเฉพาะ /pdistill
 /pdistill stats | log          # ดูยอดประหยัดรวม + รายวัน/สัปดาห์/เดือน หรือประวัติ
+/pdistill reset               # ล้างสถิติและประวัติ (สำรองไว้ให้)
+/pdistill statusline on|off   # แสดงหรือซ่อนแถบสถานะใน Claude Code
 raw: <prompt>                  # ข้าม pdistill เฉพาะข้อความเดียว
 ```
 
@@ -247,7 +244,7 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # ว
 
 ### แอป Desktop และ Web
 
-แอปเหล่านี้ทำงานตามคำสั่งในข้อความเท่านั้น ไม่ได้รัน `distill.py`
+แอปเหล่านี้ทำงานตามคำสั่งในข้อความเท่านั้น ไม่ได้รัน `distill.py` Gemini และ ChatGPT แบบแชตไม่มีคำสั่ง `/pdistill` ให้พิมพ์สั่งเป็นข้อความธรรมดา
 
 - **ChatGPT:** วาง [`APP_PROMPT.md`](https://github.com/sufarwee/prompt-distill/blob/main/APP_PROMPT.md) ใน Settings → Personalization → Custom Instructions
 - **Gemini (เว็บและแอป Mac):** ที่ [gemini.google.com](https://gemini.google.com/) ไปที่ Customize (หรือ More) → Skills → Upload แล้วเลือก [`SKILL.md`](https://github.com/sufarwee/prompt-distill/blob/main/skills/pdistill/SKILL.md) หรือวาง `APP_PROMPT.md` ลงใน Gem ใหม่

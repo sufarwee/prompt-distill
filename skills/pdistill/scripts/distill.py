@@ -21,7 +21,7 @@ try:
 except ImportError:
     fcntl = None
 
-PDISTILL_VERSION = "1.13.7"
+PDISTILL_VERSION = "1.13.8"
 PDISTILL_DIR = os.path.expanduser("~/.pdistill")
 CONFIG_PATH = os.path.join(PDISTILL_DIR, "config.json")
 STATS_PATH = os.path.join(PDISTILL_DIR, "stats.json")
@@ -54,21 +54,21 @@ PROVIDER_PRESETS = {
         "api_base": "https://dashscope.aliyuncs.com/compatible-mode/v1",
         "api_key_env": "DASHSCOPE_API_KEY",
         "model_key": "alibaba_translate_model",
-        "default_model": "qwen-turbo",
+        "default_model": "qwen3.8-flash",
     },
     "dashscope": {
         "label": "Alibaba Cloud (DashScope)",
         "api_base": "https://dashscope.aliyuncs.com/compatible-mode/v1",
         "api_key_env": "DASHSCOPE_API_KEY",
         "model_key": "alibaba_translate_model",
-        "default_model": "qwen-turbo",
+        "default_model": "qwen3.8-flash",
     },
     "alibaba-intl": {
         "label": "Alibaba Cloud Intl (DashScope)",
         "api_base": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
         "api_key_env": "DASHSCOPE_API_KEY",
         "model_key": "alibaba_translate_model",
-        "default_model": "qwen-turbo",
+        "default_model": "qwen3.8-flash",
     },
     "deepseek": {
         "label": "DeepSeek",
@@ -82,14 +82,14 @@ PROVIDER_PRESETS = {
         "api_base": "https://open.bigmodel.cn/api/paas/v4",
         "api_key_env": "ZHIPU_API_KEY",
         "model_key": "zhipu_translate_model",
-        "default_model": "glm-4-flash",
+        "default_model": "glm-4.7-flash",
     },
     "glm": {
         "label": "Zhipu AI (GLM)",
         "api_base": "https://open.bigmodel.cn/api/paas/v4",
         "api_key_env": "ZHIPU_API_KEY",
         "model_key": "zhipu_translate_model",
-        "default_model": "glm-4-flash",
+        "default_model": "glm-4.7-flash",
     },
     "moonshot": {
         "label": "Moonshot AI (Kimi)",
@@ -423,6 +423,13 @@ def _trim_history():
 
 def record_stats(raw_text, distilled_text, level, model, entry_type="input"):
     raw_tok = estimate_tokens(raw_text)
+    footer_tok = 0
+    if entry_type != "output":
+        # The fixed "Constraints:" rules line is added by the skill, not produced by distilling.
+        # Count only the distilled prompt itself; the fixed part is logged apart as footer_tokens.
+        body = [ln for ln in distilled_text.split("\n") if not ln.lstrip().startswith("Constraints:")]
+        footer_tok = estimate_tokens(distilled_text) - estimate_tokens("\n".join(body)) if len(body) < len(distilled_text.split("\n")) else 0
+        distilled_text = "\n".join(body).strip() or distilled_text
     out_tok = estimate_tokens(distilled_text)
 
     if entry_type == "output":
@@ -440,6 +447,7 @@ def record_stats(raw_text, distilled_text, level, model, entry_type="input"):
         "model": model,
         "raw_tokens": raw_tok,
         "distilled_tokens": out_tok,
+        "footer_tokens": max(0, footer_tok),
         "saved_tokens": saved_tok,
         "saved_pct": saved_pct,
         "preview": redact_secrets(raw_text.replace("\n", " "))[:60],
@@ -645,7 +653,65 @@ def show_statusline():
     entries = load_history_entries()
     daily, _, _ = aggregate_periods(entries)
     today_saved = daily.get(datetime.now().strftime("%Y-%m-%d"), {}).get("saved", 0)
+    raw, out = s.get("total_raw_tokens", 0), s.get("total_distilled_tokens", 0)
+    if out > raw > 0:
+        # the saved counter clamps at 0, so show the real net growth instead of a misleading "0 saved"
+        print(f"pdistill {s.get('count', 0)} runs: {raw}->{out} tokens (+{round((out / raw - 1) * 100)}%)")
+        return
     print(f"pdistill -{s.get('saved_pct', 0)}% ({saved_str} saved | today: {today_saved})")
+
+
+STATUSLINE_CMD = "python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline"
+
+
+def reset_stats():
+    """Clear stats and history. A timestamped copy is kept in ~/.pdistill/backup-*; config.json is untouched."""
+    names = ("stats.json", "stats.json.bak", "history.jsonl")
+    found = [n for n in names if os.path.exists(os.path.join(PDISTILL_DIR, n))]
+    if not found:
+        print("Nothing to reset.")
+        return
+    backup = os.path.join(PDISTILL_DIR, "backup-" + datetime.now().strftime("%Y%m%d-%H%M%S"))
+    os.makedirs(backup)
+    for n in found:
+        shutil.copy2(os.path.join(PDISTILL_DIR, n), backup)
+        os.remove(os.path.join(PDISTILL_DIR, n))
+    print(f"Stats and history cleared (config kept). Backup: {backup}")
+
+
+def toggle_statusline(turn_on):
+    """Add or remove the pdistill status bar in Claude Code's settings.json. Never touches someone else's status line."""
+    path = os.path.expanduser("~/.claude/settings.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            settings = json.load(f)
+    except FileNotFoundError:
+        settings = {}
+    except (OSError, ValueError):
+        print(f"Cannot read {path}; fix it first. Nothing changed.", file=sys.stderr)
+        sys.exit(1)
+    current = settings.get("statusLine")
+    ours = isinstance(current, dict) and "distill.py --statusline" in str(current.get("command", ""))
+    if turn_on and ours:
+        print("Status bar is already on.")
+        return
+    if not turn_on and not current:
+        print("Status bar is already off.")
+        return
+    if current and not ours:
+        print("Another status line is set in settings.json; pdistill leaves it alone.", file=sys.stderr)
+        sys.exit(1)
+    if os.path.exists(path):
+        shutil.copy2(path, path + ".bak-pdistill")
+    if turn_on:
+        settings["statusLine"] = {"type": "command", "command": STATUSLINE_CMD}
+    else:
+        del settings["statusLine"]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(settings, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    print("Status bar " + ("on" if turn_on else "off") + ". Restart Claude Code to see it. Backup: settings.json.bak-pdistill")
 
 
 def show_help():
@@ -658,6 +724,8 @@ def show_help():
         "  distill.py --output-level <L0|L1|L2|L3>    Set output verbosity independently from input level\n"
         "  distill.py --output-lang <code>            Set output translation target language (auto|th|zh|ja|ko|...)\n"
         "  distill.py --provider <name>               Override backend provider\n"
+        "  distill.py --statusline [on|off]           Print the status bar line, or add/remove it in Claude Code settings\n"
+        "  distill.py --reset                         Clear stats and history (backup kept, config untouched)\n"
         "  distill.py --dry-run                       Print meta prompt without calling any LLM or logging stats\n"
         "  distill.py --force                         Do not skip short English-only prompts\n"
         "  distill.py --update [--check]              Update pdistill skills (keeps config & stats)\n"
@@ -674,7 +742,8 @@ def show_help():
 def _str_cfg(cfg, key, default):
     val = cfg.get(key)
     val = val.strip() if isinstance(val, str) and val.strip() else default
-    # Google retired 2.5-flash-lite; configs written by earlier installs still name it
+    # providers retired these; configs written by earlier installs still name them
+    val = {"qwen-turbo": "qwen3.8-flash", "glm-4-flash": "glm-4.7-flash"}.get(val, val)
     return val.replace("gemini-2.5-flash-lite", "gemini-3.5-flash-lite")
 
 
@@ -869,7 +938,7 @@ def invoke_lite_model(cfg, prompt, provider_override=None):
         raise RuntimeError(res.stderr.strip() or f"Failed to invoke claude ({model}).")
 
     if provider == "qwen-cli":
-        model = _str_cfg(cfg, "translate_model", "") or _str_cfg(cfg, "qwen_translate_model", "qwen-turbo")
+        model = _str_cfg(cfg, "translate_model", "") or _str_cfg(cfg, "qwen_translate_model", "qwen3.8-flash")
         qwen_bin = shutil.which("qwen") or "qwen"
         res = _run_cli([qwen_bin, "-m", model, "-p", ""], f"qwen CLI ({model})", stdin_text=prompt)
         if res.returncode == 0 and res.stdout.strip():
@@ -1116,6 +1185,12 @@ def main():
     if args and args[0] in ("-log", "--log"):
         show_log()
         return
+    if args and args[0] == "--reset":
+        reset_stats()
+        return
+    if args and args[0] == "--statusline" and len(args) > 1 and args[1] in ("on", "off"):
+        toggle_statusline(args[1] == "on")
+        return
     if args and args[0] == "--statusline":
         show_statusline()
         return
@@ -1306,7 +1381,9 @@ English Response:
 Strict Rules:
 - {out_rule} (no intro, no markdown fences).
 - Keep every image tag/path ([Image #n], file paths) anchored to its exact step.
-- Split multi-clause tasks separated by ',' or '.' into numbered steps.
+- Remove greetings, politeness, honorifics, hedging and repetition. Never add steps, causes, checks, tests or requirements the input does not state.
+- Never make the output longer than needed: one short request stays one short line.
+- Only when the input itself holds several separate tasks (split by ',' or '.'), list them as numbered steps.
 - Append: 'Constraints: No git commands; preserve existing UI/colors/styles (unless the input explicitly asks). {reply_constraint}'
 
 Input:

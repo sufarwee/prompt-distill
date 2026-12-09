@@ -14,7 +14,7 @@
 `pdistill`은 태국어, 중국어, 일본어, 아랍어, 러시아어 또는 장황한 영어로 작성한 프롬프트를, 별도의 소형 모델을 사용해 구조화된 기술 명세로 바꿉니다.
 
 - **군더더기 제거:** 인사말, 공손 표현, 반복을 뺍니다(`L1` 레벨 이상). 요구사항, 파일 경로, 오류 세부 정보는 남깁니다.
-- **토큰 절감:** 프롬프트가 약 40–75% 짧아지고, 출력 번역을 켜면 메인 모델 출력이 45–65% 줄어듭니다. *이 수치는 추정치입니다. 채팅 자동 모드에서는 메인 모델이 원문 메시지를 그대로 받고 스킬도 로드합니다.*
+- **토큰 조절:** 입력 수준과 답변 수준을 따로 설정합니다. 아주 짧은 프롬프트는 더 길어질 수 있습니다. *채팅 자동 모드에서는 메인 모델이 여전히 원본 메시지를 받고 스킬을 불러옵니다.*
 - **모델 전환 없음:** `/model`을 실행하지 않으므로 프롬프트 캐시가 유지됩니다.
 - **지원 도구:** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Windows), GLM, Kimi, Trae.
 
@@ -70,7 +70,7 @@ pip install prompt-distill && pdistill-install
 ```bash
 npx prompt-distill-skill --manual                                            # /pdistill 입력 시에만 실행
 npx prompt-distill-skill --output-translate                                  # 추가 기능: 맞춤 출력 번역 활성화
-npx prompt-distill-skill --provider=agy                                      # 추가 기능: 타사 무료 Gemini 4 Hydrogen (agy CLI)
+npx prompt-distill-skill --provider=agy                                      # Add-on: Gemini 4 Hydrogen (agy CLI)
 npx prompt-distill-skill --installed-only                                    # 감지된 CLI/앱에만 설치
 npx prompt-distill-skill --doctor                                            # 설치, 권한, 충돌 점검
 npx prompt-distill-skill --uninstall [--purge]                               # 스킬과 자동 규칙을 깔끔하게 제거
@@ -168,12 +168,7 @@ Haiku 할당량을 아끼려면 `agy` CLI를 통한 Gemini 4 Hydrogen를 선택�
 
 답변 길이는 입력 레벨과 별도로 설정합니다: `/pdistill output level L0|L1|L2|L3`.
 
-**예시: 태국어 또는 CJK 답변 1건 (추정치)**
-
-| 모드 | 메인 모델 출력 | 경량 모델 번역 | 총비용 / 할당량 영향 | 적합한 용도 |
-| :--- | :--- | :--- | :--- | :--- |
-| **`output_translate: false`** *(기본값)* | 태국어 약 600 토큰 (100% 고단가) | 0 토큰 | 기준선 (메인 비용 100%), 가장 낮은 지연 | 짧은 답변과 일상적인 속도 |
-| **`output_translate: true`** *(추가 기능)* | 영어 약 250 토큰 (**메인 출력 -58%**) | 입력 약 250 + 출력 약 600 (10–30× 저렴, 또는 **`agy`로 무료**) | **전체 약 40–58% 저렴** (두 모델 합산 원시 토큰은 약간 늘고, 지연 +1–2초) | 긴 설명, Opus/Sonnet/GPT-4o 예산 절약 |
+**측정값:** 같은 버그 보고가 Claude Sonnet 5.5에서 태국어 98토큰, 영어 42토큰이었습니다(Gemini Flash는 33과 30, 2026년 12월). 답변 번역이 비용을 줄이는지는 모델과 답변 길이에 따라 다르며, 번역에도 토큰이 듭니다.
 
 ### 기타 프로바이더
 
@@ -181,15 +176,15 @@ Haiku 할당량을 아끼려면 `agy` CLI를 통한 Gemini 4 Hydrogen를 선택�
 
 | 프로바이더 | 설정 `provider` | 기본 경량 모델 | 인증 / 환경 변수 |
 | :--- | :--- | :--- | :--- |
-| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | `agy` CLI로 무료 |
+| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | `agy` CLI |
 | **Google AI Studio** | `google` / `aistudio` | `gemini-3.5-flash-lite` | `GEMINI_API_KEY` 또는 `GOOGLE_API_KEY` |
 | **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-3.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` 또는 `VERTEX_API_KEY` |
 | **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (+ 선택 사항 `CLOUDFLARE_GATEWAY_ID`) |
 | **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | 없음 (`LOCAL_LLM_BASE` 선택 사항) |
-| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
-| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen3.8-flash` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen3.8-flash` | `DASHSCOPE_API_KEY` |
 | **DeepSeek** | `deepseek` | `deepseek-chat` | `DEEPSEEK_API_KEY` |
-| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4-flash` | `ZHIPU_API_KEY` |
+| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4.7-flash` | `ZHIPU_API_KEY` |
 | **Moonshot AI (Kimi)** | `moonshot` / `kimi` | `moonshot-v1-8k` | `MOONSHOT_API_KEY` |
 | **Volcano Engine (Doubao / Ark)** | `volcengine` / `doubao` | `doubao-lite-4k` | `ARK_API_KEY` |
 | **MiniMax** | `minimax` | `MiniMax-Text-01` | `MINIMAX_API_KEY` |
@@ -228,6 +223,8 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill provider <name>      # 백엔드 프로바이더 설정 (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # 자동 백그라운드 모드와 /pdistill 전용 모드 전환
 /pdistill stats | log          # 전체 + 일별/주별/월별 절감량 또는 기록 보기
+/pdistill reset               # 통계와 기록 삭제(백업 보관)
+/pdistill statusline on|off   # Claude Code 상태 표시줄 표시/숨김
 raw: <prompt>                  # 메시지 하나만 pdistill 건너뛰기
 ```
 
@@ -247,7 +244,7 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # 도
 
 ### 데스크톱 및 웹 앱
 
-이 환경에서는 `distill.py` 없이 지시문만 실행됩니다.
+이 환경에서는 `distill.py` 없이 지시문만 실행됩니다. Gemini와 ChatGPT 채팅에는 `/pdistill` 명령이 없습니다. 평범한 말로 요청하세요.
 
 - **ChatGPT:** [`APP_PROMPT.md`](https://github.com/sufarwee/prompt-distill/blob/main/APP_PROMPT.md)를 Settings → Personalization → Custom Instructions에 붙여넣으세요.
 - **Gemini (웹 및 Mac 앱):** [gemini.google.com](https://gemini.google.com/)에서 Customize(또는 More) → Skills → Upload로 이동해 [`SKILL.md`](https://github.com/sufarwee/prompt-distill/blob/main/skills/pdistill/SKILL.md)를 선택하세요. 또는 `APP_PROMPT.md`를 새 Gem에 붙여넣으세요.

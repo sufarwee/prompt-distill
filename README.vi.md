@@ -14,7 +14,7 @@
 `pdistill` biến prompt bằng tiếng Thái, Trung, Nhật, Ả Rập, Nga hoặc tiếng Anh dài dòng thành đặc tả kỹ thuật có cấu trúc, nhờ một model nhỏ chạy bên cạnh.
 
 - **Cắt bỏ từ thừa:** lời chào, lời lịch sự và nội dung lặp lại bị loại bỏ (từ mức `L1` trở lên). Yêu cầu, đường dẫn file và chi tiết lỗi được giữ lại.
-- **Ít token hơn:** prompt ngắn hơn khoảng 40–75% và, khi bật dịch đầu ra, đầu ra của model chính giảm 45–65%. *Đây là con số ước tính. Ở chế độ auto trong chat, model chính vẫn nhận tin nhắn gốc của bạn và nạp skill.*
+- **Kiểm soát token:** đặt riêng mức đầu vào và mức trả lời. Prompt rất ngắn có thể dài ra. *Ở chế độ tự động trong chat, model chính vẫn nhận tin nhắn gốc của bạn và nạp skill.*
 - **Không đổi model:** không bao giờ chạy `/model`, nên prompt cache của bạn vẫn còn.
 - **Hoạt động với:** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Windows), GLM, Kimi và Trae.
 
@@ -70,7 +70,7 @@ pip install prompt-distill && pdistill-install
 ```bash
 npx prompt-distill-skill --manual                                            # Chỉ chạy khi gọi /pdistill
 npx prompt-distill-skill --output-translate                                  # Add-on: bật dịch đầu ra tùy chỉnh
-npx prompt-distill-skill --provider=agy                                      # Add-on: Gemini 4 Hydrogen miễn phí khác hãng (agy CLI)
+npx prompt-distill-skill --provider=agy                                      # Add-on: Gemini 4 Hydrogen (agy CLI)
 npx prompt-distill-skill --installed-only                                    # Chỉ cài cho CLI/Ứng dụng được phát hiện
 npx prompt-distill-skill --doctor                                            # Kiểm tra cài đặt, quyền và xung đột
 npx prompt-distill-skill --uninstall [--purge]                               # Gỡ sạch skill và auto-rule
@@ -168,12 +168,7 @@ Khi tắt (mặc định), model chính trả lời bằng ngôn ngữ của b�
 
 Độ dài câu trả lời được đặt riêng, tách khỏi mức đầu vào: `/pdistill output level L0|L1|L2|L3`.
 
-**Ví dụ: một câu trả lời tiếng Thái hoặc CJK (ước tính)**
-
-| Chế độ | Đầu ra model chính | Dịch bằng model lite | Tổng chi phí / Tác động hạn mức | Phù hợp cho |
-| :--- | :--- | :--- | :--- | :--- |
-| **`output_translate: false`** *(Mặc định)* | ~600 token tiếng Thái (100% giá đắt) | 0 token | Mốc so sánh (100% chi phí model chính), độ trễ thấp nhất | Câu trả lời ngắn & tốc độ hằng ngày |
-| **`output_translate: true`** *(Add-on)* | ~250 token EN (**-58% đầu ra model chính**) | ~250 vào + ~600 ra (rẻ hơn 10–30×, hoặc **miễn phí qua `agy`**) | **Tổng thể rẻ hơn ~40–58%** (tổng token thô trên cả hai model nhiều hơn một chút, độ trễ +1–2s) | Giải thích dài, tiết kiệm ngân sách Opus/Sonnet/GPT-4o |
+**Đo thực tế:** cùng một báo lỗi trên Claude Sonnet 5.5 tốn 98 token tiếng Thái và 42 token tiếng Anh (trên Gemini Flash là 33 và 30), tháng 12/2026. Dịch câu trả lời có tiết kiệm hay không tùy model và độ dài; bước dịch cũng tốn token.
 
 ### Nhà cung cấp khác
 
@@ -181,15 +176,15 @@ Khi tắt (mặc định), model chính trả lời bằng ngôn ngữ của b�
 
 | Nhà cung cấp | `provider` trong cấu hình | Model lite mặc định | Xác thực / Biến môi trường |
 | :--- | :--- | :--- | :--- |
-| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | Miễn phí qua `agy` CLI |
+| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | `agy` CLI |
 | **Google AI Studio** | `google` / `aistudio` | `gemini-3.5-flash-lite` | `GEMINI_API_KEY` hoặc `GOOGLE_API_KEY` |
 | **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-3.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` hoặc `VERTEX_API_KEY` |
 | **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (+ `CLOUDFLARE_GATEWAY_ID` tùy chọn) |
 | **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | Không cần (`LOCAL_LLM_BASE` tùy chọn) |
-| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
-| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen3.8-flash` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen3.8-flash` | `DASHSCOPE_API_KEY` |
 | **DeepSeek** | `deepseek` | `deepseek-chat` | `DEEPSEEK_API_KEY` |
-| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4-flash` | `ZHIPU_API_KEY` |
+| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4.7-flash` | `ZHIPU_API_KEY` |
 | **Moonshot AI (Kimi)** | `moonshot` / `kimi` | `moonshot-v1-8k` | `MOONSHOT_API_KEY` |
 | **Volcano Engine (Doubao / Ark)** | `volcengine` / `doubao` | `doubao-lite-4k` | `ARK_API_KEY` |
 | **MiniMax** | `minimax` | `MiniMax-Text-01` | `MINIMAX_API_KEY` |
@@ -228,6 +223,8 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill provider <name>      # Đặt nhà cung cấp backend (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # Chuyển giữa chế độ auto chạy nền và chỉ chạy khi gọi /pdistill
 /pdistill stats | log          # Xem tổng tiết kiệm + theo ngày/tuần/tháng hoặc lịch sử
+/pdistill reset               # Xóa thống kê và lịch sử (có bản sao lưu)
+/pdistill statusline on|off   # Hiện hoặc ẩn thanh trạng thái trong Claude Code
 raw: <prompt>                  # Bỏ qua pdistill cho một tin nhắn
 ```
 
@@ -247,7 +244,7 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # Tr�
 
 ### Ứng dụng desktop và web
 
-Các ứng dụng này chỉ chạy phần hướng dẫn, không chạy `distill.py`.
+Các ứng dụng này chỉ chạy phần hướng dẫn, không chạy `distill.py`. Chat của Gemini và ChatGPT không có lệnh `/pdistill`: hãy yêu cầu bằng lời bình thường.
 
 - **ChatGPT:** dán [`APP_PROMPT.md`](https://github.com/sufarwee/prompt-distill/blob/main/APP_PROMPT.md) vào Settings → Personalization → Custom Instructions.
 - **Gemini (web và ứng dụng Mac):** tại [gemini.google.com](https://gemini.google.com/), vào Customize (hoặc More) → Skills → Upload, rồi chọn [`SKILL.md`](https://github.com/sufarwee/prompt-distill/blob/main/skills/pdistill/SKILL.md). Hoặc dán `APP_PROMPT.md` vào một Gem mới.

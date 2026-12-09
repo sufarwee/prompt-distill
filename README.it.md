@@ -14,7 +14,7 @@
 `pdistill` trasforma un prompt in thailandese, cinese, giapponese, arabo, russo o in un inglese prolisso in una specifica tecnica strutturata, usando un piccolo modello a parte.
 
 - **Taglia le parole di riempimento:** saluti, formule di cortesia e ripetizioni vengono eliminati (dal livello `L1` in su). Requisiti, percorsi dei file e dettagli degli errori restano.
-- **Meno token:** prompt più corti di circa il 40–75% e, con la traduzione dell'output attiva, il 45–65% di output in meno dal modello principale. *Sono stime. In modalità automatica nella chat il modello principale riceve comunque il tuo messaggio originale e carica la skill.*
+- **Controllo dei token:** imposta separatamente il livello di input e quello della risposta. I prompt molto brevi possono allungarsi. *In modalità automatica in chat, il modello principale riceve comunque il messaggio originale e carica la skill.*
 - **Nessun cambio di modello:** non esegue mai `/model`, quindi la prompt cache resta intatta.
 - **Funziona con:** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Windows), GLM, Kimi e Trae.
 
@@ -70,7 +70,7 @@ pip install prompt-distill && pdistill-install
 ```bash
 npx prompt-distill-skill --manual                                            # Si esegue solo con /pdistill
 npx prompt-distill-skill --output-translate                                  # Add-on: attiva la traduzione personalizzata dell'output
-npx prompt-distill-skill --provider=agy                                      # Add-on: Gemini 4 Hydrogen gratuito di un altro fornitore (agy CLI)
+npx prompt-distill-skill --provider=agy                                      # Add-on: Gemini 4 Hydrogen (agy CLI)
 npx prompt-distill-skill --installed-only                                    # Installa solo per le CLI/app rilevate
 npx prompt-distill-skill --doctor                                            # Verifica installazioni, permessi e conflitti
 npx prompt-distill-skill --uninstall [--purge]                               # Rimuove in modo pulito skill e regole automatiche
@@ -168,12 +168,7 @@ Quando è disattivata (impostazione predefinita), il modello principale risponde
 
 La lunghezza delle risposte si imposta separatamente dal livello di input: `/pdistill output level L0|L1|L2|L3`.
 
-**Esempio: una risposta in thailandese o CJK (stima)**
-
-| Modalità | Output del modello principale | Traduzione del modello lite | Costo totale / impatto sulla quota | Ideale per |
-| :--- | :--- | :--- | :--- | :--- |
-| **`output_translate: false`** *(Predefinito)* | ~600 token thai (100% a tariffa alta) | 0 token | Riferimento (100% del costo principale), latenza minima | Risposte brevi e velocità quotidiana |
-| **`output_translate: true`** *(Add-on)* | ~250 token EN (**-58% output principale**) | ~250 in + ~600 out (10–30× più economico, o **gratis tramite `agy`**) | **~40–58% più economico nel complesso** (leggermente più token grezzi sommando i due modelli, +1–2s di latenza) | Spiegazioni lunghe, risparmio sul budget Opus/Sonnet/GPT-4o |
+**Misurato:** la stessa segnalazione di bug su Claude Sonnet 5.5 contava 98 token in thailandese e 42 in inglese (33 e 30 su Gemini Flash), dicembre 2026. Che tradurre le risposte faccia risparmiare dipende dal modello e dalla lunghezza; anche la traduzione consuma token.
 
 ### Altri provider
 
@@ -181,15 +176,15 @@ La lunghezza delle risposte si imposta separatamente dal livello di input: `/pdi
 
 | Provider | `provider` nella configurazione | Modello lite predefinito | Autenticazione / variabile d'ambiente |
 | :--- | :--- | :--- | :--- |
-| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | Gratuito tramite `agy` CLI |
+| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | `agy` CLI |
 | **Google AI Studio** | `google` / `aistudio` | `gemini-3.5-flash-lite` | `GEMINI_API_KEY` or `GOOGLE_API_KEY` |
 | **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-3.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` or `VERTEX_API_KEY` |
 | **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (+ `CLOUDFLARE_GATEWAY_ID` facoltativo) |
 | **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | Nessuna (`LOCAL_LLM_BASE` facoltativo) |
-| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
-| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen3.8-flash` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen3.8-flash` | `DASHSCOPE_API_KEY` |
 | **DeepSeek** | `deepseek` | `deepseek-chat` | `DEEPSEEK_API_KEY` |
-| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4-flash` | `ZHIPU_API_KEY` |
+| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4.7-flash` | `ZHIPU_API_KEY` |
 | **Moonshot AI (Kimi)** | `moonshot` / `kimi` | `moonshot-v1-8k` | `MOONSHOT_API_KEY` |
 | **Volcano Engine (Doubao / Ark)** | `volcengine` / `doubao` | `doubao-lite-4k` | `ARK_API_KEY` |
 | **MiniMax** | `minimax` | `MiniMax-Text-01` | `MINIMAX_API_KEY` |
@@ -228,6 +223,8 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill provider <name>      # Imposta il provider di backend (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # Passa tra modalità automatica in background e solo /pdistill
 /pdistill stats | log          # Mostra i risparmi totali + giornalieri/settimanali/mensili o la cronologia
+/pdistill reset               # Cancella statistiche e cronologia (backup conservato)
+/pdistill statusline on|off   # Mostra o nascondi la barra di stato in Claude Code
 raw: <prompt>                  # Salta pdistill per un singolo messaggio
 ```
 
@@ -247,7 +244,7 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # Aiu
 
 ### App desktop e web
 
-Eseguono solo le istruzioni, non `distill.py`.
+Eseguono solo le istruzioni, non `distill.py`. La chat di Gemini e ChatGPT non ha il comando `/pdistill`: chiedilo con parole normali.
 
 - **ChatGPT:** incolla [`APP_PROMPT.md`](https://github.com/sufarwee/prompt-distill/blob/main/APP_PROMPT.md) in Settings → Personalization → Custom Instructions.
 - **Gemini (web e app per Mac):** su [gemini.google.com](https://gemini.google.com/), vai su Customize (o More) → Skills → Upload e scegli [`SKILL.md`](https://github.com/sufarwee/prompt-distill/blob/main/skills/pdistill/SKILL.md). In alternativa incolla `APP_PROMPT.md` in un nuovo Gem.

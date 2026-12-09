@@ -59,6 +59,40 @@ class DistillTests(unittest.TestCase):
             stdin=subprocess.DEVNULL,
         )
 
+    def test_fixed_constraints_line_is_not_counted_as_distilled_prompt(self):
+        spec = "Fix login: spinner hangs after click, no dashboard redirect."
+        footer = "Constraints: No git commands; preserve existing UI/colors/styles (unless the input explicitly asks)."
+        _, with_footer, _, _ = self.mod.record_stats("ช่วยแก้ bug login ให้หน่อยครับ " * 6, spec + "\n" + footer, "L1", "fake")
+        _, body_only, _, _ = self.mod.record_stats("ช่วยแก้ bug login ให้หน่อยครับ " * 6, spec, "L1", "fake")
+        self.assertEqual(with_footer, body_only)
+
+    def test_reset_clears_stats_keeps_config_and_a_backup(self):
+        self.mod.record_stats("ทดสอบระบบ " * 5, "test system", "L1", "fake")
+        cfg = os.path.join(self.mod.PDISTILL_DIR, "config.json")
+        with open(cfg, "w", encoding="utf-8") as f:
+            f.write("{}")
+        self.mod.reset_stats()
+        left = os.listdir(self.mod.PDISTILL_DIR)
+        self.assertNotIn("stats.json", left)
+        self.assertNotIn("history.jsonl", left)
+        self.assertIn("config.json", left)
+        self.assertTrue(any(n.startswith("backup-") for n in left))
+
+    def test_statusline_off_removes_only_our_entry(self):
+        path = os.path.expanduser("~/.claude/settings.json")
+        self.mod.toggle_statusline(True)
+        with open(path, encoding="utf-8") as f:
+            self.assertIn("statusLine", json.load(f))
+        self.mod.toggle_statusline(False)
+        with open(path, encoding="utf-8") as f:
+            self.assertNotIn("statusLine", json.load(f))
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"statusLine": {"type": "command", "command": "echo mine"}}, f)
+        with self.assertRaises(SystemExit):
+            self.mod.toggle_statusline(False)
+        with open(path, encoding="utf-8") as f:
+            self.assertIn("statusLine", json.load(f))
+
     def test_concurrent_record_stats_keeps_every_update(self):
         n = 30
         with ProcessPoolExecutor(max_workers=6) as ex:

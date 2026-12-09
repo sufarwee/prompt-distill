@@ -22,7 +22,7 @@ const ruleBlock = `${START_MARKER}
 - Input level (L0-L3) controls input prompt compression; output_level (L0-L3) controls reply verbosity independently (L0=detailed, L1=concise, L2=bullets, L3=code-only). The same single chosen lite provider handles both input & output translation.
 - When trigger_mode is "auto" and the user writes in Thai or any non-English language (unless prefixed with raw:), automatically invoke pdistill BEFORE executing code changes. When trigger_mode is "manual", run only on explicit /pdistill invocation.
 - Levels: L0=translate to technical EN only, L1=light EN compression (default), L2=medium EN compression (3-5 bullets), L3=ultra-compact EN (1-3 lines).
-- Sub-process Lite Delegation Only: NEVER switch the active session model (/model). Keep e.g. opusplan intact and delegate translation/compression to a lightweight sub-process only (claude_translate_model: "haiku" via sub-process on Claude Code to preserve Prompt Cache, or set provider: "agy" in ~/.pdistill/config.json to use agy --model gemini-4-hydrogen-low instead of haiku; agy_translate_model: "gemini-4-hydrogen-low" with "gemini-4-hydrogen-medium" fallback on Antigravity; or configured Chinese cloud provider such as Alibaba Cloud DashScope qwen-turbo, DeepSeek, Zhipu glm-4-flash, Moonshot, Volcengine, MiniMax, SiliconFlow).
+- Sub-process Lite Delegation Only: NEVER switch the active session model (/model). Keep e.g. opusplan intact and delegate translation/compression to a lightweight sub-process only (claude_translate_model: "haiku" via sub-process on Claude Code to preserve Prompt Cache, or set provider: "agy" in ~/.pdistill/config.json to use agy --model gemini-4-hydrogen-low instead of haiku; agy_translate_model: "gemini-4-hydrogen-low" with "gemini-4-hydrogen-medium" fallback on Antigravity; or configured Chinese cloud provider such as Alibaba Cloud DashScope qwen3.8-flash, DeepSeek, Zhipu glm-4.7-flash, Moonshot, Volcengine, MiniMax, SiliconFlow).
 - Do NOT recurse if PDISTILL_SUBPROCESS=1 is set in the environment.
 - Phase 2 Output Translation (toggleable via output_translate in ~/.pdistill/config.json):
   - When output_translate is false (default): Distill input to EN, and instruct the primary model to reply directly in the user's original input language (e.g., Thai) without pdistill post-processing the output.
@@ -329,8 +329,8 @@ async function askSetupIfFirstInstall(isFirstInstall) {
     console.log(
       "\nChoose your lite translation/compression backend (can be changed anytime in ~/.pdistill/config.json):"
     );
-    console.log("  1) Own CLI's smallest model [Default: auto — e.g. haiku on Claude Code, qwen-turbo, etc.]");
-    console.log("  2) Cross-provider free Gemini 4 Hydrogen via agy CLI (saves Haiku/primary quota)");
+    console.log("  1) Own CLI's smallest model [Default: auto — e.g. haiku on Claude Code, qwen3.8-flash, etc.]");
+    console.log("  2) Cross-provider Gemini 4 Hydrogen via agy CLI (saves Haiku/primary quota)");
     const ans = (await ask("Select backend [1/2] (default 1): ")).trim();
     prov = ans === "2" ? "agy" : "auto";
   }

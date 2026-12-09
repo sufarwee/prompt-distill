@@ -14,7 +14,7 @@
 `pdistill` menukar prompt dalam bahasa Thai, Cina, Jepun, Arab, Rusia, atau bahasa Inggeris yang berjela-jela kepada spesifikasi teknikal berstruktur, menggunakan model kecil secara sampingan.
 
 - **Membuang kata pengisi:** sapaan, bahasa sopan, dan pengulangan digugurkan (tahap `L1` ke atas). Keperluan, laluan fail, dan butiran ralat dikekalkan.
-- **Kurang token:** prompt kira-kira 40–75% lebih pendek dan, apabila terjemahan output dihidupkan, output model utama berkurang 45–65%. *Ini adalah anggaran. Dalam mod auto sembang, model utama masih menerima mesej asal anda dan memuatkan skill.*
+- **Kawalan token:** tetapkan tahap input dan tahap jawapan secara berasingan. Prompt yang sangat pendek boleh menjadi lebih panjang. *Dalam mod auto di sembang, model utama masih menerima mesej asal anda dan memuatkan skill.*
 - **Tiada pertukaran model:** ia tidak pernah menjalankan `/model`, jadi prompt cache anda kekal.
 - **Berfungsi dengan:** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Windows), GLM, Kimi, dan Trae.
 
@@ -70,7 +70,7 @@ pip install prompt-distill && pdistill-install
 ```bash
 npx prompt-distill-skill --manual                                            # Jalankan hanya pada /pdistill
 npx prompt-distill-skill --output-translate                                  # Tambahan: aktifkan terjemahan output tersuai
-npx prompt-distill-skill --provider=agy                                      # Tambahan: Gemini 4 Hydrogen percuma daripada jenama lain (agy CLI)
+npx prompt-distill-skill --provider=agy                                      # Add-on: Gemini 4 Hydrogen (agy CLI)
 npx prompt-distill-skill --installed-only                                    # Pasang hanya untuk CLI/App yang dikesan
 npx prompt-distill-skill --doctor                                            # Sahkan pemasangan, kebenaran & konflik
 npx prompt-distill-skill --uninstall [--purge]                               # Buang skill & peraturan auto dengan bersih
@@ -168,12 +168,7 @@ Apabila dimatikan (lalai), model utama membalas dalam bahasa anda dan `pdistill`
 
 Panjang balasan ditetapkan berasingan daripada tahap input: `/pdistill output level L0|L1|L2|L3`.
 
-**Contoh: satu balasan Thai atau CJK (anggaran)**
-
-| Mod | Output Model Utama | Terjemahan Model Lite | Jumlah Kesan Kos / Kuota | Sesuai Untuk |
-| :--- | :--- | :--- | :--- | :--- |
-| **`output_translate: false`** *(Lalai)* | ~600 token Thai (100% kadar mahal) | 0 token | Garis asas (100% kos utama), kependaman paling rendah | Balasan pendek & kelajuan harian |
-| **`output_translate: true`** *(Tambahan)* | ~250 token EN (**-58% output utama**) | ~250 masuk + ~600 keluar (10–30× lebih murah, atau **percuma melalui `agy`**) | **~40–58% lebih murah secara keseluruhan** (jumlah token mentah merentas kedua-dua model lebih sedikit tinggi, kependaman +1–2s) | Penjelasan panjang, menjimatkan bajet Opus/Sonnet/GPT-4o |
+**Diukur:** satu laporan pepijat yang sama pada Claude Sonnet 5.5 menggunakan 98 token dalam bahasa Thai dan 42 dalam bahasa Inggeris (33 dan 30 pada Gemini Flash), Disember 2026. Sama ada menterjemah jawapan menjimatkan wang bergantung pada model dan panjang jawapan; terjemahan juga menggunakan token.
 
 ### Penyedia lain
 
@@ -181,15 +176,15 @@ Panjang balasan ditetapkan berasingan daripada tahap input: `/pdistill output le
 
 | Penyedia | Konfigurasi `provider` | Model Lite Lalai | Pengesahan / Env Var |
 | :--- | :--- | :--- | :--- |
-| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | Percuma melalui `agy` CLI |
+| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | `agy` CLI |
 | **Google AI Studio** | `google` / `aistudio` | `gemini-3.5-flash-lite` | `GEMINI_API_KEY` atau `GOOGLE_API_KEY` |
 | **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-3.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` atau `VERTEX_API_KEY` |
 | **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (+ `CLOUDFLARE_GATEWAY_ID` pilihan) |
 | **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | Tiada (`LOCAL_LLM_BASE` pilihan) |
-| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
-| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen3.8-flash` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen3.8-flash` | `DASHSCOPE_API_KEY` |
 | **DeepSeek** | `deepseek` | `deepseek-chat` | `DEEPSEEK_API_KEY` |
-| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4-flash` | `ZHIPU_API_KEY` |
+| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4.7-flash` | `ZHIPU_API_KEY` |
 | **Moonshot AI (Kimi)** | `moonshot` / `kimi` | `moonshot-v1-8k` | `MOONSHOT_API_KEY` |
 | **Volcano Engine (Doubao / Ark)** | `volcengine` / `doubao` | `doubao-lite-4k` | `ARK_API_KEY` |
 | **MiniMax** | `minimax` | `MiniMax-Text-01` | `MINIMAX_API_KEY` |
@@ -228,6 +223,8 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill provider <name>      # Tetapkan penyedia backend (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # Tukar antara mod latar auto dan /pdistill sahaja
 /pdistill stats | log          # Lihat penjimatan keseluruhan + harian/mingguan/bulanan atau sejarah
+/pdistill reset               # Kosongkan statistik dan sejarah (sandaran disimpan)
+/pdistill statusline on|off   # Tunjuk atau sembunyi bar status dalam Claude Code
 raw: <prompt>                  # Langkau pdistill untuk satu mesej
 ```
 
@@ -247,7 +244,7 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # Ban
 
 ### Aplikasi desktop dan web
 
-Aplikasi ini hanya menjalankan arahan, bukan `distill.py`.
+Aplikasi ini hanya menjalankan arahan, bukan `distill.py`. Sembang Gemini dan ChatGPT tiada arahan `/pdistill`: minta dengan ayat biasa.
 
 - **ChatGPT:** tampal [`APP_PROMPT.md`](https://github.com/sufarwee/prompt-distill/blob/main/APP_PROMPT.md) ke dalam Settings → Personalization → Custom Instructions.
 - **Gemini (web dan aplikasi Mac):** di [gemini.google.com](https://gemini.google.com/), pergi ke Customize (atau More) → Skills → Upload, dan pilih [`SKILL.md`](https://github.com/sufarwee/prompt-distill/blob/main/skills/pdistill/SKILL.md). Atau tampal `APP_PROMPT.md` ke dalam Gem baharu.
