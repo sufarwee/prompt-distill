@@ -45,8 +45,8 @@ a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--line)}
 a:hover{text-decoration-color:var(--y)}
 :focus-visible{outline:2px solid var(--y);outline-offset:3px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-nav.wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:44px;padding-bottom:28px;font-size:15px}
-nav b{font:700 20px var(--disp)}nav b i{font-style:normal;color:var(--y)}
+nav.wrap{--nav-y:44px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:max(var(--nav-y),env(safe-area-inset-top));font-size:15px}
+nav b{font:700 clamp(24px,2.4vw,30px) var(--disp)}nav b i{font-style:normal;color:var(--y)}
 nav div{display:flex;gap:22px}
 h1,h2{font-family:var(--disp);font-weight:700;line-height:1.1;letter-spacing:-.025em;text-wrap:balance}
 h1{font-size:clamp(2.4rem,4.4vw,3.6rem)}
