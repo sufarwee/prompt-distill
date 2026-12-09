@@ -21,7 +21,7 @@ try:
 except ImportError:
     fcntl = None
 
-PDISTILL_VERSION = "1.14.0"
+PDISTILL_VERSION = "1.14.1"
 PDISTILL_DIR = os.path.expanduser("~/.pdistill")
 CONFIG_PATH = os.path.join(PDISTILL_DIR, "config.json")
 STATS_PATH = os.path.join(PDISTILL_DIR, "stats.json")
@@ -559,7 +559,7 @@ def aggregate_periods(entries):
 def _format_bucket_row(label, b):
     pct = max(0, round((1 - b["distilled"] / b["raw"]) * 100)) if b["raw"] > 0 else 0
     return (
-        f"  {label:<10} | {b['count']:>3} reqs | {make_bar(pct)} -{pct:>2}% | "
+        f"  {label:<10} | {b['count']:>3} reqs | {make_bar(pct)} {pct:>2}% | "
         f"saved ~{b['saved']:,} tokens"
     )
 

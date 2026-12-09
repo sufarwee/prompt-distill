@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" width="100%" style="max-width:920px;height:auto;" font-family="Lexend, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <!-- Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee -->
+  <title id="t">Where pdistill shows its savings</title>
+  <desc id="d">pdistill sits in the middle. Claude Code, Antigravity and Qwen CLI show a live status bar. Codex CLI, Gemini CLI, OpenCode, JCode and other CLIs show a footer line or /pdistill stats. Claude app, Gemini web and ChatGPT chat use the SKILL.md instructions only.</desc>
+  <defs>
+    <pattern id="isoGrid" width="60" height="34.64" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 60 17.32 L 30 34.64 L 0 17.32 Z" fill="none" stroke="#2a2a2e" stroke-width="0.9"/>
+    </pattern>
+    <radialGradient id="isoFade" cx="50%" cy="46%" r="54%">
+      <stop offset="45%" stop-color="#0b0b0c" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0b0b0c" stop-opacity="1"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <!-- one node: a flat diamond with a small cube on it, drawn once and reused -->
+    <g id="cube">
+      <path d="M0 -4 L12 2 L0 8 L-12 2 Z" fill="#0b0b0c" stroke-width="1.6"/>
+      <path d="M-12 2 L0 8 L0 20 L-12 14 Z M0 8 L12 2 L12 14 L0 20 Z" fill="#0b0b0c" stroke-width="1.6"/>
+    </g>
+    <style>
+      .lbl { font-size: 14px; font-weight: 600; fill: #f3f2ec; paint-order: stroke; stroke: #0b0b0c; stroke-width: 4px; stroke-linejoin: round; }
+      .sub { font-size: 11.5px; font-weight: 500; fill: #a4a29a; paint-order: stroke; stroke: #0b0b0c; stroke-width: 3.5px; stroke-linejoin: round; }
+      .acc { font-size: 15px; font-weight: 700; fill: #ffc61a; paint-order: stroke; stroke: #0b0b0c; stroke-width: 4px; stroke-linejoin: round; }
+      .grp { font-size: 16px; font-weight: 700; fill: #f3f2ec; }
+      .on  { fill: #1a1608; stroke: #ffc61a; stroke-width: 1.8; }
+      .off { fill: #141416; stroke: #6b6a64; stroke-width: 1.6; }
+      .app { fill: #141416; stroke: #3b3b40; stroke-width: 1.6; }
+      @media (prefers-reduced-motion: reduce) { .pulse { display: none; } }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="920" height="560" rx="16" fill="#0b0b0c" stroke="#2a2a2e" stroke-width="1.5"/>
+  <rect x="20" y="20" width="880" height="520" fill="url(#isoGrid)"/>
+  <rect x="20" y="20" width="880" height="520" fill="url(#isoFade)"/>
+
+  <!-- Group headings -->
+  <text x="140" y="52" text-anchor="middle" class="grp">Status bar</text>
+  <text x="140" y="71" text-anchor="middle" class="sub">savings stay under the prompt</text>
+  <text x="780" y="40" text-anchor="middle" class="grp">Reply footer</text>
+  <text x="780" y="59" text-anchor="middle" class="sub">or type /pdistill stats</text>
+
+  <!-- Links to the hub -->
+  <g stroke="#ffc61a" stroke-width="2" fill="none">
+    <line x1="158" y1="158" x2="414" y2="228"/>
+    <line x1="158" y1="263" x2="414" y2="255"/>
+    <line x1="158" y1="368" x2="414" y2="282"/>
+  </g>
+  <g stroke="#6b6a64" stroke-width="1.6" stroke-dasharray="5,4" fill="none">
+    <line x1="506" y1="226" x2="754" y2="123"/>
+    <line x1="506" y1="240" x2="754" y2="198"/>
+    <line x1="506" y1="255" x2="754" y2="273"/>
+    <line x1="506" y1="270" x2="754" y2="348"/>
+    <line x1="506" y1="284" x2="754" y2="423"/>
+  </g>
+  <g stroke="#3b3b40" stroke-width="1.6" stroke-dasharray="3,5" fill="none">
+    <line x1="460" y1="342" x2="300" y2="440"/>
+    <line x1="460" y1="342" x2="460" y2="440"/>
+    <line x1="460" y1="342" x2="620" y2="440"/>
+  </g>
+
+  <!-- Status bar nodes (live) -->
+  <g>
+    <g class="on" transform="translate(140 150)"><use href="#cube" stroke="#ffc61a"/></g>
+    <text x="140" y="190" text-anchor="middle" class="lbl">Claude Code</text>
+    <text x="140" y="206" text-anchor="middle" class="sub">tested</text>
+  </g>
+  <g>
+    <g class="on" transform="translate(140 255)"><use href="#cube" stroke="#ffc61a"/></g>
+    <text x="140" y="295" text-anchor="middle" class="lbl">Antigravity (agy)</text>
+    <text x="140" y="311" text-anchor="middle" class="sub">tested</text>
+  </g>
+  <g>
+    <g class="on" transform="translate(140 360)"><use href="#cube" stroke="#ffc61a"/></g>
+    <text x="140" y="400" text-anchor="middle" class="lbl">Qwen CLI</text>
+    <text x="140" y="416" text-anchor="middle" class="sub">configured, not yet tested</text>
+  </g>
+
+  <!-- Reply footer nodes -->
+  <g><g class="off" transform="translate(780 115)"><use href="#cube" stroke="#a4a29a"/></g><text x="780" y="155" text-anchor="middle" class="lbl">Codex CLI</text></g>
+  <g><g class="off" transform="translate(780 190)"><use href="#cube" stroke="#a4a29a"/></g><text x="780" y="230" text-anchor="middle" class="lbl">Gemini CLI</text></g>
+  <g><g class="off" transform="translate(780 265)"><use href="#cube" stroke="#a4a29a"/></g><text x="780" y="305" text-anchor="middle" class="lbl">OpenCode</text></g>
+  <g><g class="off" transform="translate(780 340)"><use href="#cube" stroke="#a4a29a"/></g><text x="780" y="380" text-anchor="middle" class="lbl">JCode</text></g>
+  <g><g class="off" transform="translate(780 415)"><use href="#cube" stroke="#a4a29a"/></g><text x="780" y="455" text-anchor="middle" class="lbl">Kimi, GLM, DeepSeek</text></g>
+
+  <!-- Hub -->
+  <ellipse cx="460" cy="278" rx="66" ry="22" fill="none" stroke="#ffc61a" stroke-opacity="0.35" stroke-width="1.4"/>
+  <g filter="url(#glow)">
+    <path d="M460 196 L504 218 L460 240 L416 218 Z" fill="#ffc61a" stroke="#0b0b0c" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M416 218 L460 240 L460 288 L416 266 Z" fill="#8a6a0c" stroke="#0b0b0c" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M460 240 L504 218 L504 266 L460 288 Z" fill="#b8890f" stroke="#0b0b0c" stroke-width="1.5" stroke-linejoin="round"/>
+  </g>
+  <text x="460" y="326" text-anchor="middle" class="acc">/pdistill</text>
+
+  <!-- Chat apps -->
+  <text x="460" y="528" text-anchor="middle" class="sub">Chat apps follow the SKILL.md instructions only: no local script, settings or stats</text>
+  <g>
+    <g class="app" transform="translate(300 462)"><use href="#cube" stroke="#a4a29a"/></g>
+  </g>
+  <g>
+    <g class="app" transform="translate(460 462)"><use href="#cube" stroke="#a4a29a"/></g>
+  </g>
+  <g>
+    <g class="app" transform="translate(620 462)"><use href="#cube" stroke="#a4a29a"/></g>
+  </g>
+  <text x="300" y="503" text-anchor="middle" class="lbl">Claude app</text>
+  <text x="460" y="503" text-anchor="middle" class="lbl">Gemini web / Mac</text>
+  <text x="620" y="503" text-anchor="middle" class="lbl">ChatGPT</text>
+
+  <!-- One pulse along the middle link: the only motion -->
+  <circle class="pulse" r="4.5" fill="#ffc61a" filter="url(#glow)">
+    <animateMotion dur="2.6s" repeatCount="indefinite" path="M 158 263 L 414 255"/>
+  </circle>
+</svg>

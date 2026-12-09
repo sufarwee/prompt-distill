@@ -1,0 +1,40 @@
+name: Deploy website to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["web-v2/**", "docs/assets/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble the site
+        run: |
+          mkdir _site
+          rsync -a --exclude build.py --exclude docs.md web-v2/ _site/
+          # the pages share the screenshots and the install video with the old site folder
+          rsync -a docs/assets/shots docs/assets/install-npx.* _site/assets/
+          find _site -name '*.html' -exec sed -i 's#\.\./\.\./docs/assets/#../assets/#g; s#\.\./docs/assets/#assets/#g' {} +
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

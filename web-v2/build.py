@@ -1,0 +1,376 @@
+#!/usr/bin/env python3
+"""Build the Thai pages (from index.html and ../README.th.md), the SEO head of all pages and sitemap.xml.
+
+Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
+Usage: python3 web-v2/build.py   (needs the GitHub CLI for markdown rendering)
+"""
+import json
+import pathlib
+import re
+import subprocess
+import sys
+
+WEB = pathlib.Path(__file__).resolve().parent
+URL = "https://sufarwee.github.io/prompt-distill/"
+
+# English text node -> Thai. A key that no longer matches stops the build, so edits to index.html cannot drift silently.
+TH = {
+    "Describe the bug the way you would tell a teammate, in Thai, Japanese, Arabic or rambling English. pdistill": "เล่า bug เหมือนคุยกับเพื่อนร่วมทีม จะเป็นไทย ญี่ปุ่น อาหรับ หรืออังกฤษยาวๆ ก็ได้ pdistill จะ",
+    "distills and compresses": "กลั่นและบีบอัด",
+    "it into a tidy task spec before your coding AI starts work.": "ให้เป็นสเปกงานที่ชัดเจน ก่อน AI ของคุณลงมือ",
+    "Copy": "คัดลอก",
+    "Your language changes the token bill": "ภาษาที่คุณพิมพ์ ทำให้ค่า token ต่างกัน",
+    "This is a measurement, not a list of supported languages. The same bug report was sent in each language and the tokens counted.": "นี่คือผลวัด ไม่ใช่รายชื่อภาษาที่รองรับ รายงาน bug ข้อความเดียวกันถูกส่งในแต่ละภาษาแล้วนับ token",
+    "Write in your own language": "พิมพ์ด้วยภาษาของคุณ",
+    "pdistill reads whatever you type, in any language the AI can read, and hands your coding AI a clear English spec. These are just a few.": "pdistill อ่านสิ่งที่คุณพิมพ์ จะภาษาไหนก็ได้ที่ AI อ่านออก แล้วส่งสเปกภาษาอังกฤษที่ชัดเจนให้ AI เขียนโค้ดของคุณ นี่เป็นเพียงตัวอย่างบางส่วน",
+    "Every token in and out comes off your subscription limit or your API invoice. Skills, MCP servers, agents and correction rounds already eat plenty. The language you write in changes the count too.": "ทุก token ทั้งขาเข้าและขาออกถูกหักจากโควตา subscription หรือบิล API ของคุณ ลำพัง skill, MCP, agent และการสั่งแก้หลายรอบก็กินไปมากแล้ว ภาษาที่คุณพิมพ์ก็ทำให้จำนวนต่างกันด้วย",
+    "One identical bug report, measured in December 2026 with Claude Sonnet 5.5 and Gemini Flash. Other models and other text give other numbers.": "รายงาน bug ข้อความเดียวกัน วัดเมื่อธันวาคม 2026 ด้วย Claude Sonnet 5.5 และ Gemini Flash โมเดลอื่นหรือข้อความอื่นจะได้ตัวเลขต่างกัน",
+    "One prompt, start to finish": "หนึ่ง prompt ตั้งแต่ต้นจนจบ",
+    "The core path is on the top line. The two lighter blocks are optional extras.": "เส้นบนคือเส้นทางหลัก ส่วนบล็อกสีอ่อนสองอันเป็นตัวเลือกเสริม",
+    "Tell it like a story. Get a task list.": "เล่าเป็นเรื่อง ได้เป็นรายการงาน",
+    "You don't need the file or class name. Describe what you remember, and your coding agent gets a clear list to search from. Filler words are dropped from level L1 up. A clearer brief can mean fewer rounds of corrections.": "ไม่ต้องรู้ชื่อไฟล์หรือ class เล่าเท่าที่นึกออก agent จะได้รายการที่ชัดเจนไว้ค้นต่อ คำสร้อยถูกตัดตั้งแต่ระดับ L1 ขึ้นไป โจทย์ที่ชัดกว่าอาจช่วยให้สั่งแก้น้อยรอบลง",
+    "Illustrative example.": "ตัวอย่างประกอบ",
+    "Pick how hard it squeezes": "เลือกได้ว่าจะบีบแค่ไหน",
+    "Four levels. Press": "มีสี่ระดับ กดปุ่ม",
+    "to": "ถึง",
+    "on your keyboard, or click.": "บนคีย์บอร์ด หรือคลิกเลือก",
+    "L0 translate": "L0 แปลอย่างเดียว",
+    "L1 balanced": "L1 สมดุล",
+    "L2 bullets": "L2 หัวข้อย่อย",
+    "L3 ultra short": "L3 สั้นที่สุด",
+    "Illustrative output. Real wording depends on the small model you choose.": "ผลลัพธ์ตัวอย่าง ถ้อยคำจริงขึ้นกับโมเดลเล็กที่เลือก",
+    "Your cheapest model is sitting idle.": "โมเดลที่ถูกที่สุดกำลังว่างอยู่",
+    "With": "เมื่อใช้",
+    ", Opus plans and Sonnet builds. Haiku is cheap and idle, so pdistill hands it the translating. It runs as a separate process: no": "Opus เป็นคนคิด Sonnet เป็นคนทำ ส่วน Haiku ว่างและราคาถูก pdistill จึงให้ทำหน้าที่แปล โดยรันเป็นโปรเซสแยก ไม่สลับ",
+    "switch, and your session keeps its prompt cache. Gemini, Qwen and other tools have a small model too, and the idea is the same.": "และ session ยังใช้ prompt cache เดิมได้ Gemini, Qwen และเครื่องมืออื่นก็มีโมเดลเล็กเช่นกัน หลักการเดียวกัน",
+    "Why that matters:": "ทำไมถึงสำคัญ:",
+    "a prompt cache belongs to one model. Switch to a cheaper model mid-session and it starts cold, so the whole context is paid for again.": "prompt cache ผูกกับโมเดลเดียว ถ้าสลับไปโมเดลถูกกว่ากลางคัน cache จะเริ่มใหม่ และต้องจ่ายค่า context ทั้งก้อนอีกครั้ง",
+    "Cache lifetime, 5 minutes or 1 hour, is set by your tool and plan. pdistill does not change it; a long pause still expires the cache.": "อายุ cache 5 นาทีหรือ 1 ชั่วโมงกำหนดโดยเครื่องมือและแพ็กเกจของคุณ pdistill ไม่ได้เปลี่ยนค่านี้ ถ้าหยุดนาน cache ก็หมดอายุตามปกติ",
+    "Works where you already code": "ใช้ได้ในเครื่องมือที่คุณใช้อยู่",
+    "Set input and output separately": "ตั้งขาเข้าและขาออกแยกกัน",
+    "Sometimes you just want the change and will check it in the real app. Ask for less back.": "บางครั้งคุณแค่อยากให้แก้ แล้วไปดูผลจากของจริง ก็ขอคำตอบให้น้อยลงได้",
+    "What you send": "สิ่งที่ส่งไป",
+    "What you get": "สิ่งที่ได้กลับ",
+    "translated, nothing removed": "แปลครบ ไม่ตัดอะไร",
+    "filler removed": "ตัดคำสร้อย",
+    "3 to 5 bullets": "3 ถึง 5 หัวข้อ",
+    "1 to 3 lines": "1 ถึง 3 บรรทัด",
+    "detailed": "ละเอียด",
+    "concise": "กระชับ",
+    "bullets": "หัวข้อย่อย",
+    "code only": "เฉพาะโค้ด",
+    "Honest limits: very short prompts can come out longer, and distilling uses some small-model tokens. Inside a chat session your original message is already in context, so the gain there is a clearer task. To send fewer input tokens, distill in a terminal and paste the result.": "ข้อจำกัด: prompt ที่สั้นมากอาจยาวขึ้น และการกลั่นก็ใช้ token ของโมเดลเล็ก ในแชตข้อความต้นฉบับอยู่ใน context แล้ว สิ่งที่ได้คือโจทย์ที่ชัดขึ้น ถ้าอยากส่ง input น้อยลง ให้กลั่นใน terminal แล้วนำผลไปวาง",
+    "On a subscription": "ใช้แบบ subscription",
+    "Leave more of your usage limit for planning and building.": "เหลือโควตาไว้ให้งานคิดและงานสร้างมากขึ้น",
+    "Paying per API call": "จ่ายตามการใช้ API",
+    "Shorter replies mean fewer output tokens, usually the expensive side.": "คำตอบสั้นลง output token น้อยลง ซึ่งมักเป็นฝั่งที่แพงกว่า",
+    "On a modest computer": "เครื่องคอมไม่แรง",
+    "The script is small. The model can run in the cloud.": "script ตัวเล็ก ส่วนโมเดลรันบน cloud ได้",
+    "With your own LLM": "มี LLM ของตัวเอง",
+    "Point it at Ollama, LM Studio or a tuned model on any OpenAI-compatible endpoint.": "ต่อกับ Ollama, LM Studio หรือโมเดลที่ปรับแต่งเองผ่าน endpoint แบบ OpenAI-compatible",
+    "Bring your own small model": "เลือกโมเดลเล็กของคุณเอง",
+    "Use the CLI's own model, or send the distilling to an external one. Switch with": "ใช้โมเดลของ CLI เอง หรือส่งงานกลั่นไปโมเดลภายนอก เปลี่ยนด้วยคำสั่ง",
+    "Provider": "ผู้ให้บริการ",
+    "Keys stay in environment variables. They are not written to the config file.": "API key อยู่ใน environment variable ไม่ถูกเขียนลงไฟล์ config",
+    "Smallest default models:": "โมเดลเล็กค่าเริ่มต้น:",
+    "on Alibaba,": "บน Alibaba และ",
+    "on Zhipu. You can set any other model ID.": "บน Zhipu เปลี่ยนเป็นโมเดลอื่นได้",
+    "No terminal? Use it in the app": "ไม่ใช้ terminal ก็ใช้ในแอปได้",
+    "The full": "ใช้",
+    "with the local script and your settings. Paid plans.": "ได้เต็ม ทั้ง script และการตั้งค่าของคุณ (แพ็กเกจเสียเงิน)",
+    "Upload": "อัปโหลด",
+    "under Skills. Claude follows the instructions only: no local script, settings or stats.": "ในเมนู Skills แล้ว Claude จะทำตามคำสั่งในไฟล์เท่านั้น ไม่มี script การตั้งค่า หรือสถิติ",
+    "There is no": "ไม่มีคำสั่ง",
+    "here. On the Skills page choose Create, then Upload, and pick SKILL.md. Then ask in plain words, for example “distill this prompt”.": "ให้ไปหน้า Skills เลือก Create แล้ว Upload ไฟล์ SKILL.md จากนั้นพิมพ์สั่งธรรมดา เช่น “distill this prompt”",
+    "Paste": "วาง",
+    "into Settings → Personalization → Custom Instructions. No": "ใน Settings → Personalization → Custom Instructions และไม่มีคำสั่ง",
+    "command.": "",
+    "Two questions, then back to work": "ตอบสองคำถาม แล้วกลับไปทำงาน",
+    "Run the command, pick a level, pick a backend. Settings live in one file that every tool shares.": "รันคำสั่ง เลือกระดับ เลือก backend การตั้งค่าอยู่ในไฟล์เดียวที่ทุกเครื่องมือใช้ร่วมกัน",
+    "Questions people ask": "คำถามที่พบบ่อย",
+    "What is pdistill?": "pdistill คืออะไร",
+    "An open source skill for AI coding tools. A small model translates and tidies your prompt into a technical English spec before your main model works on it.": "skill โอเพนซอร์สสำหรับเครื่องมือเขียนโค้ดด้วย AI โมเดลเล็กจะแปลและเรียบเรียง prompt เป็นสเปกภาษาอังกฤษก่อนโมเดลหลักลงมือ",
+    "Does it always save tokens?": "ประหยัด token ทุกครั้งไหม",
+    "No. Very short prompts can get longer, and inside a chat session your original message is already in context. The clearest saving is asking for shorter replies. Measure with your own prompts.": "ไม่ prompt สั้นมากอาจยาวขึ้น และในแชตข้อความต้นฉบับอยู่ใน context แล้ว ส่วนที่ประหยัดชัดที่สุดคือการขอคำตอบให้สั้นลง ควรวัดด้วย prompt ของคุณเอง",
+    "Does it switch my model?": "มีการสลับโมเดลไหม",
+    "No. Translation runs in a separate process, so it never calls /model and your session keeps its prompt cache.": "ไม่ การแปลรันในโปรเซสแยก ไม่เรียก /model และ session ยังใช้ prompt cache เดิม",
+    "Do I need an API key?": "ต้องมี API key ไหม",
+    "Not if you use your CLI's own small model. API providers and local models are optional.": "ไม่ต้อง ถ้าใช้โมเดลเล็กของ CLI เอง ส่วน API และโมเดลในเครื่องเป็นตัวเลือก",
+    "Is it free?": "ฟรีไหม",
+    "The code is free under Apache-2.0. The small model still uses your own subscription, API quota or local machine.": "โค้ดฟรีภายใต้ Apache-2.0 แต่โมเดลเล็กยังใช้โควตา subscription, API หรือเครื่องของคุณ",
+    "Apache-2.0. Built by": "Apache-2.0 พัฒนาโดย",
+    "Docs": "เอกสาร",
+    "Say it your way.": "พูดแบบที่คุณพูด",
+    "Keep tokens lean.": "ให้ token กระชับ",
+    "On Claude, Thai costs 2.3 times as many tokens as English. On Gemini, about 1.1 times.": "บน Claude ภาษาไทยใช้ token มากกว่าอังกฤษ 2.3 เท่า บน Gemini ประมาณ 1.1 เท่า",
+    "Where your prompt goes": "prompt ของคุณไปที่ไหน",
+    "pdistill sends your prompt to one small model, the one you choose, and nowhere else. It runs on your machine as a short Python script with no packages to install.": "pdistill ส่ง prompt ของคุณไปให้โมเดลเล็กตัวเดียวที่คุณเลือก และไม่ส่งที่อื่น ตัวมันรันในเครื่องคุณเป็น Python script สั้นๆ ที่ไม่ต้องติดตั้งแพ็กเกจเพิ่ม",
+    "Your CLI's own model": "โมเดลของ CLI เอง",
+    "The prompt goes to the same company that already sees your session.": "prompt ไปที่บริษัทเดียวกับที่เห็น session ของคุณอยู่แล้ว",
+    "An API provider": "ผู้ให้บริการ API",
+    "It goes to that provider only. Keys stay in environment variables, never in the config file.": "ไปที่ผู้ให้บริการรายนั้นรายเดียว key อยู่ใน environment variable ไม่ถูกเขียนลงไฟล์ config",
+    "A local model": "โมเดลในเครื่อง",
+    "With Ollama or LM Studio it never leaves your computer.": "ถ้าใช้ Ollama หรือ LM Studio ข้อมูลไม่ออกจากเครื่องคุณเลย",
+    "History on your machine": "ประวัติเก็บในเครื่อง",
+    "Stats and a short preview of each prompt, about 60 characters, are kept in": "สถิติและตัวอย่างสั้นๆ ของแต่ละ prompt ราว 60 ตัวอักษร เก็บไว้ใน",
+    "Install it": "ติดตั้งเลย",
+    "Read the docs": "อ่านเอกสาร",
+    "A drop, a flame, three plates": "หนึ่งหยด หนึ่งเปลว สามแผ่น",
+    "Start at the centre. That small dark drop is what is left after distilling. The long story, the detours and the filler have boiled away, and the part that matters stays.": "เริ่มมองที่ใจกลาง หยดเล็กๆ นั้นคือสิ่งที่เหลือหลังการกลั่น เรื่องที่เล่ายาว คำที่วนไปมา และคำสร้อย ระเหยไปหมด เหลือไว้แต่เนื้อความ",
+    "Now step back. Around the drop is a flame, leaning a little, as if it has only just caught. It is the spark each of us carries: an app we want to build, a bug we want gone, an idea nobody else sees yet.": "ถอยออกมาหนึ่งก้าว รอบหยดนั้นคือเปลวไฟที่เอนเล็กน้อย เหมือนเพิ่งติด มันคือประกายที่ทุกคนมีอยู่ในตัว แอปที่อยากสร้าง bug ที่อยากให้หาย หรือไอเดียที่ยังไม่มีใครมองเห็น",
+    "Think, build, distill": "คิด ทำ กลั่น",
+    "Under the flame, three plates warm from grey to gold. They are thinking, building and distilling. On Claude Code the hands are Opus, Sonnet and Haiku. Other tools bring their own.": "ใต้เปลวไฟมีแผ่นสามชั้น ไล่จากสีเทาขึ้นไปเป็นสีทอง คือการคิด การทำ และการกลั่น บน Claude Code ผู้รับหน้าที่คือ Opus, Sonnet และ Haiku เครื่องมืออื่นก็มีทีมของตัวเอง",
+    "People, tools, AI": "คน เครื่องมือ AI",
+    "Look once more and the same plates are people, tools and AI. None of them lights the fire alone. Stacked together, they hold it up.": "มองอีกครั้ง สามแผ่นเดียวกันคือคน เครื่องมือ และ AI ไม่มีชั้นไหนจุดไฟได้ลำพัง แต่เมื่อซ้อนกัน ก็หนุนเปลวไฟให้ลุกอยู่ได้",
+    "I made pdistill for people just starting out and for small budgets. If someone, somewhere, gets their work done a little easier, I am glad.": "ผมทำ pdistill ให้คนที่เพิ่งเริ่มต้นและมีงบน้อย ถ้ามีใครสักคนที่ไหนสักแห่งทำงานได้ง่ายขึ้นนิดหนึ่ง ผมก็ดีใจแล้ว",
+    "Read the interview": "อ่านบทสัมภาษณ์",
+    "Say it your way. Keep tokens lean.": "พูดแบบที่คุณพูด ให้ token กระชับ",
+    "Language": "ภาษา",
+    "Claude tokens": "token บน Claude",
+    "vs English": "เทียบอังกฤษ",
+    "Thai": "ไทย",
+    "Hindi": "ฮินดี",
+    "Arabic": "อาหรับ",
+    "Korean": "เกาหลี",
+    "Russian": "รัสเซีย",
+    "Japanese": "ญี่ปุ่น",
+    "Chinese": "จีน",
+    "English": "อังกฤษ",
+}
+
+
+def translate(html):
+    missing = []
+    for en, th in TH.items():
+        html, n = re.subn(r"(>\s*)" + re.escape(en) + r"(\s*<)", lambda m: m[1] + th + m[2], html)
+        if not n:
+            missing.append(en)
+    if missing:
+        sys.exit("index.html no longer has:\n  " + "\n  ".join(missing))
+    return html
+
+
+# (language, page) -> title (about 60 characters), description (about 155)
+META = {
+    ("en", ""): ("pdistill: prompt translator and compressor for AI coding CLIs",
+                 "Open source /pdistill skill: type in any language and your AI coding agent gets a clear English spec from a small model. No model switching."),
+    ("en", "docs.html"): ("pdistill docs: install, update, uninstall and commands",
+                          "Install pdistill with npx, curl, uvx or pip. Options, update, normal and clean uninstall, every command, providers and troubleshooting."),
+    ("th", ""): ("pdistill: แปลและบีบอัด prompt สำหรับ AI เขียนโค้ด",
+                 "skill โอเพนซอร์ส /pdistill: พิมพ์ภาษาไทยได้ โมเดลเล็กทำเป็นสเปกภาษาอังกฤษที่ชัดเจนให้ AI เขียนโค้ด โดยไม่สลับโมเดลหลัก"),
+    ("en", "about.html"): ("About pdistill: a flame inside a drop, from the maker",
+                           "Why pdistill has a flame inside a drop, what its three plates mean, and why it was made for developers just starting out."),
+    ("th", "about.html"): ("เกี่ยวกับ pdistill: เปลวไฟในหยดน้ำ จากผู้สร้าง",
+                           "ความหมายของโลโก้ pdistill เปลวไฟในหยดน้ำและแผ่นสามชั้น และเหตุผลที่ทำขึ้นเพื่อ dev ที่เพิ่งเริ่มต้นและมีงบน้อย"),
+    ("th", "docs.html"): ("เอกสาร pdistill: ติดตั้ง อัปเดต ถอน และคำสั่ง",
+                          "วิธีติดตั้ง pdistill ด้วย npx, curl, uvx หรือ pip ตัวเลือก การอัปเดต การถอนการติดตั้ง คำสั่งทั้งหมด และผู้ให้บริการโมเดล"),
+}
+ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='20' fill='%230b0b0c'/%3E%3Cg transform='translate(48 48) scale(.88) translate(-48 -48)'%3E%3Cpath d='M52 4C56 22 78 34 78 60c0 18-13 31-30 31S18 78 18 61c0-13 7-22 14-29 1 8 4 13 9 15C38 30 42 15 52 4Z' fill='%23ffc61a'/%3E%3Cpath d='M48 4C60 25 79 41 79 61a31 30 0 0 1-62 0C17 41 36 25 48 4Z' fill='%230b0b0c' transform='translate(48 85) scale(.45) translate(-48 -91)'/%3E%3C/g%3E%3C/svg%3E")
+
+
+def seo(html, lang, page):
+    """Replace every SEO tag in the head with one freshly built block."""
+    title, desc = META[(lang, page)]
+    en, th = URL + page, URL + "th/" + page
+    url = th if lang == "th" else en
+    version = json.loads((WEB.parent / "package.json").read_text(encoding="utf-8"))["version"]
+    author = {"@type": "Person", "name": "Sufarwee Dunyamat", "alternateName": "SufarweeDeDev", "url": "https://github.com/sufarwee"}
+    if page:
+        graph = [
+            {"@type": "Article" if page == "about.html" else "TechArticle", "headline": title, "description": desc, "url": url, "inLanguage": lang, "author": author},
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "pdistill", "item": url[:-len(page)]},
+                {"@type": "ListItem", "position": 2, "name": {"docs.html": ("Docs", "เอกสาร"), "about.html": ("About", "เกี่ยวกับ")}[page][lang == "th"], "item": url}]},
+        ]
+    else:
+        faq = re.findall(r"<summary>(.*?)</summary><p>(.*?)</p>", html, re.S)
+        graph = [
+            {"@type": "SoftwareApplication", "name": "pdistill", "alternateName": "PromptDistill", "description": desc, "url": url,
+             "inLanguage": lang, "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Linux, Windows",
+             "softwareVersion": version, "license": "https://www.apache.org/licenses/LICENSE-2.0",
+             "sameAs": ["https://github.com/sufarwee/prompt-distill", "https://www.npmjs.com/package/prompt-distill-skill",
+                        "https://pypi.org/project/prompt-distill/"],
+             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": author},
+            {"@type": "FAQPage", "inLanguage": lang, "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
+        ]
+    image = URL + "assets/og.png"
+    ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
+    locale, other = ("th_TH", "en_US") if lang == "th" else ("en_US", "th_TH")
+    tags = [
+        "<!--seo-->", f"<title>{title}</title>", f'<meta name="description" content="{desc}">',
+        '<meta name="author" content="Sufarwee Dunyamat (SufarweeDeDev)">', '<meta name="theme-color" content="#0b0b0c">',
+        f'<link rel="icon" href="{ICON}">', f'<link rel="canonical" href="{url}">',
+        f'<link rel="alternate" hreflang="en" href="{en}">', f'<link rel="alternate" hreflang="th" href="{th}">',
+        f'<link rel="alternate" hreflang="x-default" href="{en}">',
+        f'<meta property="og:type" content="{"article" if page else "website"}">', '<meta property="og:site_name" content="pdistill">',
+        f'<meta property="og:url" content="{url}">', f'<meta property="og:locale" content="{locale}">',
+        f'<meta property="og:locale:alternate" content="{other}">', f'<meta property="og:title" content="{title}">',
+        f'<meta property="og:description" content="{desc}">', f'<meta property="og:image" content="{image}">',
+        '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
+        '<meta property="og:image:alt" content="pdistill: prompts in many languages distilled into one clear spec">',
+        '<meta name="twitter:card" content="summary_large_image">', f'<meta name="twitter:title" content="{title}">',
+        f'<meta name="twitter:description" content="{desc}">', f'<meta name="twitter:image" content="{image}">',
+        f'<script type="application/ld+json">{ld}</script>', "<!--/seo-->"]
+    head, rest = html.split("<style>", 1)
+    head = re.sub(r"(?s)<!--seo-->.*?<!--/seo-->\n?", "", head)
+    # drop any hand-written head tags so nothing appears twice
+    head = re.sub(r'(?s)<script type="application/ld\+json">.*?</script>\n?|<title>.*?</title>\n?', "", head)
+    head = re.sub(r'<meta (?:name="(?:description|author|theme-color|twitter:[a-z]+)"|property="og:[a-z:_]+")[^>]*>\n?', "", head)
+    head = re.sub(r'<link rel="(?:canonical|alternate|icon)"[^>]*>\n?', "", head)
+    head = head.replace('<link rel="preconnect"', "\n".join(tags) + '\n<link rel="preconnect"', 1)
+    return head + "<style>" + rest
+
+
+def sitemap():
+    rows = []
+    for page in ("", "docs.html", "about.html"):
+        links = "".join(f'<xhtml:link rel="alternate" hreflang="{lang}" href="{URL}{prefix}{page}"/>'
+                        for lang, prefix in (("en", ""), ("th", "th/")))
+        rows += [f"<url><loc>{URL}{prefix}{page}</loc>{links}</url>" for prefix in ("", "th/")]
+    (WEB / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(rows) + "\n</urlset>\n", encoding="utf-8")
+
+
+ABOUT = {
+    "en": {
+        "title": "Talking with the maker: a flame inside a drop",
+        "lede": "A short conversation about the logo, and why pdistill exists.",
+        "qa": [
+            ("What does someone see the first time they look at the logo?",
+             "Some people see a drop of water, some see a flame. I like that it can be both. The drop is the distilling. The flame is what happens next: once the task is clear, the work starts to catch."),
+            ("And the three plates underneath?",
+             "Three layers of work: think, build, distill. On Claude that is Opus, Sonnet and Haiku. I also want you to read them another way: people, tools and AI. Nobody lights the fire alone."),
+            ("Why make pdistill, and give it away free?",
+             "The developer world is growing fast, but not everyone has a big budget, and many people are just starting. I want what you already have to go further. If your quota is not spent on filler words and long detours, more of your time and energy goes into your work and your ideas."),
+            ("Who should use it most?",
+             "People who are just starting, and people on a small budget. People who think in their own language and then have to translate before talking to an AI. I would like them to have a little more chance."),
+            ("If the people using it are on another continent, can it really help?",
+             "I do not know how much it will help. But if one person somewhere gets their work done a little more easily, I am glad."),
+            ("Anything to add?", "The spark is yours. I only want to help it catch."),
+        ],
+        "alt": "pdistill logo: a flame with a drop inside, standing on three plates",
+    },
+    "th": {
+        "title": "คุยกับผู้สร้าง: เปลวไฟในหยดน้ำ",
+        "lede": "บทสนทนาสั้นๆ เรื่องโลโก้ และเหตุผลที่มี pdistill",
+        "qa": [
+            ("ใครเห็นโลโก้นี้ครั้งแรก จะเห็นอะไรครับ",
+             "บางคนเห็นหยดน้ำ บางคนเห็นเปลวไฟ ผมชอบที่มันเป็นได้ทั้งสองอย่าง หยดน้ำคือการกลั่น เปลวไฟคือสิ่งที่เกิดหลังจากนั้น เมื่อโจทย์ชัด งานก็เริ่มติด"),
+            ("แล้วสามแผ่นข้างล่างล่ะ",
+             "เป็นสามชั้นของการทำงานครับ คิด ทำ และกลั่น บน Claude ก็คือ Opus, Sonnet และ Haiku แต่ผมอยากให้มองอีกแบบด้วย ว่าเป็นคน เครื่องมือ และ AI ไม่มีใครจุดไฟได้คนเดียว"),
+            ("ทำไมถึงทำ pdistill แล้วแจกฟรี",
+             "โลกของ dev กำลังโตเร็ว แต่ไม่ใช่ทุกคนมีงบเยอะ หลายคนเพิ่งเริ่มต้น ผมอยากให้สิ่งที่มีอยู่ใช้ได้คุ้มขึ้น ถ้าโควตาไม่หมดไปกับคำสร้อยหรือการเล่าวน เวลากับแรงก็ไปอยู่กับงานและไอเดียได้มากขึ้น"),
+            ("อยากให้ใครได้ใช้มากที่สุด",
+             "คนที่เพิ่งเริ่ม และคนที่งบน้อย คนที่ต้องคิดเป็นภาษาของตัวเอง แล้วต้องมานั่งแปลก่อนส่งให้ AI ผมอยากให้เขามีโอกาสมากขึ้นสักนิดก็ยังดี"),
+            ("ถ้าผู้ใช้อยู่คนละทวีปกับคุณ จะช่วยกันได้จริงหรือ",
+             "ผมไม่รู้หรอกว่าจะช่วยได้แค่ไหน แต่ถ้าคนหนึ่งที่ไหนสักแห่งทำงานของเขาเสร็จได้ง่ายขึ้นนิดเดียว ผมก็ดีใจแล้ว"),
+            ("สุดท้าย อยากฝากอะไร", "ประกายเป็นของคุณ ผมแค่อยากช่วยให้มันติดง่ายขึ้น"),
+        ],
+        "alt": "โลโก้ pdistill: เปลวไฟมีหยดน้ำอยู่ข้างใน ตั้งบนแผ่นสามชั้น",
+    },
+}
+
+
+def about_html(template, lang):
+    """The interview page, built inside the docs page frame (same head, nav and footer)."""
+    a = ABOUT[lang]
+    qa = "".join(f"<h2>{q}</h2>\n<p>{ans}</p>\n" for q, ans in a["qa"])
+    body = (f'<div class="wrap about"><img src="assets/logo/mark-stack.svg" width="150" height="150" alt="{a["alt"]}">\n'
+            f'<h1>{a["title"]}</h1>\n<p class="lede">{a["lede"]}</p>\n{qa}<p class="by">Sufarwee Dunyamat (SufarweeDeDev)</p></div>\n')
+    start, end = template.index('<div class="wrap docs">'), template.index("<footer>")
+    return template[:start] + body + template[end:]
+
+
+def localise(html, page):
+    """Language, URLs, switcher and relative paths for a page that lives one folder down."""
+    html = html.replace('<html lang="en">', '<html lang="th">')
+    html = re.sub(r'<a class="lang"[^>]*>[^<]*</a>', f'<a class="lang" href="../{page or "index.html"}" lang="en">EN</a>', html)
+    html = html.replace('"../docs/assets/', '"../../docs/assets/').replace('"assets/', '"../assets/')
+    # strings that live in the page scripts
+    for en, th in (('textContent="Copy"', 'textContent="คัดลอก"'), ('b.textContent="Copy"', 'b.textContent="คัดลอก"'),
+                   ('textContent="Copied"', 'textContent="คัดลอกแล้ว"'), ('sub:"distills"', 'sub:"กลั่น"'),
+                   ('sub:"plans"', 'sub:"คิด"'), ('sub:"builds"', 'sub:"ทำ"'), ('label:"your model"', 'label:"โมเดลหลัก"'),
+                   (">Copy</button>", ">คัดลอก</button>"),
+                   ('["translate only","drop filler","bullet list","1–3 lines"]', '["แปลอย่างเดียว","ตัดคำสร้อย","เป็นข้อๆ","1–3 บรรทัด"]'), ('href="docs.html">Docs<', 'href="docs.html">เอกสาร<'),
+                   ('href="about.html">About<', 'href="about.html">เกี่ยวกับ<'),
+                   ('<span>Say it your way. Keep tokens lean.</span>', '<span>พูดแบบที่คุณพูด ให้ token กระชับ</span>')):
+        html = html.replace(en, th)
+    return html.replace("</style>", ":lang(th) h1,:lang(th) h2{letter-spacing:0;line-height:1.3}\n</style>")
+
+
+def docs_body():
+    md = (WEB.parent / "README.th.md").read_text(encoding="utf-8")
+    heads = [m.start() for m in re.finditer(r"^## ", md, re.M)] + [len(md)]
+    parts = [md[a:b] for a, b in zip(heads, heads[1:])]
+    # skip the screenshot and preview sections: they are already on the landing page
+    # parts[0] is Quick Install: keep it, minus its pictures
+    parts[0] = "\n".join(line for line in parts[0].split("\n") if "docs/assets/" not in line)
+    parts = [p for p in parts if "docs/assets/" not in p]
+    text = "\n".join(parts)
+    text = text.replace("](bench/", "](https://github.com/sufarwee/prompt-distill/blob/main/bench/")  # the page is not inside the repo tree
+    text = re.sub(r'<img src="https://img\.shields\.io/badge/\d-[^>]*alt="\d\. ([^"]+)" />', r"### \1", text)
+    text = re.sub(r"(?s)<p align=\"center\">.*?</p>\n", "", text)
+    return subprocess.run(["gh", "api", "-X", "POST", "/markdown", "-f", "mode=markdown", "-F", "text=@-"],
+                          input=text, capture_output=True, text=True, check=True).stdout
+
+
+def render_docs(md, heading, label):
+    """Markdown -> the docs page body: a sticky table of contents plus the article."""
+    html = subprocess.run(["gh", "api", "-X", "POST", "/markdown", "-f", "mode=markdown", "-F", "text=@-"],
+                          input=md, capture_output=True, text=True, check=True).stdout
+    toc = []
+
+    def anchor(m):
+        text = re.sub(r"<[^>]+>", "", m[2]).strip()
+        slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or f"s{m.start()}"
+        if m[1] == "2":
+            toc.append(f'<a href="#{slug}">{text}</a>')
+        return f'<h{m[1]} id="{slug}">{m[2]}</h{m[1]}>'
+
+    html = re.sub(r"(?s)<h([23])[^>]*>(.*?)</h\1>", anchor, html)
+    return (f'<div class="wrap docs"><aside aria-label="{label}">{"".join(toc)}</aside>\n'
+            f"<article><h1>{heading}</h1>\n{html}</article></div>\n")
+
+
+def build():
+    (WEB / "th").mkdir(exist_ok=True)
+    # English docs come from docs.md (the Thai docs come from README.th.md below)
+    docs_page = (WEB / "docs.html").read_text(encoding="utf-8")
+    a, z = docs_page.index('<div class="wrap docs">'), docs_page.index("<footer>")
+    (WEB / "docs.html").write_text(docs_page[:a] + render_docs((WEB / "docs.md").read_text(encoding="utf-8"), "Documentation", "On this page") + docs_page[z:], encoding="utf-8")
+    for page, name in (("", "index.html"), ("docs.html", "docs.html")):
+        source = WEB / name
+        source.write_text(seo(source.read_text(encoding="utf-8"), "en", page), encoding="utf-8")
+    index = translate((WEB / "index.html").read_text(encoding="utf-8"))
+    (WEB / "th" / "index.html").write_text(seo(localise(index, ""), "th", ""), encoding="utf-8")
+
+    docs = (WEB / "docs.html").read_text(encoding="utf-8")
+    for lang, prefix in (("en", ""), ("th", "th/")):
+        about = about_html(docs, lang)
+        if lang == "en":
+            about = about.replace('href="th/docs.html"', 'href="th/about.html"')
+            (WEB / "about.html").write_text(seo(about, "en", "about.html"), encoding="utf-8")
+        else:
+            (WEB / "th" / "about.html").write_text(seo(localise(about, "about.html"), "th", "about.html"), encoding="utf-8")
+    toc = []
+
+    def anchor(m):
+        text = re.sub(r"<[^>]+>", "", m[2]).strip()
+        slug = f"s{len(toc)}-{m.start()}"
+        if m[1] == "2":
+            toc.append(f'<a href="#{slug}">{text}</a>')
+        return f'<h{m[1]} id="{slug}">{m[2]}</h{m[1]}>'
+
+    body = re.sub(r"(?s)<h([23])[^>]*>(.*?)</h\1>", anchor, docs_body())
+    start, end = docs.index('<div class="wrap docs">'), docs.index("<footer>")
+    page = (docs[:start] + f'<div class="wrap docs"><aside aria-label="ในหน้านี้">{"".join(toc)}</aside>\n'
+            f"<article><h1>เอกสารการใช้งาน</h1>\n{body}</article></div>\n" + docs[end:])
+    (WEB / "th" / "docs.html").write_text(seo(localise(page, "docs.html"), "th", "docs.html"), encoding="utf-8")
+    sitemap()
+    print("built th pages and sitemap.xml; refreshed SEO on all six pages")
+
+
+if __name__ == "__main__":
+    build()
