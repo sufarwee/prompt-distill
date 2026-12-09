@@ -5,23 +5,25 @@
 [![npm downloads](https://img.shields.io/npm/dm/prompt-distill-skill.svg)](https://www.npmjs.com/package/prompt-distill-skill)
 [![PyPI version](https://img.shields.io/pypi/v/prompt-distill.svg)](https://pypi.org/project/prompt-distill/)
 [![PyPI downloads](https://img.shields.io/pypi/dm/prompt-distill.svg)](https://pypi.org/project/prompt-distill/)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/sufarwee/prompt-distill/blob/main/LICENSE)
 
-<sub>**Bahasa:** [EN](README.md) | [ไทย](README.md#ภาษาไทย) | [中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [العربية](README.ar.md) | **Melayu** | [Indonesia](README.id.md) | [Tiếng Việt](README.vi.md) | [Русский](README.ru.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Italiano](README.it.md) | [Español](README.es.md)</sub>
+<sub>**Bahasa:** [EN](https://github.com/sufarwee/prompt-distill/blob/main/README.md) | [ไทย](https://github.com/sufarwee/prompt-distill/blob/main/README.th.md) | [中文](https://github.com/sufarwee/prompt-distill/blob/main/README.zh-CN.md) | [日本語](https://github.com/sufarwee/prompt-distill/blob/main/README.ja.md) | [한국어](https://github.com/sufarwee/prompt-distill/blob/main/README.ko.md) | [العربية](https://github.com/sufarwee/prompt-distill/blob/main/README.ar.md) | **Melayu** | [Indonesia](https://github.com/sufarwee/prompt-distill/blob/main/README.id.md) | [Tiếng Việt](https://github.com/sufarwee/prompt-distill/blob/main/README.vi.md) | [Русский](https://github.com/sufarwee/prompt-distill/blob/main/README.ru.md) | [Deutsch](https://github.com/sufarwee/prompt-distill/blob/main/README.de.md) | [Français](https://github.com/sufarwee/prompt-distill/blob/main/README.fr.md) | [Italiano](https://github.com/sufarwee/prompt-distill/blob/main/README.it.md) | [Español](https://github.com/sufarwee/prompt-distill/blob/main/README.es.md)</sub>
 
-> **Penjimatan Token & Bajet Maksimum — Tanpa Menukar Model Utama atau Kehilangan Maksud Asal.**  
-> Sama ada anda menulis dalam **bahasa tempatan** (Melayu, Thai, Cina, Arab, Rusia, dll.) atau **bahasa Inggeris berbentuk penceritaan** tanpa nama kelas atau fail yang tepat, `pdistill` meringkaskan arahan anda menjadi **spesifikasi teknikal yang padat** (`L0–L3`), **100% maksud asal dikekalkan**, dan Prompt Cache kekal utuh.
+> **Tulis prompt dalam bahasa anda sendiri. Model utama anda menerima spesifikasi ringkas dalam bahasa Inggeris.**
 
-- **Jimat ~40%–75% Input & ~45%–65% Output:** Membuang kata-kata tidak perlu sambil mengekalkan setiap syarat, laluan fail, dan kes pinggir. *Angka input ialah anggaran untuk teks prompt sahaja: dalam mod auto, model utama masih menerima mesej asal dan memuatkan skill.*
-- **Sub-proses Ringan Selamat-Cache:** Tidak pernah menukar `/model` — menggunakan `haiku`, Gemini `flash-lite` percuma, `qwen-turbo`, atau Local LLM.
-- **11+ CLI & Awan:** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Trae + Cloudflare Workers AI, Google AI Studio, Vertex AI, Alibaba Cloud & Local LLM.
+`pdistill` menukar prompt dalam bahasa Thai, Cina, Jepun, Arab, Rusia, atau bahasa Inggeris yang berjela-jela kepada spesifikasi teknikal berstruktur, menggunakan model kecil secara sampingan.
+
+- **Membuang kata pengisi:** sapaan, bahasa sopan, dan pengulangan digugurkan (tahap `L1` ke atas). Keperluan, laluan fail, dan butiran ralat dikekalkan.
+- **Kurang token:** prompt kira-kira 40–75% lebih pendek dan, apabila terjemahan output dihidupkan, output model utama berkurang 45–65%. *Ini adalah anggaran. Dalam mod auto sembang, model utama masih menerima mesej asal anda dan memuatkan skill.*
+- **Tiada pertukaran model:** ia tidak pernah menjalankan `/model`, jadi prompt cache anda kekal.
+- **Berfungsi dengan:** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Windows), GLM, Kimi, dan Trae.
 
 **Pengarang:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee  
 **Repositori:** https://github.com/sufarwee/prompt-distill • **Lesen:** Apache-2.0
 
 ---
 
-## Pemasangan Pantas (3 Cara Utama + 1 Cara Alternatif)
+## Pemasangan Pantas
 
 <p align="center"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.gif" alt="Installing pdistill with npx prompt-distill-skill" width="720"><br>
 <sub><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.webm">Full video (WebM)</a></sub></p>
@@ -32,7 +34,7 @@
 npx prompt-distill-skill
 ```
 
-*Tampal → Enter → `y` → Tekan `1` → Tekan `1` → Selesai*
+*Tampal → Enter → `y` → `1` → `1` → Selesai*
 
 <img src="https://img.shields.io/badge/2-CURL%20%2F%20PS1-0F766E?style=for-the-badge&labelColor=0F172A" height="32" alt="2. CURL / PowerShell" />
 
@@ -46,7 +48,7 @@ curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/instal
 irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex
 ```
 
-*Tampal → Enter → Tekan `1` → Tekan `1` → Selesai*
+*Tampal → Enter → `1` → `1` → Selesai*
 
 <img src="https://img.shields.io/badge/3-UVX%20(Python)-1D4ED8?style=for-the-badge&labelColor=0F172A" height="32" alt="3. UVX (Python)" />
 
@@ -54,7 +56,7 @@ irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 |
 uvx --from prompt-distill pdistill-install
 ```
 
-*Tampal → Enter → Tekan `1` → Tekan `1` → Selesai*
+*Tampal → Enter → `1` → `1` → Selesai*
 
 <img src="https://img.shields.io/badge/4-PIP%20(Python)-6D28D9?style=for-the-badge&labelColor=0F172A" height="32" alt="4. PIP (Python)" />
 
@@ -62,26 +64,28 @@ uvx --from prompt-distill pdistill-install
 pip install prompt-distill && pdistill-install
 ```
 
-*Tampal → Enter → Tekan `1` → Tekan `1` → Selesai*
+*Tampal → Enter → `1` → `1` → Selesai*
 
+### Pilihan Pemasangan
 ```bash
-# Pilihan Tambahan
-npx prompt-distill-skill --manual            # Mod manual: hanya bila taip /pdistill
-npx prompt-distill-skill --output-translate  # Aktifkan Add-on terjemahan output
-npx prompt-distill-skill --doctor            # Check installs & conflicts
-npx prompt-distill-skill --uninstall         # Clean uninstall
-npx prompt-distill-skill --provider=agy      # Guna Gemini flash-lite percuma melalui agy CLI
+npx prompt-distill-skill --manual                                            # Jalankan hanya pada /pdistill
+npx prompt-distill-skill --output-translate                                  # Tambahan: aktifkan terjemahan output tersuai
+npx prompt-distill-skill --provider=agy                                      # Tambahan: Gemini flash-lite percuma daripada jenama lain (agy CLI)
+npx prompt-distill-skill --installed-only                                    # Pasang hanya untuk CLI/App yang dikesan
+npx prompt-distill-skill --doctor                                            # Sahkan pemasangan, kebenaran & konflik
+npx prompt-distill-skill --uninstall [--purge]                               # Buang skill & peraturan auto dengan bersih
+npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,kimi  # CLI tertentu
 ```
 
 ---
 
-## Seni Bina & Contoh Sebenar
+## Seni Bina & Aliran Kerja
 
-![PromptDistill Workflow](docs/assets/pdistill-workflow.svg)
+![PromptDistill Workflow](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-workflow.svg)
 
-![Claude Code opusplan & Alibaba Cloud Examples](docs/assets/pdistill-claude-examples.svg)
+![Claude Code opusplan & Alibaba Cloud Examples](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-claude-examples.svg)
 
-## Screenshots
+## Tangkapan Skrin
 
 <table>
 <tr>
@@ -103,83 +107,177 @@ npx prompt-distill-skill --provider=agy      # Guna Gemini flash-lite percuma me
 
 ## Pratonton (Claude Code & Antigravity `agy` CLI)
 
-![Claude Code pdistill Preview](docs/assets/claude-code-preview.webp)
-![Antigravity agy CLI pdistill Preview](docs/assets/agy-cli-preview.webp)
+### Claude Code (`/model opusplan` + sub-proses `haiku`)
+![Claude Code pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/claude-code-preview.webp)
+
+### Antigravity (`agy` CLI + `flash-lite` & statistik `-s`)
+![Antigravity agy CLI pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/agy-cli-preview.webp)
 
 ---
 
-## Apa Yang Anda Dapat Selepas Pemasangan
+## Apa Yang Dipasang
 
-- **Konfigurasi Pusat:** `~/.pdistill/config.json` (dikongsi merentas semua CLI; lalai `level: "L1"`, `trigger_mode: "auto"`, `output_translate: false`, `output_level: "L1"`, `provider: "auto"`).
-- **Kemahiran (`SKILL.md` + `distill.py`):** Dipasang untuk Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex CLI, JCode CLI, Qwen CLI, DeepSeek Harness App (Mac + Windows) & CLI, GLM CLI, Kimi CLI, dan Trae.
-- **Statistik & Log Sejarah:** Menjejak penjimatan token terkumpul, **harian (7 hari), mingguan (4 minggu), dan bulanan (6 bulan)** dalam `~/.pdistill/stats.json` dan `~/.pdistill/history.jsonl`.
+- **Konfigurasi:** `~/.pdistill/config.json`, dikongsi oleh semua CLI. Lalai: `level: "L1"`, `trigger_mode: "auto"`, `output_translate: false`, `output_level: "L1"`, `provider: "auto"`.
+- **Peraturan auto:** ditambah sekali ke `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, dan `QWEN.md`.
+- **Statistik:** `~/.pdistill/stats.json` dan `history.jsonl`.
+- **Skill** (`SKILL.md` + `distill.py`):
 
----
-
-## Ciri Teras & Add-on (Extra Settings)
-
-### 1. Ciri Teras: Penyulingan Input (Sebarang Bahasa → Inggeris Teknikal)
-- Bahasa bukan Inggeris menggunakan 2–3× lebih banyak token. `pdistill` menterjemah dan memadatkan input melalui sub-proses ringan tanpa menukar `/model`, mengekalkan Prompt Cache 100%.
-
-### 2. Add-on 1: Kawalan Output (`output_translate` & `output_level`)
-- **Mengapa Penting?** Token Output pada model utama (Opus / Sonnet / GPT-4o / Qwen-Max) berharga **3–5× lebih mahal** daripada Input, dan membalas terus dalam bahasa tempatan membakar **2–3× lebih banyak token**.
-- **Bila Ditutup (`output_translate: false`, Lalai):** Model utama membalas terus dalam **bahasa asal anda** tanpa kelewatan tambahan.
-- **Bila Dibuka (`/pdistill output on`):** Model utama membalas dalam bahasa Inggeris ringkas (jimat **~45%–65%** kos output), dan model ringan menterjemahnya **secara literal tanpa meringkaskan** (kod dan laluan fail kekal utuh).
-- **Kawalan Panjang Output Bebas (`/pdistill output level L0|L1|L2|L3`):** Contohnya hantar input `L3` (sangat pendek) tetapi minta output `L0/L1` (terperinci).
-
-| Mod | Output Model Utama | Terjemahan Model Ringan | Kesan Kos / Kuota | Sesuai Untuk |
-| :--- | :--- | :--- | :--- | :--- |
-| **`output_translate: false`** *(Lalai)* | ~600 token tempatan (100% kadar mahal) | 0 | Kos biasa, paling pantas | Jawapan ringkas |
-| **`output_translate: true`** *(Add-on)* | ~250 token EN (**-58% output utama**) | ~250 masuk + ~600 keluar (10–30× lebih murah, **`agy` percuma**) | **Jimat sebenar ~40–58%** (+1–2s) | Penjelasan panjang, jimat bajet API |
-
-### 3. Add-on 2: Penghalaan Model Ringan Luaran & Awan (`provider`)
-
-| Penyedia | Nilai `provider` | Model Ringan Lalai | Kunci API / Env Var |
-| :--- | :--- | :--- | :--- |
-| **Antigravity (`agy` CLI)** | `agy` | `flash-lite` | Percuma melalui `agy` CLI |
-| **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` |
-| **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` |
-| **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | Tiada kunci (`LOCAL_LLM_BASE`) |
-| **Alibaba Cloud (DashScope)** | `alibaba` / `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
-| **DeepSeek / Zhipu GLM / Moonshot** | `deepseek` / `zhipu` / `moonshot` | `deepseek-chat` / `glm-4-flash` / `moonshot-v1-8k` | `DEEPSEEK_API_KEY` / `ZHIPU_API_KEY` / `MOONSHOT_API_KEY` |
-| **Volcano Engine / MiniMax / SiliconFlow** | `volcengine` / `minimax` / `siliconflow` | `doubao-lite-4k` / `MiniMax-Text-01` / `Qwen2.5-7B` | `ARK_API_KEY` / `MINIMAX_API_KEY` / `SILICONFLOW_API_KEY` |
+| Alat | Folder skill |
+| :--- | :--- |
+| Claude Code | `~/.claude/skills/pdistill` |
+| Antigravity (`agy`) | `~/.gemini/config/skills/pdistill`, `~/.agents/skills/pdistill` |
+| Gemini CLI | `~/.agents/skills/pdistill` |
+| OpenCode | `~/.config/opencode/skills/pdistill` |
+| Codex CLI | `~/.codex/skills/pdistill` |
+| JCode | `~/.jcode/skills/pdistill` |
+| Qwen CLI | `~/.qwen/skills/pdistill` |
+| DeepSeek Harness / `dsh` | `~/.dsh/skills/pdistill` (dan folder data aplikasi, jika dipasang) |
+| GLM CLI | `~/.glm/skills/pdistill` |
+| Kimi CLI | `~/.kimi/skills/pdistill` |
+| Trae | `~/.trae/skills/pdistill` |
 
 ---
 
-## Tahap Pemampatan (`L1` Lalai — 100% Maksud Asal Kekal)
+## Cara Ia Berfungsi
 
-| Tahap | Mod | Kelakuan |
-| :--- | :--- | :--- |
-| **`L0`** | **Full Detail** | Terjemahan Inggeris teknikal penuh tanpa membuang sebarang butiran |
-| **`L1`** | **Balanced *(Lalai)*** | Inggeris padat; kekalkan semua laluan fail, ralat, dan kes pinggir |
-| **`L2`** | **Key Bullets** | Disusun kepada 3–5 poin utama dengan semua syarat dikekalkan |
-| **`L3`** | **Ultra Short** | Dipadatkan kepada 1–3 baris (panjang jawapan ditetapkan berasingan melalui `output_level`) |
+### Penyulingan input
 
-## Arahan Utama & Statistik Terminal
+Teks Thai dan CJK boleh menggunakan 2–3× lebih banyak token daripada bahasa Inggeris. `pdistill` menterjemah dan memampatkannya dengan model kecil dalam proses berasingan:
+
+| Anda guna | Model kecil |
+| :--- | :--- |
+| Claude Code | `haiku` (`claude -p --model haiku`) |
+| Antigravity | `flash-lite`, beralih ke `flash` jika gagal |
+| OpenCode, Codex, Qwen, DeepSeek Harness, Trae, Kimi, Gemini CLI, JCode, GLM | `auto-lite` atau penyedia awan anda |
+
+Untuk menjimatkan kuota Haiku, pilih Gemini `flash-lite` melalui `agy` CLI semasa pemasangan pertama, dengan `--provider=agy`, atau dengan `/pdistill provider agy`.
+
+Setiap larian memaparkan jumlah yang dijimatkan:
 
 ```text
-/pdistill <prompt>                   # Ringkas dan jalankan serta-merta
-/pdistill set L0|L1|L2|L3            # Tetapkan tahap input
-/pdistill target en|same             # en = terjemah EN + ringkas | same = ringkas dalam bahasa asal
-/pdistill output on|off              # Hidup/matikan Add-on terjemahan output literal
-/pdistill output level L0|L1|L2|L3   # Tetapkan panjang jawapan secara berasingan daripada input
-/pdistill output lang ms|th|auto     # Tetapkan bahasa sasaran output
-/pdistill provider <name>            # Tukar penyedia awan/tempatan
-/pdistill auto | manual              # Tukar mod automatik/manual
-/pdistill stats | log                # Lihat statistik harian/mingguan/bulanan
-raw: <prompt>                        # Langkau pdistill untuk satu mesej
+⚡ pdistill [L1] ████████░░ -76% tokens (~142→34) • haiku (cache intact)
 ```
 
+Rujukan imej dan laluan fail kekal bersama langkahnya, dan permintaan majmuk dipecahkan kepada tugasan bernombor.
+
+### Terjemahan output (pilihan)
+
+Token output pada model perdana berharga 3–5× lebih mahal daripada token input. Hidupkan ciri ini dengan `/pdistill output on`: model utama menjawab dalam bahasa Inggeris, kemudian model kecil menterjemah keseluruhan jawapan, tanpa meringkaskan, ke dalam bahasa anda.
+
+Apabila dimatikan (lalai), model utama membalas dalam bahasa anda dan `pdistill` tidak mengusik output.
+
+Panjang balasan ditetapkan berasingan daripada tahap input: `/pdistill output level L0|L1|L2|L3`.
+
+**Contoh: satu balasan Thai atau CJK (anggaran)**
+
+| Mod | Output Model Utama | Terjemahan Model Lite | Jumlah Kesan Kos / Kuota | Sesuai Untuk |
+| :--- | :--- | :--- | :--- | :--- |
+| **`output_translate: false`** *(Lalai)* | ~600 token Thai (100% kadar mahal) | 0 token | Garis asas (100% kos utama), kependaman paling rendah | Balasan pendek & kelajuan harian |
+| **`output_translate: true`** *(Tambahan)* | ~250 token EN (**-58% output utama**) | ~250 masuk + ~600 keluar (10–30× lebih murah, atau **percuma melalui `agy`**) | **~40–58% lebih murah secara keseluruhan** (jumlah token mentah merentas kedua-dua model lebih sedikit tinggi, kependaman +1–2s) | Penjelasan panjang, menjimatkan bajet Opus/Sonnet/GPT-4o |
+
+### Penyedia lain
+
+`distill.py` tidak memerlukan pakej Python. Pilih penyedia dengan `/pdistill provider <name>`:
+
+| Penyedia | Konfigurasi `provider` | Model Lite Lalai | Pengesahan / Env Var |
+| :--- | :--- | :--- | :--- |
+| **Antigravity (`agy` CLI)** | `agy` | `flash-lite` | Percuma melalui `agy` CLI |
+| **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` atau `GOOGLE_API_KEY` |
+| **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` atau `VERTEX_API_KEY` |
+| **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (+ `CLOUDFLARE_GATEWAY_ID` pilihan) |
+| **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | Tiada (`LOCAL_LLM_BASE` pilihan) |
+| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **DeepSeek** | `deepseek` | `deepseek-chat` | `DEEPSEEK_API_KEY` |
+| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4-flash` | `ZHIPU_API_KEY` |
+| **Moonshot AI (Kimi)** | `moonshot` / `kimi` | `moonshot-v1-8k` | `MOONSHOT_API_KEY` |
+| **Volcano Engine (Doubao / Ark)** | `volcengine` / `doubao` | `doubao-lite-4k` | `ARK_API_KEY` |
+| **MiniMax** | `minimax` | `MiniMax-Text-01` | `MINIMAX_API_KEY` |
+| **SiliconFlow** | `siliconflow` | `Qwen/Qwen2.5-7B-Instruct` | `SILICONFLOW_API_KEY` |
+| **Serasi OpenAI Tersuai** | `openai-compat` | `PDISTILL_MODEL` | `PDISTILL_API_KEY` (+ `PDISTILL_API_BASE`) |
+
+Contoh pada Alibaba Cloud:
 ```bash
-python3 ~/.claude/skills/pdistill/scripts/distill.py -s           # Statistik penuh (harian/mingguan/bulanan)
-python3 ~/.claude/skills/pdistill/scripts/distill.py -s daily     # Harian sahaja (atau weekly / monthly / --json)
-python3 ~/.claude/skills/pdistill/scripts/distill.py -log         # 10 sejarah terkini
-python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline # Bar status 1 baris
-python3 ~/.claude/skills/pdistill/scripts/distill.py --update     # Kemas kini kemahiran (kekal config & statistik)
+export DASHSCOPE_API_KEY="sk-..."
+python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่วยแก้ bug login ให้หน่อย"
 ```
 
-### Aplikasi ChatGPT & Gemini + Nyahpasang
-- **ChatGPT / Gemini:** Salin arahan daripada [`APP_PROMPT.md`](APP_PROMPT.md) ke Custom Instructions atau Gem dan taip `/pdistill <prompt>`.
-- **Kemas Kini:** `distill.py --update` / `npx --yes prompt-distill-skill@latest` / `uvx --refresh --from prompt-distill pdistill-install` / `pip install -U prompt-distill && pdistill-install`
-- `npx prompt-distill-skill --uninstall --purge` (+ auto-rules)
-- **Nyahpasang (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill`
+> **Kunci API:** hantarkannya sebagai pemboleh ubah persekitaran. `pdistill` tidak menulisnya ke dalam konfigurasinya, dan ia menyunting keluar rahsia dalam sejarahnya. Jika mahu tanpa sebarang kunci, guna `--provider=agy` atau `--provider=local`.
+
+---
+
+## Cara Menggunakan
+
+### Tahap Pemampatan (`L1` Lalai)
+| Tahap | Mod | Kelakuan |
+| :--- | :--- | :--- |
+| **`L0`** | **Full Detail** | Terjemahan Inggeris teknikal yang tepat tanpa menggugurkan sebarang butiran. |
+| **`L1`** | **Balanced *(Lalai)*** | Inggeris padat dengan pemampatan ringan; mengekalkan semua laluan, ralat, dan kes pinggir. |
+| **`L2`** | **Key Bullets** | Disusun kepada 3–5 poin ringkas bahasa Inggeris yang mengekalkan setiap keperluan. |
+| **`L3`** | **Ultra Short** | Disuling kepada 1–3 baris ultra padat (panjang balasan ditetapkan berasingan melalui `output_level`). |
+
+### Arahan Dalam Sembang & CLI
+```text
+/pdistill <prompt>             # Jalankan serta-merta (berfungsi dalam mod auto & manual)
+/pdistill L0|L2|L3 <prompt>    # Ubah tahap pemampatan untuk satu prompt
+/pdistill set L0|L1|L2|L3      # Tetapkan tahap lalai dalam ~/.pdistill/config.json
+/pdistill target en|same       # en = terjemah ke EN + mampatkan (lalai) | same = mampatkan sahaja
+/pdistill output on|off        # Hidup/matikan tambahan terjemahan output
+/pdistill output level L0|L1|L2|L3  # Tetapkan kepanjangan balasan secara berasingan daripada tahap input
+/pdistill output lang <code>   # Tetapkan bahasa sasaran terjemahan output (auto|th|zh|ja|ko|...)
+/pdistill provider <name>      # Tetapkan penyedia backend (auto|claude|alibaba|deepseek|zhipu|...)
+/pdistill auto | manual        # Tukar antara mod latar auto dan /pdistill sahaja
+/pdistill stats | log          # Lihat penjimatan keseluruhan + harian/mingguan/bulanan atau sejarah
+raw: <prompt>                  # Langkau pdistill untuk satu mesej
+```
+
+Statistik terminal, tambahan terjemahan output & sejarah (`distill.py`):
+```bash
+python3 ~/.claude/skills/pdistill/scripts/distill.py -s                    # Keseluruhan + pecahan Harian / Mingguan / Bulanan
+python3 ~/.claude/skills/pdistill/scripts/distill.py -s daily              # Pecahan harian sahaja (juga: weekly, monthly, --json)
+python3 ~/.claude/skills/pdistill/scripts/distill.py -log                  # Sejarah terkini (10 terakhir)
+python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline          # Bar status padat 1 baris (dengan penjimatan hari ini)
+python3 ~/.claude/skills/pdistill/scripts/distill.py --output on           # Aktifkan tambahan terjemahan output
+python3 ~/.claude/skills/pdistill/scripts/distill.py --translate-out --lang th "Done. Updated config."
+python3 ~/.claude/skills/pdistill/scripts/distill.py --dry-run "<prompt>"  # Pratonton meta prompt tanpa memanggil LLM
+python3 ~/.claude/skills/pdistill/scripts/distill.py --update              # Kemas kini skill secara automatik (konfigurasi & statistik kekal)
+python3 ~/.claude/skills/pdistill/scripts/distill.py --update --check      # Semak versi lebih baharu
+python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # Bantuan
+```
+
+### Aplikasi desktop dan web
+
+Aplikasi ini hanya menjalankan arahan, bukan `distill.py`.
+
+- **ChatGPT:** tampal [`APP_PROMPT.md`](https://github.com/sufarwee/prompt-distill/blob/main/APP_PROMPT.md) ke dalam Settings → Personalization → Custom Instructions.
+- **Gemini (web dan aplikasi Mac):** di [gemini.google.com](https://gemini.google.com/), pergi ke Customize (atau More) → Skills → Upload, dan pilih [`SKILL.md`](https://github.com/sufarwee/prompt-distill/blob/main/skills/pdistill/SKILL.md). Atau tampal `APP_PROMPT.md` ke dalam Gem baharu.
+- **Aplikasi Claude, tab Chat:** muat naik `SKILL.md` di bawah [Settings → Capabilities → Skills](https://claude.ai/settings/capabilities), atau tampal `APP_PROMPT.md` ke dalam Project.
+- **Aplikasi Claude, tab Code** (pelan berbayar): mengesan skill yang dipasang secara automatik.
+
+### Kemas kini dan nyahpasang
+
+Mengemas kini mengekalkan konfigurasi dan statistik anda.
+
+| Dipasang dengan | Kemas kini | Nyahpasang |
+| :--- | :--- | :--- |
+| `npx` | `npx --yes prompt-distill-skill@latest` | `npx prompt-distill-skill --uninstall --purge` |
+| `uvx` | `uvx --refresh --from prompt-distill pdistill-install` | `uvx --from prompt-distill pdistill-install --uninstall --purge` |
+| `pip` | `pip install -U prompt-distill && pdistill-install` | `pdistill-install --uninstall --purge && pip uninstall -y prompt-distill` |
+| `curl` / `irm` | jalankan arahan pemasangan sekali lagi | `npx prompt-distill-skill --uninstall --purge` (perlukan Node.js) |
+
+Anda juga boleh mengemas kini daripada mana-mana pemasangan dengan `python3 ~/.claude/skills/pdistill/scripts/distill.py --update` (Claude Code).
+
+Tanpa Node.js, padam fail secara manual, kemudian buang blok `PDISTILL_AUTO_RULE` daripada `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, atau `QWEN.md` anda.
+
+Bersihkan fail skill (macOS / Linux) (+ `~/.pdistill`):
+```bash
+rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill "$HOME/Library/Application Support/DeepSeek Harness/skills/pdistill"
+```
+Bersihkan fail skill (Windows PowerShell) (+ `~/.pdistill`):
+```powershell
+Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$HOME\.gemini\config\skills\pdistill","$HOME\.agents\skills\pdistill","$HOME\.config\opencode\skills\pdistill","$HOME\.codex\skills\pdistill","$HOME\.jcode\skills\pdistill","$HOME\.qwen\skills\pdistill","$HOME\.dsh\skills\pdistill","$HOME\.glm\skills\pdistill","$HOME\.kimi\skills\pdistill","$HOME\.trae\skills\pdistill","$env:APPDATA\DeepSeek Harness\skills\pdistill" -ErrorAction SilentlyContinue
+```
+
+---
+
+**Pengarang & Penyelenggara:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee

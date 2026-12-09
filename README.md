@@ -117,7 +117,7 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 
 ## What Gets Installed
 
-- **Config:** `~/.pdistill/config.json`, shared by all CLIs. Defaults: `level: "L1"`, `trigger_mode: "auto"`, `output_translate: false`, `provider: "auto"`.
+- **Config:** `~/.pdistill/config.json`, shared by all CLIs. Defaults: `level: "L1"`, `trigger_mode: "auto"`, `output_translate: false`, `output_level: "L1"`, `provider: "auto"`.
 - **Auto rule:** added once to `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, and `QWEN.md`.
 - **Stats:** `~/.pdistill/stats.json` and `history.jsonl`.
 - **Skill** (`SKILL.md` + `distill.py`):
@@ -148,7 +148,7 @@ Thai and CJK text can take 2–3× more tokens than English. `pdistill` translat
 | :--- | :--- |
 | Claude Code | `haiku` (`claude -p --model haiku`) |
 | Antigravity | `flash-lite`, falling back to `flash` |
-| OpenCode, Codex, Qwen, DeepSeek Harness, Trae, Kimi | `auto-lite` or your cloud provider |
+| OpenCode, Codex, Qwen, DeepSeek Harness, Trae, Kimi, Gemini CLI, JCode, GLM | `auto-lite` or your cloud provider |
 
 To save your Haiku quota, choose Gemini `flash-lite` through the `agy` CLI at first install, with `--provider=agy`, or with `/pdistill provider agy`.
 
@@ -265,15 +265,15 @@ Updating keeps your config and stats.
 | `pip` | `pip install -U prompt-distill && pdistill-install` | `pdistill-install --uninstall --purge && pip uninstall -y prompt-distill` |
 | `curl` / `irm` | run the install command again | `npx prompt-distill-skill --uninstall --purge` (needs Node.js) |
 
-You can also update from any install with `python3 ~/.claude/skills/pdistill/scripts/distill.py --update`.
+With the Claude Code skill installed, you can also update with `python3 ~/.claude/skills/pdistill/scripts/distill.py --update`.
 
 Without Node.js, delete the files by hand, then remove the `PDISTILL_AUTO_RULE` block from your `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, or `QWEN.md`.
 
-Cleanup skill files (macOS / Linux):
+Cleanup skill files (macOS / Linux) (+ `~/.pdistill`):
 ```bash
 rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill "$HOME/Library/Application Support/DeepSeek Harness/skills/pdistill"
 ```
-Cleanup skill files (Windows PowerShell):
+Cleanup skill files (Windows PowerShell) (+ `~/.pdistill`):
 ```powershell
 Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$HOME\.gemini\config\skills\pdistill","$HOME\.agents\skills\pdistill","$HOME\.config\opencode\skills\pdistill","$HOME\.codex\skills\pdistill","$HOME\.jcode\skills\pdistill","$HOME\.qwen\skills\pdistill","$HOME\.dsh\skills\pdistill","$HOME\.glm\skills\pdistill","$HOME\.kimi\skills\pdistill","$HOME\.trae\skills\pdistill","$env:APPDATA\DeepSeek Harness\skills\pdistill" -ErrorAction SilentlyContinue
 ```

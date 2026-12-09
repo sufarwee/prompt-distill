@@ -7,28 +7,30 @@
 [![npm downloads](https://img.shields.io/npm/dm/prompt-distill-skill.svg)](https://www.npmjs.com/package/prompt-distill-skill)
 [![PyPI version](https://img.shields.io/pypi/v/prompt-distill.svg)](https://pypi.org/project/prompt-distill/)
 [![PyPI downloads](https://img.shields.io/pypi/dm/prompt-distill.svg)](https://pypi.org/project/prompt-distill/)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/sufarwee/prompt-distill/blob/main/LICENSE)
 
-<sub>**اللغات:** [EN](README.md) | [ไทย](README.md#ภาษาไทย) | [中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | **العربية** | [Melayu](README.ms.md) | [Indonesia](README.id.md) | [Tiếng Việt](README.vi.md) | [Русский](README.ru.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Italiano](README.it.md) | [Español](README.es.md)</sub>
+<sub>**اللغات:** [EN](https://github.com/sufarwee/prompt-distill/blob/main/README.md) | [ไทย](https://github.com/sufarwee/prompt-distill/blob/main/README.th.md) | [中文](https://github.com/sufarwee/prompt-distill/blob/main/README.zh-CN.md) | [日本語](https://github.com/sufarwee/prompt-distill/blob/main/README.ja.md) | [한국어](https://github.com/sufarwee/prompt-distill/blob/main/README.ko.md) | **العربية** | [Melayu](https://github.com/sufarwee/prompt-distill/blob/main/README.ms.md) | [Indonesia](https://github.com/sufarwee/prompt-distill/blob/main/README.id.md) | [Tiếng Việt](https://github.com/sufarwee/prompt-distill/blob/main/README.vi.md) | [Русский](https://github.com/sufarwee/prompt-distill/blob/main/README.ru.md) | [Deutsch](https://github.com/sufarwee/prompt-distill/blob/main/README.de.md) | [Français](https://github.com/sufarwee/prompt-distill/blob/main/README.fr.md) | [Italiano](https://github.com/sufarwee/prompt-distill/blob/main/README.it.md) | [Español](https://github.com/sufarwee/prompt-distill/blob/main/README.es.md)</sub>
 
-> **أقصى توفير للـ Tokens والميزانية — دون تبديل النموذج الأساسي أو فقدان المعنى.**  
-> سواء كنت تكتب **بلغتك المحلية** (العربية، التايلاندية، الصينية، اليابانية، إلخ) أو **بالإنجليزية السردية** دون تحديد أسماء الملفات أو الكلاسات بدقة، يقوم `pdistill` بتحويل طلبك إلى **مواصفات تقنية مركزة** بمستويات قابلة للاختيار (`L0–L3`) مع **الحفاظ على المعنى الأصلي بنسبة 100%** وبقاء Prompt Cache سليماً.
+> **اكتب طلبك بلغتك. يستلم نموذجك الرئيسي مواصفة قصيرة بالإنجليزية.**
 
-- **توفير ~40%–75% من الإدخال و ~45%–65% من الإخراج:** يزيل الحشو اللغوي مع الحفاظ على جميع المتطلبات والمسارات والحالات الخاصة. *نسبة توفير الإدخال تقدير لنص الطلب فقط: في الوضع التلقائي داخل المحادثة يستلم النموذج الرئيسي رسالتك الأصلية ويحمّل المهارة أيضاً.*
-- **نموذج خفيف آمن للـ Cache:** لا يبدل `/model` أبداً — يمرر الترجمة إلى `haiku` أو Gemini `flash-lite` المجاني أو `qwen-turbo` أو Local LLM.
-- **يعمل في كل مكان:** يدعم **11+ أداة CLI** (Claude Code، `agy`، Gemini CLI، OpenCode، Codex، JCode، Qwen، DeepSeek Harness Mac/Win، GLM، Kimi، Trae) + **Alibaba Cloud و Cloudflare Workers AI, Google AI Studio و Vertex AI و Local LLM**.
+يحوّل `pdistill` الطلب المكتوب بالتايلاندية أو الصينية أو اليابانية أو العربية أو الروسية أو بإنجليزية مسهبة إلى مواصفة تقنية منظمة، باستخدام نموذج صغير يعمل على الجانب.
+
+- **يحذف الحشو:** تُسقط التحيات وعبارات المجاملة والتكرار (من المستوى `L1` فما فوق). تبقى المتطلبات ومسارات الملفات وتفاصيل الأخطاء.
+- **Tokens أقل:** طلبات أقصر بنحو 40–75%، ومع تشغيل ترجمة المخرجات تقل مخرجات النموذج الرئيسي بنسبة 45–65%. *هذه تقديرات. في الوضع التلقائي داخل المحادثة يظل النموذج الرئيسي يستلم رسالتك الأصلية ويحمّل المهارة.*
+- **دون تبديل النموذج:** لا يشغّل `/model` أبداً، فيبقى prompt cache لديك.
+- **يعمل مع:** Claude Code و Antigravity (`agy`) و Gemini CLI و OpenCode و Codex و JCode و Qwen و DeepSeek Harness (Mac/Windows) و GLM و Kimi و Trae.
 
 **المؤلف:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee  
 **المستودع:** https://github.com/sufarwee/prompt-distill • **الرخصة:** Apache-2.0
 
 ---
 
-## التثبيت السريع (3 طرق رئيسية + طريقة احتياطية)
+## التثبيت السريع
+
+</div>
 
 <p align="center"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.gif" alt="Installing pdistill with npx prompt-distill-skill" width="720"><br>
 <sub><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.webm">Full video (WebM)</a></sub></p>
-
-</div>
 
 <img src="https://img.shields.io/badge/1-NPX%20(Node.js)-15803D?style=for-the-badge&labelColor=0F172A" height="32" alt="1. NPX (Node.js)" />
 
@@ -36,7 +38,11 @@
 npx prompt-distill-skill
 ```
 
-*لصق ← Enter ← `y` ← اضغط `1` ← اضغط `1` ← تم*
+<div dir="rtl">
+
+*الصق ← Enter ← `y` ← `1` ← `1` ← تم*
+
+</div>
 
 <img src="https://img.shields.io/badge/2-CURL%20%2F%20PS1-0F766E?style=for-the-badge&labelColor=0F172A" height="32" alt="2. CURL / PowerShell" />
 
@@ -50,7 +56,11 @@ curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/instal
 irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex
 ```
 
-*لصق ← Enter ← اضغط `1` ← اضغط `1` ← تم*
+<div dir="rtl">
+
+*الصق ← Enter ← `1` ← `1` ← تم*
+
+</div>
 
 <img src="https://img.shields.io/badge/3-UVX%20(Python)-1D4ED8?style=for-the-badge&labelColor=0F172A" height="32" alt="3. UVX (Python)" />
 
@@ -58,7 +68,11 @@ irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 |
 uvx --from prompt-distill pdistill-install
 ```
 
-*لصق ← Enter ← اضغط `1` ← اضغط `1` ← تم*
+<div dir="rtl">
+
+*الصق ← Enter ← `1` ← `1` ← تم*
+
+</div>
 
 <img src="https://img.shields.io/badge/4-PIP%20(Python)-6D28D9?style=for-the-badge&labelColor=0F172A" height="32" alt="4. PIP (Python)" />
 
@@ -66,32 +80,41 @@ uvx --from prompt-distill pdistill-install
 pip install prompt-distill && pdistill-install
 ```
 
-*لصق ← Enter ← اضغط `1` ← اضغط `1` ← تم*
+<div dir="rtl">
+
+*الصق ← Enter ← `1` ← `1` ← تم*
+
+### خيارات التثبيت
+
+</div>
 
 ```bash
-# خيارات إضافية
-npx prompt-distill-skill --manual            # التشغيل عند كتابة /pdistill فقط
-npx prompt-distill-skill --output-translate  # تفعيل إضافة ترجمة المخرجات
-npx prompt-distill-skill --doctor            # Check installs & conflicts
-npx prompt-distill-skill --uninstall         # Clean uninstall
-npx prompt-distill-skill --provider=agy      # استخدام Gemini flash-lite المجاني عبر agy CLI
+npx prompt-distill-skill --manual                                            # التشغيل عند /pdistill فقط
+npx prompt-distill-skill --output-translate                                  # إضافة: تفعيل ترجمة المخرجات المخصصة
+npx prompt-distill-skill --provider=agy                                      # إضافة: Gemini flash-lite المجاني من مزود آخر (agy CLI)
+npx prompt-distill-skill --installed-only                                    # التثبيت لأدوات CLI/التطبيقات المكتشفة فقط
+npx prompt-distill-skill --doctor                                            # فحص التثبيت والأذونات والتعارضات
+npx prompt-distill-skill --uninstall [--purge]                               # إزالة المهارات والقواعد التلقائية بشكل نظيف
+npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,kimi  # أدوات CLI محددة
 ```
 
 <div dir="rtl">
 
 ---
 
-## المخطط المعماري وأمثلة حقيقية
+## البنية وسير العمل
 
 </div>
 
-![PromptDistill Workflow](docs/assets/pdistill-workflow.svg)
+![PromptDistill Workflow](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-workflow.svg)
 
-![Claude Code opusplan & Alibaba Cloud Examples](docs/assets/pdistill-claude-examples.svg)
+![Claude Code opusplan & Alibaba Cloud Examples](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-claude-examples.svg)
 
 <div dir="rtl">
 
-## Screenshots
+## لقطات الشاشة
+
+</div>
 
 <table>
 <tr>
@@ -111,95 +134,224 @@ npx prompt-distill-skill --provider=agy      # استخدام Gemini flash-lite 
 </tr>
 </table>
 
-## معاينة حية (Claude Code و Antigravity `agy` CLI)
+<div dir="rtl">
+
+## معاينة (Claude Code و Antigravity `agy` CLI)
+
+### Claude Code (`/model opusplan` + عملية `haiku` الفرعية)
 
 </div>
 
-![Claude Code pdistill Preview](docs/assets/claude-code-preview.webp)
-![Antigravity agy CLI pdistill Preview](docs/assets/agy-cli-preview.webp)
+![Claude Code pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/claude-code-preview.webp)
+
+<div dir="rtl">
+
+### Antigravity (`agy` CLI + `flash-lite` وإحصائيات `-s`)
+
+</div>
+
+![Antigravity agy CLI pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/agy-cli-preview.webp)
 
 <div dir="rtl">
 
 ---
 
-## ما تحصل عليه بعد التثبيت
+## ما الذي يُثبَّت
 
-- **ملف إعدادات مركزي:** `~/.pdistill/config.json` (مشترك عبر جميع أدوات CLI؛ الافتراضي `level: "L1"`، `trigger_mode: "auto"`، `output_translate: false`، `output_level: "L1"`، `provider: "auto"`).
-- **ملفات المهارة (`SKILL.md` + `distill.py`):** تُثبّت لـ Claude Code، Antigravity (`agy`)، Gemini CLI، OpenCode، Codex CLI، JCode CLI، Qwen CLI، DeepSeek Harness App (Mac + Windows) & CLI، GLM CLI، Kimi CLI، و Trae.
-- **سجل الإحصائيات والتاريخ:** يتتبع توفير الـ Tokens التراكمي، **اليومي (7 أيام)، الأسبوعي (4 أسابيع)، والشهري (6 أشهر)** في `~/.pdistill/stats.json` و `~/.pdistill/history.jsonl`.
+- **الإعدادات:** `~/.pdistill/config.json`، مشتركة بين جميع أدوات CLI. القيم الافتراضية: `level: "L1"`، `trigger_mode: "auto"`، `output_translate: false`, `output_level: "L1"`، `provider: "auto"`.
+- **القاعدة التلقائية:** تُضاف مرة واحدة إلى `CLAUDE.md` و `GEMINI.md` و `AGENTS.md` و `QWEN.md`.
+- **الإحصائيات:** `~/.pdistill/stats.json` و `history.jsonl`.
+- **المهارة** (`SKILL.md` + `distill.py`):
 
----
-
-## الميزات الأساسية والإضافات (Add-ons)
-
-### 1. الميزة الأساسية: ضغط وترجمة الإدخال (أي لغة ← إنجليزية تقنية)
-- تستهلك اللغات غير الإنجليزية (العربية، التايلاندية، الصينية، اليابانية، الكورية، الروسية) 2–3× من الـ Tokens مقارنة بالإنجليزية.
-- يقوم `pdistill` بترجمة وتكثيف الإدخال في عملية فرعية معزولة دون تغيير `/model` الرئيسي، مما يحافظ على Prompt Cache بنسبة 100%.
-
-### 2. إضافة 1: التحكم في المخرجات (`output_translate` و `output_level`)
-- **لماذا نحتاجها؟** تكلفة Output Tokens في النماذج الرائدة (Opus، Sonnet، GPT-4o، Qwen-Max) أعلى بـ **3–5×** من Input Tokens، والرد مباشرة بالعربية أو الصينية يستهلك **2–3×** أكثر من الإنجليزية.
-- **عند الإيقاف (`output_translate: false` — الافتراضي):** يرد النموذج الرئيسي مباشرة **بلغتك الأصلية** دون تدخل إضافي.
-- **عند التفعيل (`/pdistill output on`):** يرد النموذج الرئيسي بالإنجليزية المركزة (توفير **~45%–65%** من تكلفة الإخراج)، ثم يترجم النموذج الخفيف الرد **حرفياً دون تلخيص** مع الحفاظ على الأكواد والمسارات.
-- **تحكم مستقل بطول الرد (`/pdistill output level L0|L1|L2|L3`):** يمكنك مثلاً إرسال إدخال `L3` (مختصر جداً) وطلب رد `L0` أو `L1` (مفصل).
-
-| الوضع | مخرجات النموذج الرئيسي | ترجمة النموذج الخفيف | التأثير على التكلفة | الأنسب لـ |
-| :--- | :--- | :--- | :--- | :--- |
-| **`output_translate: false`** *(افتراضي)* | ~600 token عربي (سعر كامل) | 0 | التكلفة العادية، أسرع استجابة | الردود السريعة القصيرة |
-| **`output_translate: true`** *(إضافة)* | ~250 token إنجليزي (**-58% من مخرجات الرئيسي**) | ~250 إدخال + ~600 إخراج (أرخص 10–30× أو **مجاني عبر `agy`**) | **توفير فعلي ~40–58%** (+1–2 ثانية) | الشروحات الطويلة وميزانية API |
-
-### 3. إضافة 2: توجيه النماذج الخفيفة الخارجية والسحابية (`provider`)
-
-| المزود | قيمة `provider` | النموذج الخفيف الافتراضي | متغير البيئة / المفتاح |
-| :--- | :--- | :--- | :--- |
-| **Antigravity (`agy` CLI)** | `agy` | `flash-lite` | مجاني عبر `agy` CLI |
-| **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` |
-| **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` |
-| **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | بدون مفتاح (`LOCAL_LLM_BASE`) |
-| **Alibaba Cloud (DashScope)** | `alibaba` / `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
-| **DeepSeek / Zhipu GLM / Moonshot** | `deepseek` / `zhipu` / `moonshot` | `deepseek-chat` / `glm-4-flash` / `moonshot-v1-8k` | `DEEPSEEK_API_KEY` / `ZHIPU_API_KEY` / `MOONSHOT_API_KEY` |
-| **Volcano Engine / MiniMax / SiliconFlow** | `volcengine` / `minimax` / `siliconflow` | `doubao-lite-4k` / `MiniMax-Text-01` / `Qwen2.5-7B` | `ARK_API_KEY` / `MINIMAX_API_KEY` / `SILICONFLOW_API_KEY` |
+| الأداة | مجلد المهارة |
+| :--- | :--- |
+| Claude Code | `~/.claude/skills/pdistill` |
+| Antigravity (`agy`) | `~/.gemini/config/skills/pdistill`، `~/.agents/skills/pdistill` |
+| Gemini CLI | `~/.agents/skills/pdistill` |
+| OpenCode | `~/.config/opencode/skills/pdistill` |
+| Codex CLI | `~/.codex/skills/pdistill` |
+| JCode | `~/.jcode/skills/pdistill` |
+| Qwen CLI | `~/.qwen/skills/pdistill` |
+| DeepSeek Harness / `dsh` | `~/.dsh/skills/pdistill` (ومجلد بيانات التطبيق إن كان مثبتاً) |
+| GLM CLI | `~/.glm/skills/pdistill` |
+| Kimi CLI | `~/.kimi/skills/pdistill` |
+| Trae | `~/.trae/skills/pdistill` |
 
 ---
 
-## مستويات الضغط (`L1` افتراضي — الحفاظ على المعنى 100%)
+## كيف يعمل
 
-| المستوى | الوضع | السلوك |
-| :--- | :--- | :--- |
-| **`L0`** | **تفصيل كامل** | ترجمة إنجليزية تقنية دقيقة دون حذف أي تفاصيل |
-| **`L1`** | **متوازن *(افتراضي)*** | إنجليزية مركزة تحذف الحشو وتحافظ على المسارات والحالات الخاصة |
-| **`L2`** | **نقاط رئيسية** | تلخيص منظم في 3–5 نقاط تقنية مع حفظ كل المتطلبات |
-| **`L3`** | **مختصر جداً** | تكثيف في 1–3 أسطر (طول الرد يُضبط بشكل منفصل عبر `output_level`) |
+### تقطير الإدخال
 
-## الأوامر الأساسية وإحصائيات الطرفية
+قد يستهلك النص التايلاندي ونصوص CJK عدد Tokens أكبر بـ 2–3× من الإنجليزية. يترجمه `pdistill` ويضغطه بنموذج صغير في عملية منفصلة:
+
+| ما تستخدمه | النموذج الصغير |
+| :--- | :--- |
+| Claude Code | `haiku` (`claude -p --model haiku`) |
+| Antigravity | `flash-lite`، مع الرجوع إلى `flash` عند التعذر |
+| OpenCode و Codex و Qwen و DeepSeek Harness و Trae و Kimi, Gemini CLI, JCode, GLM | `auto-lite` أو مزودك السحابي |
+
+للحفاظ على حصة Haiku لديك، اختر Gemini `flash-lite` عبر `agy` CLI عند التثبيت الأول، أو باستخدام `--provider=agy`، أو بالأمر `/pdistill provider agy`.
+
+تعرض كل عملية تشغيل مقدار ما وفرته:
 
 </div>
 
 ```text
-/pdistill <prompt>                   # ضغط وتنفيذ فوري
-/pdistill set L0|L1|L2|L3            # ضبط مستوى ضغط الإدخال
-/pdistill output on|off              # تفعيل/إيقاف ترجمة المخرجات الحرفية
-/pdistill output level L0|L1|L2|L3   # ضبط طول الإجابة بشكل مستقل عن الإدخال
-/pdistill output lang <code|auto>    # تحديد لغة المخرجات
-/pdistill provider <name>            # اختيار المزود السحابي أو المحلي
-/pdistill auto | manual              # التبديل بين الوضع التلقائي واليدوي
-/pdistill stats | log                # عرض إحصائيات التوفير اليومية/الأسبوعية/الشهرية
-raw: <prompt>                        # تجاوز pdistill لرسالة واحدة
-```
-
-```bash
-python3 ~/.claude/skills/pdistill/scripts/distill.py -s           # الإحصائيات الكاملة (يومي/أسبوعي/شهري)
-python3 ~/.claude/skills/pdistill/scripts/distill.py -s daily     # اليومي فقط (أو weekly / monthly / --json)
-python3 ~/.claude/skills/pdistill/scripts/distill.py -log         # آخر 10 عمليات
-python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline # شريط حالة من سطر واحد
-python3 ~/.claude/skills/pdistill/scripts/distill.py --update     # تحديث المهارة مع الحفاظ على الإعدادات
+⚡ pdistill [L1] ████████░░ -76% tokens (~142→34) • haiku (cache intact)
 ```
 
 <div dir="rtl">
 
-### تطبيقات ChatGPT و Gemini (macOS / Web) وإلغاء التثبيت
-- **ChatGPT / Gemini:** انسخ التعليمات من [`APP_PROMPT.md`](APP_PROMPT.md) إلى Custom Instructions أو Gem ثم اكتب `/pdistill <prompt>`.
-- **التحديث:** `distill.py --update` / `npx --yes prompt-distill-skill@latest` / `uvx --refresh --from prompt-distill pdistill-install` / `pip install -U prompt-distill && pdistill-install`
-- `npx prompt-distill-skill --uninstall --purge` (+ auto-rules)
-- **إلغاء التثبيت (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill`
+تبقى مراجع الصور ومسارات الملفات مع خطوتها، وتُقسّم الطلبات المركبة إلى مهام مرقمة.
+
+### ترجمة المخرجات (اختيارية)
+
+تكلّف Output tokens في النماذج الرائدة 3–5× أكثر من Input tokens. شغّل هذه الميزة بالأمر `/pdistill output on`: يجيب النموذج الرئيسي بالإنجليزية، ثم يترجم النموذج الصغير الإجابة كاملة، دون تلخيص، إلى لغتك.
+
+عندما تكون متوقفة (الوضع الافتراضي)، يرد النموذج الرئيسي بلغتك ولا يمس `pdistill` المخرجات.
+
+يُضبط طول الرد بشكل منفصل عن مستوى الإدخال: `/pdistill output level L0|L1|L2|L3`.
+
+**مثال: رد واحد بالتايلاندية أو CJK (تقدير)**
+
+| الوضع | مخرجات النموذج الرئيسي | ترجمة النموذج الخفيف | التأثير الإجمالي على التكلفة / الحصة | الأنسب لـ |
+| :--- | :--- | :--- | :--- | :--- |
+| **`output_translate: false`** *(افتراضي)* | ~600 token تايلاندي (100% بالسعر المرتفع) | 0 token | خط الأساس (100% من تكلفة الرئيسي)، أقل زمن استجابة | الردود القصيرة والسرعة اليومية |
+| **`output_translate: true`** *(إضافة)* | ~250 token إنجليزي (**-58% من مخرجات الرئيسي**) | ~250 إدخال + ~600 إخراج (أرخص 10–30×، أو **مجاني عبر `agy`**) | **أرخص إجمالاً بنحو 40–58%** (مجموع Tokens الخام في النموذجين أعلى قليلاً، وزمن استجابة +1–2 ثانية) | الشروحات الطويلة وتوفير ميزانية Opus/Sonnet/GPT-4o |
+
+### مزودون آخرون
+
+لا يحتاج `distill.py` إلى أي حزم Python. اختر مزوداً بالأمر `/pdistill provider <name>`:
+
+| المزود | إعداد `provider` | النموذج الخفيف الافتراضي | المصادقة / متغير البيئة |
+| :--- | :--- | :--- | :--- |
+| **Antigravity (`agy` CLI)** | `agy` | `flash-lite` | مجاني عبر `agy` CLI |
+| **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` أو `GOOGLE_API_KEY` |
+| **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` أو `VERTEX_API_KEY` |
+| **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (+ `CLOUDFLARE_GATEWAY_ID` اختياري) |
+| **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | لا شيء (`LOCAL_LLM_BASE` اختياري) |
+| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **DeepSeek** | `deepseek` | `deepseek-chat` | `DEEPSEEK_API_KEY` |
+| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4-flash` | `ZHIPU_API_KEY` |
+| **Moonshot AI (Kimi)** | `moonshot` / `kimi` | `moonshot-v1-8k` | `MOONSHOT_API_KEY` |
+| **Volcano Engine (Doubao / Ark)** | `volcengine` / `doubao` | `doubao-lite-4k` | `ARK_API_KEY` |
+| **MiniMax** | `minimax` | `MiniMax-Text-01` | `MINIMAX_API_KEY` |
+| **SiliconFlow** | `siliconflow` | `Qwen/Qwen2.5-7B-Instruct` | `SILICONFLOW_API_KEY` |
+| **مزود مخصص متوافق مع OpenAI** | `openai-compat` | `PDISTILL_MODEL` | `PDISTILL_API_KEY` (+ `PDISTILL_API_BASE`) |
+
+مثال على Alibaba Cloud:
+
+</div>
+
+```bash
+export DASHSCOPE_API_KEY="sk-..."
+python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่วยแก้ bug login ให้หน่อย"
+```
+
+<div dir="rtl">
+
+> **مفاتيح API:** مرّرها كمتغيرات بيئة. لا يكتبها `pdistill` في ملف إعداداته، ويحجب الأسرار في سجله. وإن أردت العمل دون أي مفتاح، استخدم `--provider=agy` أو `--provider=local`.
+
+---
+
+## طريقة الاستخدام
+
+### مستويات الضغط (`L1` افتراضي)
+
+| المستوى | الوضع | السلوك |
+| :--- | :--- | :--- |
+| **`L0`** | **Full Detail** | ترجمة إنجليزية تقنية دقيقة دون حذف أي تفصيل. |
+| **`L1`** | **Balanced *(افتراضي)*** | إنجليزية محكمة بضغط خفيف؛ تحتفظ بكل المسارات والأخطاء والحالات الحدّية. |
+| **`L2`** | **Key Bullets** | منظمة في 3–5 نقاط إنجليزية موجزة تحفظ كل متطلب. |
+| **`L3`** | **Ultra Short** | مقطّرة في 1–3 أسطر شديدة الاختصار (طول الرد يُضبط بشكل منفصل عبر `output_level`). |
+
+### أوامر المحادثة و CLI
+
+</div>
+
+```text
+/pdistill <prompt>             # تشغيل فوري (يعمل في الوضعين auto و manual)
+/pdistill L0|L2|L3 <prompt>    # تغيير مستوى الضغط لطلب واحد
+/pdistill set L0|L1|L2|L3      # ضبط المستوى الافتراضي في ~/.pdistill/config.json
+/pdistill target en|same       # en = ترجمة إلى EN + ضغط (افتراضي) | same = ضغط فقط
+/pdistill output on|off        # تفعيل/إيقاف إضافة ترجمة المخرجات
+/pdistill output level L0|L1|L2|L3  # ضبط إسهاب الرد بشكل مستقل عن مستوى الإدخال
+/pdistill output lang <code>   # ضبط اللغة الهدف لترجمة المخرجات (auto|th|zh|ja|ko|...)
+/pdistill provider <name>      # ضبط مزود الواجهة الخلفية (auto|claude|alibaba|deepseek|zhipu|...)
+/pdistill auto | manual        # التبديل بين الوضع التلقائي في الخلفية ووضع /pdistill فقط
+/pdistill stats | log          # عرض التوفير الإجمالي + اليومي/الأسبوعي/الشهري أو السجل
+raw: <prompt>                  # تجاوز pdistill لرسالة واحدة
+```
+
+<div dir="rtl">
+
+إحصائيات الطرفية وإضافة ترجمة المخرجات والسجل (`distill.py`):
+
+</div>
+
+```bash
+python3 ~/.claude/skills/pdistill/scripts/distill.py -s                    # الإجمالي + التفصيل اليومي / الأسبوعي / الشهري
+python3 ~/.claude/skills/pdistill/scripts/distill.py -s daily              # التفصيل اليومي فقط (أيضاً: weekly, monthly, --json)
+python3 ~/.claude/skills/pdistill/scripts/distill.py -log                  # السجل الأخير (آخر 10)
+python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline          # شريط حالة مختصر من سطر واحد (مع توفير اليوم)
+python3 ~/.claude/skills/pdistill/scripts/distill.py --output on           # تفعيل إضافة ترجمة المخرجات
+python3 ~/.claude/skills/pdistill/scripts/distill.py --translate-out --lang th "Done. Updated config."
+python3 ~/.claude/skills/pdistill/scripts/distill.py --dry-run "<prompt>"  # معاينة meta prompt دون استدعاء LLM
+python3 ~/.claude/skills/pdistill/scripts/distill.py --update              # تحديث المهارات تلقائياً (مع الاحتفاظ بالإعدادات والإحصائيات)
+python3 ~/.claude/skills/pdistill/scripts/distill.py --update --check      # التحقق من وجود إصدار أحدث
+python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # المساعدة
+```
+
+<div dir="rtl">
+
+### تطبيقات سطح المكتب والويب
+
+تشغّل هذه التطبيقات التعليمات فقط، لا `distill.py`.
+
+- **ChatGPT:** الصق [`APP_PROMPT.md`](https://github.com/sufarwee/prompt-distill/blob/main/APP_PROMPT.md) في Settings → Personalization → Custom Instructions.
+- **Gemini (الويب وتطبيق Mac):** في [gemini.google.com](https://gemini.google.com/)، انتقل إلى Customize (أو More) → Skills → Upload، واختر [`SKILL.md`](https://github.com/sufarwee/prompt-distill/blob/main/skills/pdistill/SKILL.md). أو الصق `APP_PROMPT.md` في Gem جديد.
+- **تطبيق Claude، تبويب Chat:** ارفع `SKILL.md` من [Settings → Capabilities → Skills](https://claude.ai/settings/capabilities)، أو الصق `APP_PROMPT.md` في Project.
+- **تطبيق Claude، تبويب Code** (الخطط المدفوعة): يلتقط المهارة المثبتة تلقائياً.
+
+### التحديث وإلغاء التثبيت
+
+يحتفظ التحديث بإعداداتك وإحصائياتك.
+
+| طريقة التثبيت | التحديث | إلغاء التثبيت |
+| :--- | :--- | :--- |
+| `npx` | `npx --yes prompt-distill-skill@latest` | `npx prompt-distill-skill --uninstall --purge` |
+| `uvx` | `uvx --refresh --from prompt-distill pdistill-install` | `uvx --from prompt-distill pdistill-install --uninstall --purge` |
+| `pip` | `pip install -U prompt-distill && pdistill-install` | `pdistill-install --uninstall --purge && pip uninstall -y prompt-distill` |
+| `curl` / `irm` | شغّل أمر التثبيت مرة أخرى | `npx prompt-distill-skill --uninstall --purge` (يتطلب Node.js) |
+
+يمكنك أيضاً التحديث من أي تثبيت بالأمر `python3 ~/.claude/skills/pdistill/scripts/distill.py --update` (Claude Code).
+
+دون Node.js، احذف الملفات يدوياً، ثم أزل كتلة `PDISTILL_AUTO_RULE` من ملف `CLAUDE.md` أو `GEMINI.md` أو `AGENTS.md` أو `QWEN.md` لديك.
+
+تنظيف ملفات المهارة (macOS / Linux):
+
+</div> (+ `~/.pdistill`)
+
+```bash
+rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill "$HOME/Library/Application Support/DeepSeek Harness/skills/pdistill"
+```
+
+<div dir="rtl">
+
+تنظيف ملفات المهارة (Windows PowerShell):
+
+</div> (+ `~/.pdistill`)
+
+```powershell
+Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$HOME\.gemini\config\skills\pdistill","$HOME\.agents\skills\pdistill","$HOME\.config\opencode\skills\pdistill","$HOME\.codex\skills\pdistill","$HOME\.jcode\skills\pdistill","$HOME\.qwen\skills\pdistill","$HOME\.dsh\skills\pdistill","$HOME\.glm\skills\pdistill","$HOME\.kimi\skills\pdistill","$HOME\.trae\skills\pdistill","$env:APPDATA\DeepSeek Harness\skills\pdistill" -ErrorAction SilentlyContinue
+```
+
+<div dir="rtl">
+
+---
+
+**المؤلف والمشرف:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
 
 </div>

@@ -5,23 +5,25 @@
 [![npm downloads](https://img.shields.io/npm/dm/prompt-distill-skill.svg)](https://www.npmjs.com/package/prompt-distill-skill)
 [![PyPI version](https://img.shields.io/pypi/v/prompt-distill.svg)](https://pypi.org/project/prompt-distill/)
 [![PyPI downloads](https://img.shields.io/pypi/dm/prompt-distill.svg)](https://pypi.org/project/prompt-distill/)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/sufarwee/prompt-distill/blob/main/LICENSE)
 
-<sub>**Idiomas:** [EN](README.md) | [ไทย](README.md#ภาษาไทย) | [中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [العربية](README.ar.md) | [Melayu](README.ms.md) | [Indonesia](README.id.md) | [Tiếng Việt](README.vi.md) | [Русский](README.ru.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Italiano](README.it.md) | **Español**</sub>
+<sub>**Idiomas:** [EN](https://github.com/sufarwee/prompt-distill/blob/main/README.md) | [ไทย](https://github.com/sufarwee/prompt-distill/blob/main/README.th.md) | [中文](https://github.com/sufarwee/prompt-distill/blob/main/README.zh-CN.md) | [日本語](https://github.com/sufarwee/prompt-distill/blob/main/README.ja.md) | [한국어](https://github.com/sufarwee/prompt-distill/blob/main/README.ko.md) | [العربية](https://github.com/sufarwee/prompt-distill/blob/main/README.ar.md) | [Melayu](https://github.com/sufarwee/prompt-distill/blob/main/README.ms.md) | [Indonesia](https://github.com/sufarwee/prompt-distill/blob/main/README.id.md) | [Tiếng Việt](https://github.com/sufarwee/prompt-distill/blob/main/README.vi.md) | [Русский](https://github.com/sufarwee/prompt-distill/blob/main/README.ru.md) | [Deutsch](https://github.com/sufarwee/prompt-distill/blob/main/README.de.md) | [Français](https://github.com/sufarwee/prompt-distill/blob/main/README.fr.md) | [Italiano](https://github.com/sufarwee/prompt-distill/blob/main/README.it.md) | **Español**</sub>
 
-> **Máximo ahorro de Tokens y Presupuesto — sin cambiar de modelo ni perder el sentido original.**  
-> Ya sea que escribas en tu **idioma local** (español, tailandés, chino, árabe, etc.) o en **inglés narrativo** sin especificar nombres exactos de clases o archivos, `pdistill` destila tu solicitud en **especificaciones técnicas precisas** (`L0–L3`), **preservando el 100% de la intención** y manteniendo intacta la Prompt Cache.
+> **Escribe los prompts en tu propio idioma. Tu modelo principal recibe una especificación breve en inglés.**
 
-- **Ahorra ~40%–75% en Entrada y ~45%–65% en Salida:** Elimina el relleno manteniendo cada requisito, ruta de archivo y caso límite. *La cifra de entrada es una estimación solo del texto del prompt: en modo auto el modelo principal sigue recibiendo el mensaje original y carga la skill.*
-- **Subproceso ligero seguro para la Caché:** Nunca cambia `/model` — delega a `haiku`, Gemini `flash-lite` gratis, `qwen-turbo` o Local LLM.
-- **11+ CLIs y Proveedores Cloud:** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Trae + Cloudflare Workers AI, Google AI Studio, Vertex AI, Alibaba Cloud y Local LLM.
+`pdistill` convierte un prompt en tailandés, chino, japonés, árabe, ruso o en un inglés farragoso en una especificación técnica estructurada, usando un modelo pequeño en paralelo.
+
+- **Elimina las palabras de relleno:** se descartan saludos, fórmulas de cortesía y repeticiones (a partir del nivel `L1`). Se mantienen los requisitos, las rutas de archivos y los detalles de errores.
+- **Menos tokens:** prompts alrededor de un 40–75 % más cortos y, con la traducción de salida activada, un 45–65 % menos de salida del modelo principal. *Son estimaciones. En el modo automático del chat, el modelo principal sigue recibiendo tu mensaje original y carga la skill.*
+- **Sin cambiar de modelo:** nunca ejecuta `/model`, así que tu prompt cache se conserva.
+- **Funciona con:** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Windows), GLM, Kimi y Trae.
 
 **Autor:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee  
 **Repo:** https://github.com/sufarwee/prompt-distill • **Licencia:** Apache-2.0
 
 ---
 
-## Instalación Rápida (3 Métodos Principales + 1 Alternativo)
+## Instalación rápida
 
 <p align="center"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.gif" alt="Installing pdistill with npx prompt-distill-skill" width="720"><br>
 <sub><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.webm">Full video (WebM)</a></sub></p>
@@ -64,24 +66,26 @@ pip install prompt-distill && pdistill-install
 
 *Pegar → Enter → `1` → `1` → Listo*
 
+### Opciones de instalación
 ```bash
-# Opciones adicionales
-npx prompt-distill-skill --manual            # Modo manual: solo se ejecuta con /pdistill
-npx prompt-distill-skill --output-translate  # Activar Add-on de traducción de salida
-npx prompt-distill-skill --doctor            # Check installs & conflicts
-npx prompt-distill-skill --uninstall         # Clean uninstall
-npx prompt-distill-skill --provider=agy      # Usar Gemini flash-lite gratis vía agy CLI
+npx prompt-distill-skill --manual                                            # Se ejecuta solo con /pdistill
+npx prompt-distill-skill --output-translate                                  # Add-on: activar la traducción de salida personalizada
+npx prompt-distill-skill --provider=agy                                      # Add-on: Gemini flash-lite gratuito de otra marca (agy CLI)
+npx prompt-distill-skill --installed-only                                    # Instalar solo para las CLI/apps detectadas
+npx prompt-distill-skill --doctor                                            # Verificar instalaciones, permisos y conflictos
+npx prompt-distill-skill --uninstall [--purge]                               # Eliminar limpiamente las skills y las reglas automáticas
+npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,kimi  # CLI concretas
 ```
 
 ---
 
-## Arquitectura y Ejemplos Reales
+## Arquitectura y flujo de trabajo
 
-![PromptDistill Workflow](docs/assets/pdistill-workflow.svg)
+![PromptDistill Workflow](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-workflow.svg)
 
-![Claude Code opusplan & Alibaba Cloud Examples](docs/assets/pdistill-claude-examples.svg)
+![Claude Code opusplan & Alibaba Cloud Examples](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-claude-examples.svg)
 
-## Screenshots
+## Capturas de pantalla
 
 <table>
 <tr>
@@ -101,85 +105,179 @@ npx prompt-distill-skill --provider=agy      # Usar Gemini flash-lite gratis ví
 </tr>
 </table>
 
-## Vista Previa (Claude Code y Antigravity `agy` CLI)
+## Vista previa (Claude Code y Antigravity `agy` CLI)
 
-![Claude Code pdistill Preview](docs/assets/claude-code-preview.webp)
-![Antigravity agy CLI pdistill Preview](docs/assets/agy-cli-preview.webp)
+### Claude Code (`/model opusplan` + subproceso `haiku`)
+![Claude Code pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/claude-code-preview.webp)
 
----
-
-## Qué Obtienes Después de Instalar
-
-- **Configuración Central:** `~/.pdistill/config.json` (compartida entre todas las CLI; predeterminado `level: "L1"`, `trigger_mode: "auto"`, `output_translate: false`, `output_level: "L1"`, `provider: "auto"`).
-- **Skills (`SKILL.md` + `distill.py`):** Instaladas para Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex CLI, JCode CLI, Qwen CLI, DeepSeek Harness App (Mac + Windows) & CLI, GLM CLI, Kimi CLI y Trae.
-- **Estadísticas e Historial:** Registra el ahorro acumulado, **diario (7 días), semanal (4 semanas) y mensual (6 meses)** en `~/.pdistill/stats.json` y `~/.pdistill/history.jsonl`.
+### Antigravity (`agy` CLI + `flash-lite` y estadísticas `-s`)
+![Antigravity agy CLI pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/agy-cli-preview.webp)
 
 ---
 
-## Funciones Principales y Add-ons (Extra Settings)
+## Qué se instala
 
-### 1. Función Principal: Destilación de Entrada (Cualquier Idioma → Inglés Técnico)
-- Los idiomas distintos al inglés consumen 2–3× más tokens. `pdistill` traduce y condensa la entrada en un subproceso ligero sin cambiar `/model`, manteniendo la Prompt Cache al 100%.
+- **Configuración:** `~/.pdistill/config.json`, compartida por todas las CLI. Valores predeterminados: `level: "L1"`, `trigger_mode: "auto"`, `output_translate: false`, `output_level: "L1"`, `provider: "auto"`.
+- **Regla automática:** se añade una sola vez a `CLAUDE.md`, `GEMINI.md`, `AGENTS.md` y `QWEN.md`.
+- **Estadísticas:** `~/.pdistill/stats.json` y `history.jsonl`.
+- **Skill** (`SKILL.md` + `distill.py`):
 
-### 2. Add-on 1: Control de Salida (`output_translate` y `output_level`)
-- **¿Por qué importa?** Los tokens de salida en modelos principales (Opus / Sonnet / GPT-4o / Qwen-Max) cuestan **3–5× más** que los de entrada, y responder directamente en idiomas locales consume **2–3×** más que en inglés.
-- **Cuando está Apagado (`output_translate: false`, Predeterminado):** El modelo principal responde directamente en **tu idioma original** sin latencia extra.
-- **Cuando está Encendido (`/pdistill output on`):** El modelo principal responde en inglés conciso (**~45%–65% de ahorro en salida**), y el modelo ligero lo traduce **literalmente sin resumir** (conservando código y rutas).
-- **Longitud de Respuesta Independiente (`/pdistill output level L0|L1|L2|L3`):** Ej. envía entrada `L3` (ultracorta) y recibe respuesta `L0/L1` (detallada).
-
-| Modo | Salida Modelo Principal | Traducción Modelo Ligero | Impacto en Costo / Cuota | Ideal para |
-| :--- | :--- | :--- | :--- | :--- |
-| **`output_translate: false`** *(Predeterminado)* | ~600 tokens locales (100% tarifa alta) | 0 | Costo estándar, máxima velocidad | Respuestas cortas |
-| **`output_translate: true`** *(Add-on)* | ~250 tokens EN (**-58% salida principal**) | ~250 entrada + ~600 salida (10–30× más barato o **`agy` gratis**) | **Ahorro real ~40–58%** (+1–2s) | Explicaciones largas, presupuesto API |
-
-### 3. Add-on 2: Enrutamiento a Modelos Ligeros Externos y Cloud (`provider`)
-
-| Proveedor | Valor `provider` | Modelo Ligero Predeterminado | Clave API / Env Var |
-| :--- | :--- | :--- | :--- |
-| **Antigravity (`agy` CLI)** | `agy` | `flash-lite` | Gratis vía `agy` CLI |
-| **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` |
-| **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` |
-| **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | Sin clave (`LOCAL_LLM_BASE`) |
-| **Alibaba Cloud (DashScope)** | `alibaba` / `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
-| **DeepSeek / Zhipu GLM / Moonshot** | `deepseek` / `zhipu` / `moonshot` | `deepseek-chat` / `glm-4-flash` / `moonshot-v1-8k` | `DEEPSEEK_API_KEY` / `ZHIPU_API_KEY` / `MOONSHOT_API_KEY` |
-| **Volcano Engine / MiniMax / SiliconFlow** | `volcengine` / `minimax` / `siliconflow` | `doubao-lite-4k` / `MiniMax-Text-01` / `Qwen2.5-7B` | `ARK_API_KEY` / `MINIMAX_API_KEY` / `SILICONFLOW_API_KEY` |
+| Herramienta | Carpeta de la skill |
+| :--- | :--- |
+| Claude Code | `~/.claude/skills/pdistill` |
+| Antigravity (`agy`) | `~/.gemini/config/skills/pdistill`, `~/.agents/skills/pdistill` |
+| Gemini CLI | `~/.agents/skills/pdistill` |
+| OpenCode | `~/.config/opencode/skills/pdistill` |
+| Codex CLI | `~/.codex/skills/pdistill` |
+| JCode | `~/.jcode/skills/pdistill` |
+| Qwen CLI | `~/.qwen/skills/pdistill` |
+| DeepSeek Harness / `dsh` | `~/.dsh/skills/pdistill` (y la carpeta de datos de la app, si está instalada) |
+| GLM CLI | `~/.glm/skills/pdistill` |
+| Kimi CLI | `~/.kimi/skills/pdistill` |
+| Trae | `~/.trae/skills/pdistill` |
 
 ---
 
-## Niveles de Compresión (`L1` Predeterminado — 100% del Sentido Preservado)
+## Cómo funciona
 
-| Nivel | Modo | Comportamiento |
-| :--- | :--- | :--- |
-| **`L0`** | **Full Detail** | Traducción técnica precisa al inglés sin omitir ningún detalle |
-| **`L1`** | **Balanced *(Predeterminado)*** | Inglés conciso; conserva rutas de archivos, errores y casos límite |
-| **`L2`** | **Key Bullets** | Estructurado en 3–5 puntos clave manteniendo todos los requisitos |
-| **`L3`** | **Ultra Short** | 1–3 líneas (la longitud de la respuesta se ajusta aparte con `output_level`) |
+### Destilación de la entrada
 
-## Comandos Principales y Estadísticas en Terminal
+El texto en tailandés y CJK puede ocupar 2–3× más tokens que en inglés. `pdistill` lo traduce y comprime con un modelo pequeño en un proceso aparte:
+
+| Si usas | Modelo pequeño |
+| :--- | :--- |
+| Claude Code | `haiku` (`claude -p --model haiku`) |
+| Antigravity | `flash-lite`, con `flash` como alternativa |
+| OpenCode, Codex, Qwen, DeepSeek Harness, Trae, Kimi, Gemini CLI, JCode, GLM | `auto-lite` o tu proveedor en la nube |
+
+Para ahorrar tu cuota de Haiku, elige Gemini `flash-lite` mediante `agy` CLI en la primera instalación, con `--provider=agy` o con `/pdistill provider agy`.
+
+Cada ejecución muestra lo que ha ahorrado:
 
 ```text
-/pdistill <prompt>                   # Comprimir y ejecutar al instante
-/pdistill set L0|L1|L2|L3            # Definir nivel de entrada
-/pdistill target en|same             # en = traducir EN + comprimir | same = idioma original
-/pdistill output on|off              # Activar/desactivar Add-on de traducción literal
-/pdistill output level L0|L1|L2|L3   # Ajustar longitud de respuesta independiente de la entrada
-/pdistill output lang es|th|auto     # Definir idioma destino de salida
-/pdistill provider <name>            # Elegir proveedor cloud/local
-/pdistill auto | manual              # Alternar entre modo automático y manual
-/pdistill stats | log                # Ver estadísticas diarias/semanales/mensuales
-raw: <prompt>                        # Omitir pdistill para un mensaje
+⚡ pdistill [L1] ████████░░ -76% tokens (~142→34) • haiku (cache intact)
 ```
 
+Las referencias a imágenes y las rutas de archivos permanecen con su paso, y las peticiones compuestas se dividen en tareas numeradas.
+
+### Traducción de la salida (opcional)
+
+En los modelos insignia, los tokens de salida cuestan 3–5× más que los de entrada. Actívala con `/pdistill output on`: el modelo principal responde en inglés y después el modelo pequeño traduce la respuesta completa a tu idioma, sin resumir.
+
+Cuando está desactivada (valor predeterminado), el modelo principal responde en tu idioma y `pdistill` no toca la salida.
+
+La longitud de la respuesta se configura aparte del nivel de entrada: `/pdistill output level L0|L1|L2|L3`.
+
+**Ejemplo: una respuesta en tailandés o CJK (estimación)**
+
+| Modo | Salida del modelo principal | Traducción del modelo ligero | Coste total / impacto en la cuota | Ideal para |
+| :--- | :--- | :--- | :--- | :--- |
+| **`output_translate: false`** *(Predeterminado)* | ~600 tokens en tailandés (100 % a tarifa cara) | 0 tokens | Referencia (100 % del coste principal), menor latencia | Respuestas cortas y rapidez diaria |
+| **`output_translate: true`** *(Add-on)* | ~250 tokens EN (**-58 % de salida principal**) | ~250 de entrada + ~600 de salida (10–30× más barato, o **gratis vía `agy`**) | **~40–58 % más barato en total** (algo más de tokens brutos sumando ambos modelos, +1–2s de latencia) | Explicaciones largas, ahorro de presupuesto en Opus/Sonnet/GPT-4o |
+
+### Otros proveedores
+
+`distill.py` no necesita paquetes de Python. Elige un proveedor con `/pdistill provider <name>`:
+
+| Proveedor | `provider` en la configuración | Modelo ligero predeterminado | Autenticación / variable de entorno |
+| :--- | :--- | :--- | :--- |
+| **Antigravity (`agy` CLI)** | `agy` | `flash-lite` | Gratis vía `agy` CLI |
+| **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` or `GOOGLE_API_KEY` |
+| **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` or `VERTEX_API_KEY` |
+| **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (+ `CLOUDFLARE_GATEWAY_ID` opcional) |
+| **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | Ninguna (`LOCAL_LLM_BASE` opcional) |
+| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **DeepSeek** | `deepseek` | `deepseek-chat` | `DEEPSEEK_API_KEY` |
+| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4-flash` | `ZHIPU_API_KEY` |
+| **Moonshot AI (Kimi)** | `moonshot` / `kimi` | `moonshot-v1-8k` | `MOONSHOT_API_KEY` |
+| **Volcano Engine (Doubao / Ark)** | `volcengine` / `doubao` | `doubao-lite-4k` | `ARK_API_KEY` |
+| **MiniMax** | `minimax` | `MiniMax-Text-01` | `MINIMAX_API_KEY` |
+| **SiliconFlow** | `siliconflow` | `Qwen/Qwen2.5-7B-Instruct` | `SILICONFLOW_API_KEY` |
+| **Custom OpenAI-Compatible** | `openai-compat` | `PDISTILL_MODEL` | `PDISTILL_API_KEY` (+ `PDISTILL_API_BASE`) |
+
+Ejemplo con Alibaba Cloud:
 ```bash
-python3 ~/.claude/skills/pdistill/scripts/distill.py -s           # Estadísticas completas (día/semana/mes)
-python3 ~/.claude/skills/pdistill/scripts/distill.py -s daily     # Solo diario (o weekly / monthly / --json)
-python3 ~/.claude/skills/pdistill/scripts/distill.py -log         # Últimos 10 registros
-python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline # Barra de estado en 1 línea
-python3 ~/.claude/skills/pdistill/scripts/distill.py --update     # Actualizar skill (conserva config y estadísticas)
+export DASHSCOPE_API_KEY="sk-..."
+python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่วยแก้ bug login ให้หน่อย"
 ```
 
-### Apps ChatGPT y Gemini + Desinstalación
-- **ChatGPT / Gemini:** Copia las instrucciones de [`APP_PROMPT.md`](APP_PROMPT.md) en Custom Instructions o un Gem y escribe `/pdistill <prompt>`.
-- **Actualizar:** `distill.py --update` / `npx --yes prompt-distill-skill@latest` / `uvx --refresh --from prompt-distill pdistill-install` / `pip install -U prompt-distill && pdistill-install`
-- `npx prompt-distill-skill --uninstall --purge` (+ auto-rules)
-- **Desinstalar (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill`
+> **Claves API:** pásalas como variables de entorno. `pdistill` no las escribe en su configuración y oculta los secretos en su historial. Para no usar ninguna clave, usa `--provider=agy` o `--provider=local`.
+
+---
+
+## Cómo usarlo
+
+### Niveles de compresión (`L1` predeterminado)
+| Nivel | Modo | Comportamiento |
+| :--- | :--- | :--- |
+| **`L0`** | **Full Detail** | Traducción técnica precisa al inglés sin omitir ningún detalle. |
+| **`L1`** | **Balanced *(Predeterminado)*** | Inglés conciso con compresión ligera; conserva todas las rutas, errores y casos límite. |
+| **`L2`** | **Key Bullets** | Estructurado en 3–5 viñetas concisas en inglés que preservan cada requisito. |
+| **`L3`** | **Ultra Short** | Destilado en 1–3 líneas ultracompactas (la longitud de la respuesta se ajusta aparte con `output_level`). |
+
+### Comandos en el chat y la CLI
+```text
+/pdistill <prompt>             # Ejecutar al instante (en modo auto y manual)
+/pdistill L0|L2|L3 <prompt>    # Cambiar el nivel de compresión para un solo prompt
+/pdistill set L0|L1|L2|L3      # Definir el nivel predeterminado en ~/.pdistill/config.json
+/pdistill target en|same       # en = traducir a EN + comprimir (predeterminado) | same = solo comprimir
+/pdistill output on|off        # Activar/desactivar el add-on de traducción de salida
+/pdistill output level L0|L1|L2|L3  # Ajustar la extensión de las respuestas con independencia del nivel de entrada
+/pdistill output lang <code>   # Definir el idioma destino de la traducción de salida (auto|th|zh|ja|ko|...)
+/pdistill provider <name>      # Definir el proveedor backend (auto|claude|alibaba|deepseek|zhipu|...)
+/pdistill auto | manual        # Alternar entre modo automático en segundo plano y solo /pdistill
+/pdistill stats | log          # Ver el ahorro total + diario/semanal/mensual o el historial
+raw: <prompt>                  # Saltarse pdistill en un solo mensaje
+```
+
+Estadísticas en terminal, add-on de traducción de salida e historial (`distill.py`):
+```bash
+python3 ~/.claude/skills/pdistill/scripts/distill.py -s                    # Total + desglose diario / semanal / mensual
+python3 ~/.claude/skills/pdistill/scripts/distill.py -s daily              # Solo desglose diario (también: weekly, monthly, --json)
+python3 ~/.claude/skills/pdistill/scripts/distill.py -log                  # Historial reciente (últimos 10)
+python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline          # Barra de estado compacta de 1 línea (con el ahorro de hoy)
+python3 ~/.claude/skills/pdistill/scripts/distill.py --output on           # Activar el add-on de traducción de salida
+python3 ~/.claude/skills/pdistill/scripts/distill.py --translate-out --lang th "Done. Updated config."
+python3 ~/.claude/skills/pdistill/scripts/distill.py --dry-run "<prompt>"  # Previsualizar el metaprompt sin llamar a un LLM
+python3 ~/.claude/skills/pdistill/scripts/distill.py --update              # Actualizar las skills automáticamente (conserva config y estadísticas)
+python3 ~/.claude/skills/pdistill/scripts/distill.py --update --check      # Comprobar si hay una versión más reciente
+python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # Ayuda
+```
+
+### Apps de escritorio y web
+
+Estas ejecutan solo las instrucciones, no `distill.py`.
+
+- **ChatGPT:** pega [`APP_PROMPT.md`](https://github.com/sufarwee/prompt-distill/blob/main/APP_PROMPT.md) en Settings → Personalization → Custom Instructions.
+- **Gemini (web y app para Mac):** en [gemini.google.com](https://gemini.google.com/), ve a Customize (o More) → Skills → Upload y elige [`SKILL.md`](https://github.com/sufarwee/prompt-distill/blob/main/skills/pdistill/SKILL.md). O pega `APP_PROMPT.md` en un Gem nuevo.
+- **App de Claude, pestaña Chat:** sube `SKILL.md` en [Settings → Capabilities → Skills](https://claude.ai/settings/capabilities), o pega `APP_PROMPT.md` en un Proyecto.
+- **App de Claude, pestaña Code** (planes de pago): detecta automáticamente la skill instalada.
+
+### Actualizar y desinstalar
+
+Al actualizar se conservan tu configuración y tus estadísticas.
+
+| Instalado con | Actualizar | Desinstalar |
+| :--- | :--- | :--- |
+| `npx` | `npx --yes prompt-distill-skill@latest` | `npx prompt-distill-skill --uninstall --purge` |
+| `uvx` | `uvx --refresh --from prompt-distill pdistill-install` | `uvx --from prompt-distill pdistill-install --uninstall --purge` |
+| `pip` | `pip install -U prompt-distill && pdistill-install` | `pdistill-install --uninstall --purge && pip uninstall -y prompt-distill` |
+| `curl` / `irm` | vuelve a ejecutar el comando de instalación | `npx prompt-distill-skill --uninstall --purge` (requiere Node.js) |
+
+También puedes actualizar desde cualquier instalación con `python3 ~/.claude/skills/pdistill/scripts/distill.py --update` (Claude Code).
+
+Sin Node.js, borra los archivos a mano y después elimina el bloque `PDISTILL_AUTO_RULE` de tu `CLAUDE.md`, `GEMINI.md`, `AGENTS.md` o `QWEN.md`.
+
+Limpieza de los archivos de la skill (macOS / Linux) (+ `~/.pdistill`):
+```bash
+rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill "$HOME/Library/Application Support/DeepSeek Harness/skills/pdistill"
+```
+Limpieza de los archivos de la skill (Windows PowerShell) (+ `~/.pdistill`):
+```powershell
+Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$HOME\.gemini\config\skills\pdistill","$HOME\.agents\skills\pdistill","$HOME\.config\opencode\skills\pdistill","$HOME\.codex\skills\pdistill","$HOME\.jcode\skills\pdistill","$HOME\.qwen\skills\pdistill","$HOME\.dsh\skills\pdistill","$HOME\.glm\skills\pdistill","$HOME\.kimi\skills\pdistill","$HOME\.trae\skills\pdistill","$env:APPDATA\DeepSeek Harness\skills\pdistill" -ErrorAction SilentlyContinue
+```
+
+---
+
+**Autor y responsable del mantenimiento:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee

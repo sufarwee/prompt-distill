@@ -5,23 +5,25 @@
 [![npm downloads](https://img.shields.io/npm/dm/prompt-distill-skill.svg)](https://www.npmjs.com/package/prompt-distill-skill)
 [![PyPI version](https://img.shields.io/pypi/v/prompt-distill.svg)](https://pypi.org/project/prompt-distill/)
 [![PyPI downloads](https://img.shields.io/pypi/dm/prompt-distill.svg)](https://pypi.org/project/prompt-distill/)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/sufarwee/prompt-distill/blob/main/LICENSE)
 
-<sub>**Ngôn ngữ:** [EN](README.md) | [ไทย](README.md#ภาษาไทย) | [中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [العربية](README.ar.md) | [Melayu](README.ms.md) | [Indonesia](README.id.md) | **Tiếng Việt** | [Русский](README.ru.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Italiano](README.it.md) | [Español](README.es.md)</sub>
+<sub>**Ngôn ngữ:** [EN](https://github.com/sufarwee/prompt-distill/blob/main/README.md) | [ไทย](https://github.com/sufarwee/prompt-distill/blob/main/README.th.md) | [中文](https://github.com/sufarwee/prompt-distill/blob/main/README.zh-CN.md) | [日本語](https://github.com/sufarwee/prompt-distill/blob/main/README.ja.md) | [한국어](https://github.com/sufarwee/prompt-distill/blob/main/README.ko.md) | [العربية](https://github.com/sufarwee/prompt-distill/blob/main/README.ar.md) | [Melayu](https://github.com/sufarwee/prompt-distill/blob/main/README.ms.md) | [Indonesia](https://github.com/sufarwee/prompt-distill/blob/main/README.id.md) | **Tiếng Việt** | [Русский](https://github.com/sufarwee/prompt-distill/blob/main/README.ru.md) | [Deutsch](https://github.com/sufarwee/prompt-distill/blob/main/README.de.md) | [Français](https://github.com/sufarwee/prompt-distill/blob/main/README.fr.md) | [Italiano](https://github.com/sufarwee/prompt-distill/blob/main/README.it.md) | [Español](https://github.com/sufarwee/prompt-distill/blob/main/README.es.md)</sub>
 
-> **Tiết Kiệm Token & Ngân Sách API Tối Đa — Không Đổi Model Chính, Không Mất Ý Nghĩa Gốc.**  
-> Dù bạn viết bằng **ngôn ngữ bản địa** (Tiếng Việt, Thái, Trung, Nhật, Ả Rập, Nga...) hay **tiếng Anh kiểu kể chuyện** chưa chỉ rõ tên class/file, `pdistill` tự động chắt lọc thành **đặc tả kỹ thuật súc tích** (`L0–L3`), **giữ nguyên 100% yêu cầu gốc** và bảo toàn Prompt Cache.
+> **Viết prompt bằng ngôn ngữ của bạn. Model chính nhận được một bản đặc tả ngắn bằng tiếng Anh.**
 
-- **Tiết kiệm ~40%–75% Input & ~45%–65% Output:** Loại bỏ từ thừa trong khi giữ nguyên mọi ràng buộc, đường dẫn file và edge case. *Con số input chỉ là ước tính cho phần chữ của prompt: ở chế độ auto, model chính vẫn nhận tin nhắn gốc và nạp thêm skill.*
-- **Sub-process Nhẹ An Toàn Cache:** Không bao giờ đổi `/model` — giao việc dịch cho `haiku`, Gemini `flash-lite` miễn phí, `qwen-turbo` hoặc Local LLM.
-- **11+ CLI & Cloud:** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Trae + Cloudflare Workers AI, Google AI Studio, Vertex AI, Alibaba Cloud & Local LLM.
+`pdistill` biến prompt bằng tiếng Thái, Trung, Nhật, Ả Rập, Nga hoặc tiếng Anh dài dòng thành đặc tả kỹ thuật có cấu trúc, nhờ một model nhỏ chạy bên cạnh.
+
+- **Cắt bỏ từ thừa:** lời chào, lời lịch sự và nội dung lặp lại bị loại bỏ (từ mức `L1` trở lên). Yêu cầu, đường dẫn file và chi tiết lỗi được giữ lại.
+- **Ít token hơn:** prompt ngắn hơn khoảng 40–75% và, khi bật dịch đầu ra, đầu ra của model chính giảm 45–65%. *Đây là con số ước tính. Ở chế độ auto trong chat, model chính vẫn nhận tin nhắn gốc của bạn và nạp skill.*
+- **Không đổi model:** không bao giờ chạy `/model`, nên prompt cache của bạn vẫn còn.
+- **Hoạt động với:** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Windows), GLM, Kimi và Trae.
 
 **Tác giả:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee  
 **Repo:** https://github.com/sufarwee/prompt-distill • **Giấy phép:** Apache-2.0
 
 ---
 
-## Cài Đặt Nhanh (3 Cách Chính + 1 Cách Dự Phòng)
+## Cài Đặt Nhanh
 
 <p align="center"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.gif" alt="Installing pdistill with npx prompt-distill-skill" width="720"><br>
 <sub><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.webm">Full video (WebM)</a></sub></p>
@@ -32,7 +34,7 @@
 npx prompt-distill-skill
 ```
 
-*Dán → Enter → `y` → Nhấn `1` → Nhấn `1` → Xong*
+*Dán → Enter → `y` → `1` → `1` → Xong*
 
 <img src="https://img.shields.io/badge/2-CURL%20%2F%20PS1-0F766E?style=for-the-badge&labelColor=0F172A" height="32" alt="2. CURL / PowerShell" />
 
@@ -46,7 +48,7 @@ curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/instal
 irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex
 ```
 
-*Dán → Enter → Nhấn `1` → Nhấn `1` → Xong*
+*Dán → Enter → `1` → `1` → Xong*
 
 <img src="https://img.shields.io/badge/3-UVX%20(Python)-1D4ED8?style=for-the-badge&labelColor=0F172A" height="32" alt="3. UVX (Python)" />
 
@@ -54,7 +56,7 @@ irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 |
 uvx --from prompt-distill pdistill-install
 ```
 
-*Dán → Enter → Nhấn `1` → Nhấn `1` → Xong*
+*Dán → Enter → `1` → `1` → Xong*
 
 <img src="https://img.shields.io/badge/4-PIP%20(Python)-6D28D9?style=for-the-badge&labelColor=0F172A" height="32" alt="4. PIP (Python)" />
 
@@ -62,26 +64,28 @@ uvx --from prompt-distill pdistill-install
 pip install prompt-distill && pdistill-install
 ```
 
-*Dán → Enter → Nhấn `1` → Nhấn `1` → Xong*
+*Dán → Enter → `1` → `1` → Xong*
 
+### Tùy Chọn Cài Đặt
 ```bash
-# Tùy chọn thêm
-npx prompt-distill-skill --manual            # Chế độ thủ công: chỉ chạy khi gõ /pdistill
-npx prompt-distill-skill --output-translate  # Bật Add-on dịch câu trả lời đầu ra
-npx prompt-distill-skill --doctor            # Check installs & conflicts
-npx prompt-distill-skill --uninstall         # Clean uninstall
-npx prompt-distill-skill --provider=agy      # Dùng Gemini flash-lite miễn phí qua agy CLI
+npx prompt-distill-skill --manual                                            # Chỉ chạy khi gọi /pdistill
+npx prompt-distill-skill --output-translate                                  # Add-on: bật dịch đầu ra tùy chỉnh
+npx prompt-distill-skill --provider=agy                                      # Add-on: Gemini flash-lite miễn phí khác hãng (agy CLI)
+npx prompt-distill-skill --installed-only                                    # Chỉ cài cho CLI/Ứng dụng được phát hiện
+npx prompt-distill-skill --doctor                                            # Kiểm tra cài đặt, quyền và xung đột
+npx prompt-distill-skill --uninstall [--purge]                               # Gỡ sạch skill và auto-rule
+npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,kimi  # Các CLI cụ thể
 ```
 
 ---
 
-## Kiến Trúc & Ví Dụ Thực Tế
+## Kiến Trúc & Quy Trình
 
-![PromptDistill Workflow](docs/assets/pdistill-workflow.svg)
+![PromptDistill Workflow](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-workflow.svg)
 
-![Claude Code opusplan & Alibaba Cloud Examples](docs/assets/pdistill-claude-examples.svg)
+![Claude Code opusplan & Alibaba Cloud Examples](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-claude-examples.svg)
 
-## Screenshots
+## Ảnh Chụp Màn Hình
 
 <table>
 <tr>
@@ -103,83 +107,177 @@ npx prompt-distill-skill --provider=agy      # Dùng Gemini flash-lite miễn ph
 
 ## Xem Trước (Claude Code & Antigravity `agy` CLI)
 
-![Claude Code pdistill Preview](docs/assets/claude-code-preview.webp)
-![Antigravity agy CLI pdistill Preview](docs/assets/agy-cli-preview.webp)
+### Claude Code (`/model opusplan` + sub-process `haiku`)
+![Claude Code pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/claude-code-preview.webp)
+
+### Antigravity (`agy` CLI + `flash-lite` & thống kê `-s`)
+![Antigravity agy CLI pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/agy-cli-preview.webp)
 
 ---
 
-## Bạn Nhận Được Gì Sau Khi Cài Đặt
+## Những Gì Được Cài Đặt
 
-- **Cấu hình trung tâm:** `~/.pdistill/config.json` (dùng chung cho mọi CLI; mặc định `level: "L1"`, `trigger_mode: "auto"`, `output_translate: false`, `output_level: "L1"`, `provider: "auto"`).
-- **Skill (`SKILL.md` + `distill.py`):** Cài đặt cho Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex CLI, JCode CLI, Qwen CLI, DeepSeek Harness App (Mac + Windows) & CLI, GLM CLI, Kimi CLI và Trae.
-- **Thống kê & Lịch sử:** Theo dõi lượng token tiết kiệm tích lũy, **theo ngày (7 ngày), theo tuần (4 tuần) và theo tháng (6 tháng)** trong `~/.pdistill/stats.json` và `~/.pdistill/history.jsonl`.
+- **Cấu hình:** `~/.pdistill/config.json`, dùng chung cho mọi CLI. Mặc định: `level: "L1"`, `trigger_mode: "auto"`, `output_translate: false`, `output_level: "L1"`, `provider: "auto"`.
+- **Auto rule:** được thêm một lần vào `CLAUDE.md`, `GEMINI.md`, `AGENTS.md` và `QWEN.md`.
+- **Thống kê:** `~/.pdistill/stats.json` và `history.jsonl`.
+- **Skill** (`SKILL.md` + `distill.py`):
 
----
-
-## Tính Năng Cốt Lõi & Add-on (Extra Settings)
-
-### 1. Tính năng cốt lõi: Nén & Dịch Đầu Vào (Mọi ngôn ngữ → Tiếng Anh kỹ thuật)
-- Ngôn ngữ không phải tiếng Anh tốn nhiều token hơn 2–3×. `pdistill` dịch và nén đầu vào qua sub-process nhẹ mà không đổi `/model`, giữ Prompt Cache nguyên vẹn 100%.
-
-### 2. Add-on 1: Kiểm Soát Đầu Ra (`output_translate` & `output_level`)
-- **Tại sao cần?** Output Token trên các model lớn (Opus / Sonnet / GPT-4o / Qwen-Max) đắt hơn Input **3–5×**, và trả lời trực tiếp bằng tiếng Việt/Thái/Trung tốn hơn tiếng Anh **2–3×**.
-- **Khi Tắt (`output_translate: false`, Mặc định):** Model chính trả lời trực tiếp bằng **ngôn ngữ gốc của bạn**, không có độ trễ thêm.
-- **Khi Bật (`/pdistill output on`):** Model chính trả lời bằng tiếng Anh súc tích (tiết kiệm **~45%–65%** chi phí output), sau đó model nhẹ dịch **nguyên văn không tóm tắt** (giữ nguyên code và đường dẫn file).
-- **Chỉnh độ dài Output độc lập (`/pdistill output level L0|L1|L2|L3`):** Ví dụ gửi input `L3` (siêu ngắn) nhưng nhận câu trả lời `L0/L1` (chi tiết).
-
-| Chế độ | Output Model Chính | Dịch bởi Model Nhẹ | Ảnh hưởng chi phí / hạn mức | Phù hợp với |
-| :--- | :--- | :--- | :--- | :--- |
-| **`output_translate: false`** *(Mặc định)* | ~600 token bản địa (100% giá cao) | 0 | Chi phí chuẩn, nhanh nhất | Câu trả lời ngắn |
-| **`output_translate: true`** *(Add-on)* | ~250 token EN (**-58% output chính**) | ~250 vào + ~600 ra (rẻ hơn 10–30× hoặc **`agy` miễn phí**) | **Tiết kiệm thực ~40–58%** (+1–2s) | Giải thích dài, tiết kiệm ngân sách API |
-
-### 3. Add-on 2: Định Tuyến Model Nhẹ Bên Ngoài & Cloud (`provider`)
-
-| Nhà cung cấp | Giá trị `provider` | Model nhẹ mặc định | API Key / Biến môi trường |
-| :--- | :--- | :--- | :--- |
-| **Antigravity (`agy` CLI)** | `agy` | `flash-lite` | Miễn phí qua `agy` CLI |
-| **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` |
-| **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` |
-| **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | Không cần key (`LOCAL_LLM_BASE`) |
-| **Alibaba Cloud (DashScope)** | `alibaba` / `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
-| **DeepSeek / Zhipu GLM / Moonshot** | `deepseek` / `zhipu` / `moonshot` | `deepseek-chat` / `glm-4-flash` / `moonshot-v1-8k` | `DEEPSEEK_API_KEY` / `ZHIPU_API_KEY` / `MOONSHOT_API_KEY` |
-| **Volcano Engine / MiniMax / SiliconFlow** | `volcengine` / `minimax` / `siliconflow` | `doubao-lite-4k` / `MiniMax-Text-01` / `Qwen2.5-7B` | `ARK_API_KEY` / `MINIMAX_API_KEY` / `SILICONFLOW_API_KEY` |
+| Công cụ | Thư mục skill |
+| :--- | :--- |
+| Claude Code | `~/.claude/skills/pdistill` |
+| Antigravity (`agy`) | `~/.gemini/config/skills/pdistill`, `~/.agents/skills/pdistill` |
+| Gemini CLI | `~/.agents/skills/pdistill` |
+| OpenCode | `~/.config/opencode/skills/pdistill` |
+| Codex CLI | `~/.codex/skills/pdistill` |
+| JCode | `~/.jcode/skills/pdistill` |
+| Qwen CLI | `~/.qwen/skills/pdistill` |
+| DeepSeek Harness / `dsh` | `~/.dsh/skills/pdistill` (và thư mục dữ liệu của ứng dụng, nếu đã cài) |
+| GLM CLI | `~/.glm/skills/pdistill` |
+| Kimi CLI | `~/.kimi/skills/pdistill` |
+| Trae | `~/.trae/skills/pdistill` |
 
 ---
 
-## Mức Độ Nén (`L1` Mặc định — Giữ 100% Ý Nghĩa Gốc)
+## Cách Hoạt Động
 
-| Mức | Chế độ | Hành vi |
-| :--- | :--- | :--- |
-| **`L0`** | **Full Detail** | Dịch sang tiếng Anh kỹ thuật chính xác, không lược bỏ chi tiết |
-| **`L1`** | **Balanced *(Mặc định)*** | Tiếng Anh gọn nhẹ; giữ mọi đường dẫn file, lỗi và edge case |
-| **`L2`** | **Key Bullets** | Cấu trúc thành 3–5 gạch đầu dòng, giữ đủ mọi yêu cầu |
-| **`L3`** | **Ultra Short** | Nén còn 1–3 dòng (độ dài câu trả lời chỉnh riêng bằng `output_level`) |
+### Chắt lọc đầu vào
 
-## Lệnh Chính & Thống Kê Terminal
+Văn bản tiếng Thái và CJK có thể tốn token gấp 2–3× so với tiếng Anh. `pdistill` dịch và nén chúng bằng một model nhỏ trong một tiến trình riêng:
+
+| Bạn dùng | Model nhỏ |
+| :--- | :--- |
+| Claude Code | `haiku` (`claude -p --model haiku`) |
+| Antigravity | `flash-lite`, dự phòng sang `flash` |
+| OpenCode, Codex, Qwen, DeepSeek Harness, Trae, Kimi, Gemini CLI, JCode, GLM | `auto-lite` hoặc nhà cung cấp cloud của bạn |
+
+Để tiết kiệm hạn mức Haiku, hãy chọn Gemini `flash-lite` qua `agy` CLI khi cài lần đầu, bằng `--provider=agy`, hoặc bằng `/pdistill provider agy`.
+
+Mỗi lần chạy đều hiển thị lượng đã tiết kiệm:
 
 ```text
-/pdistill <prompt>                   # Rút gọn và chạy ngay lập tức
-/pdistill set L0|L1|L2|L3            # Đặt mức nén đầu vào
-/pdistill target en|same             # en = dịch EN + nén | same = nén nguyên ngôn ngữ gốc
-/pdistill output on|off              # Bật/tắt Add-on dịch nguyên văn đầu ra
-/pdistill output level L0|L1|L2|L3   # Đặt độ dài câu trả lời độc lập với đầu vào
-/pdistill output lang vi|th|auto     # Đặt ngôn ngữ đích cho đầu ra
-/pdistill provider <name>            # Chọn nhà cung cấp cloud/local
-/pdistill auto | manual              # Chuyển đổi chế độ tự động/thủ công
-/pdistill stats | log                # Xem thống kê theo ngày/tuần/tháng
-raw: <prompt>                        # Bỏ qua pdistill cho một tin nhắn
+⚡ pdistill [L1] ████████░░ -76% tokens (~142→34) • haiku (cache intact)
 ```
 
+Tham chiếu hình ảnh và đường dẫn file được giữ đúng bước của chúng, và yêu cầu gộp nhiều việc được tách thành các tác vụ đánh số.
+
+### Dịch đầu ra (tùy chọn)
+
+Token đầu ra của các model hàng đầu đắt hơn token đầu vào 3–5×. Bật bằng `/pdistill output on`: model chính trả lời bằng tiếng Anh, sau đó model nhỏ dịch toàn bộ câu trả lời, không tóm tắt, sang ngôn ngữ của bạn.
+
+Khi tắt (mặc định), model chính trả lời bằng ngôn ngữ của bạn và `pdistill` không can thiệp vào đầu ra.
+
+Độ dài câu trả lời được đặt riêng, tách khỏi mức đầu vào: `/pdistill output level L0|L1|L2|L3`.
+
+**Ví dụ: một câu trả lời tiếng Thái hoặc CJK (ước tính)**
+
+| Chế độ | Đầu ra model chính | Dịch bằng model lite | Tổng chi phí / Tác động hạn mức | Phù hợp cho |
+| :--- | :--- | :--- | :--- | :--- |
+| **`output_translate: false`** *(Mặc định)* | ~600 token tiếng Thái (100% giá đắt) | 0 token | Mốc so sánh (100% chi phí model chính), độ trễ thấp nhất | Câu trả lời ngắn & tốc độ hằng ngày |
+| **`output_translate: true`** *(Add-on)* | ~250 token EN (**-58% đầu ra model chính**) | ~250 vào + ~600 ra (rẻ hơn 10–30×, hoặc **miễn phí qua `agy`**) | **Tổng thể rẻ hơn ~40–58%** (tổng token thô trên cả hai model nhiều hơn một chút, độ trễ +1–2s) | Giải thích dài, tiết kiệm ngân sách Opus/Sonnet/GPT-4o |
+
+### Nhà cung cấp khác
+
+`distill.py` không cần gói Python nào. Chọn nhà cung cấp bằng `/pdistill provider <name>`:
+
+| Nhà cung cấp | `provider` trong cấu hình | Model lite mặc định | Xác thực / Biến môi trường |
+| :--- | :--- | :--- | :--- |
+| **Antigravity (`agy` CLI)** | `agy` | `flash-lite` | Miễn phí qua `agy` CLI |
+| **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` hoặc `GOOGLE_API_KEY` |
+| **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` hoặc `VERTEX_API_KEY` |
+| **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (+ `CLOUDFLARE_GATEWAY_ID` tùy chọn) |
+| **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | Không cần (`LOCAL_LLM_BASE` tùy chọn) |
+| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **DeepSeek** | `deepseek` | `deepseek-chat` | `DEEPSEEK_API_KEY` |
+| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4-flash` | `ZHIPU_API_KEY` |
+| **Moonshot AI (Kimi)** | `moonshot` / `kimi` | `moonshot-v1-8k` | `MOONSHOT_API_KEY` |
+| **Volcano Engine (Doubao / Ark)** | `volcengine` / `doubao` | `doubao-lite-4k` | `ARK_API_KEY` |
+| **MiniMax** | `minimax` | `MiniMax-Text-01` | `MINIMAX_API_KEY` |
+| **SiliconFlow** | `siliconflow` | `Qwen/Qwen2.5-7B-Instruct` | `SILICONFLOW_API_KEY` |
+| **Tùy chỉnh (tương thích OpenAI)** | `openai-compat` | `PDISTILL_MODEL` | `PDISTILL_API_KEY` (+ `PDISTILL_API_BASE`) |
+
+Ví dụ trên Alibaba Cloud:
 ```bash
-python3 ~/.claude/skills/pdistill/scripts/distill.py -s           # Thống kê đầy đủ (ngày/tuần/tháng)
-python3 ~/.claude/skills/pdistill/scripts/distill.py -s daily     # Chỉ theo ngày (hoặc weekly / monthly / --json)
-python3 ~/.claude/skills/pdistill/scripts/distill.py -log         # 10 lịch sử gần nhất
-python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline # Thanh trạng thái 1 dòng
-python3 ~/.claude/skills/pdistill/scripts/distill.py --update     # Cập nhật skill (giữ nguyên config & thống kê)
+export DASHSCOPE_API_KEY="sk-..."
+python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่วยแก้ bug login ให้หน่อย"
 ```
 
-### Ứng dụng ChatGPT & Gemini + Gỡ cài đặt
-- **ChatGPT / Gemini:** Sao chép hướng dẫn từ [`APP_PROMPT.md`](APP_PROMPT.md) vào Custom Instructions hoặc Gem rồi gõ `/pdistill <prompt>`.
-- **Cập nhật:** `distill.py --update` / `npx --yes prompt-distill-skill@latest` / `uvx --refresh --from prompt-distill pdistill-install` / `pip install -U prompt-distill && pdistill-install`
-- `npx prompt-distill-skill --uninstall --purge` (+ auto-rules)
-- **Gỡ cài đặt (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill`
+> **API key:** truyền qua biến môi trường. `pdistill` không ghi chúng vào cấu hình, và che các thông tin bí mật trong lịch sử. Nếu không muốn dùng key nào, hãy dùng `--provider=agy` hoặc `--provider=local`.
+
+---
+
+## Cách Sử Dụng
+
+### Mức Độ Nén (Mặc định `L1`)
+| Mức | Chế độ | Hành vi |
+| :--- | :--- | :--- |
+| **`L0`** | **Đầy đủ chi tiết** | Dịch chính xác sang tiếng Anh kỹ thuật, không lược bỏ chi tiết nào. |
+| **`L1`** | **Cân bằng *(Mặc định)*** | Tiếng Anh gọn, nén nhẹ; giữ mọi đường dẫn, lỗi và edge case. |
+| **`L2`** | **Gạch đầu dòng chính** | Cấu trúc thành 3–5 gạch đầu dòng tiếng Anh ngắn gọn, giữ đủ mọi yêu cầu. |
+| **`L3`** | **Cực ngắn** | Chắt lọc còn 1–3 dòng cực kỳ cô đọng (độ dài câu trả lời đặt riêng bằng `output_level`). |
+
+### Lệnh Trong Chat & CLI
+```text
+/pdistill <prompt>             # Chạy ngay (hoạt động ở cả chế độ auto và manual)
+/pdistill L0|L2|L3 <prompt>    # Ghi đè mức nén cho một prompt
+/pdistill set L0|L1|L2|L3      # Đặt mức mặc định trong ~/.pdistill/config.json
+/pdistill target en|same       # en = dịch sang EN + nén (mặc định) | same = chỉ nén
+/pdistill output on|off        # Bật/tắt add-on dịch đầu ra
+/pdistill output level L0|L1|L2|L3  # Đặt độ dài câu trả lời độc lập với mức đầu vào
+/pdistill output lang <code>   # Đặt ngôn ngữ đích để dịch đầu ra (auto|th|zh|ja|ko|...)
+/pdistill provider <name>      # Đặt nhà cung cấp backend (auto|claude|alibaba|deepseek|zhipu|...)
+/pdistill auto | manual        # Chuyển giữa chế độ auto chạy nền và chỉ chạy khi gọi /pdistill
+/pdistill stats | log          # Xem tổng tiết kiệm + theo ngày/tuần/tháng hoặc lịch sử
+raw: <prompt>                  # Bỏ qua pdistill cho một tin nhắn
+```
+
+Thống kê trên terminal, add-on dịch đầu ra và lịch sử (`distill.py`):
+```bash
+python3 ~/.claude/skills/pdistill/scripts/distill.py -s                    # Tổng + phân tích theo ngày / tuần / tháng
+python3 ~/.claude/skills/pdistill/scripts/distill.py -s daily              # Chỉ phân tích theo ngày (còn có: weekly, monthly, --json)
+python3 ~/.claude/skills/pdistill/scripts/distill.py -log                  # Lịch sử gần đây (10 mục cuối)
+python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline          # Thanh trạng thái gọn 1 dòng (kèm mức tiết kiệm hôm nay)
+python3 ~/.claude/skills/pdistill/scripts/distill.py --output on           # Bật add-on dịch đầu ra
+python3 ~/.claude/skills/pdistill/scripts/distill.py --translate-out --lang th "Done. Updated config."
+python3 ~/.claude/skills/pdistill/scripts/distill.py --dry-run "<prompt>"  # Xem trước meta prompt mà không gọi LLM
+python3 ~/.claude/skills/pdistill/scripts/distill.py --update              # Tự cập nhật skill (giữ cấu hình và thống kê)
+python3 ~/.claude/skills/pdistill/scripts/distill.py --update --check      # Kiểm tra phiên bản mới hơn
+python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # Trợ giúp
+```
+
+### Ứng dụng desktop và web
+
+Các ứng dụng này chỉ chạy phần hướng dẫn, không chạy `distill.py`.
+
+- **ChatGPT:** dán [`APP_PROMPT.md`](https://github.com/sufarwee/prompt-distill/blob/main/APP_PROMPT.md) vào Settings → Personalization → Custom Instructions.
+- **Gemini (web và ứng dụng Mac):** tại [gemini.google.com](https://gemini.google.com/), vào Customize (hoặc More) → Skills → Upload, rồi chọn [`SKILL.md`](https://github.com/sufarwee/prompt-distill/blob/main/skills/pdistill/SKILL.md). Hoặc dán `APP_PROMPT.md` vào một Gem mới.
+- **Ứng dụng Claude, tab Chat:** tải `SKILL.md` lên tại [Settings → Capabilities → Skills](https://claude.ai/settings/capabilities), hoặc dán `APP_PROMPT.md` vào một Project.
+- **Ứng dụng Claude, tab Code** (gói trả phí): tự động nhận skill đã cài.
+
+### Cập nhật và gỡ cài đặt
+
+Cập nhật giữ nguyên cấu hình và thống kê của bạn.
+
+| Cài bằng | Cập nhật | Gỡ cài đặt |
+| :--- | :--- | :--- |
+| `npx` | `npx --yes prompt-distill-skill@latest` | `npx prompt-distill-skill --uninstall --purge` |
+| `uvx` | `uvx --refresh --from prompt-distill pdistill-install` | `uvx --from prompt-distill pdistill-install --uninstall --purge` |
+| `pip` | `pip install -U prompt-distill && pdistill-install` | `pdistill-install --uninstall --purge && pip uninstall -y prompt-distill` |
+| `curl` / `irm` | chạy lại lệnh cài đặt | `npx prompt-distill-skill --uninstall --purge` (cần Node.js) |
+
+Bạn cũng có thể cập nhật từ bất kỳ kiểu cài đặt nào bằng `python3 ~/.claude/skills/pdistill/scripts/distill.py --update` (Claude Code).
+
+Nếu không có Node.js, hãy xóa file thủ công, rồi xóa khối `PDISTILL_AUTO_RULE` khỏi `CLAUDE.md`, `GEMINI.md`, `AGENTS.md` hoặc `QWEN.md` của bạn.
+
+Dọn file skill (macOS / Linux) (+ `~/.pdistill`):
+```bash
+rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill "$HOME/Library/Application Support/DeepSeek Harness/skills/pdistill"
+```
+Dọn file skill (Windows PowerShell) (+ `~/.pdistill`):
+```powershell
+Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$HOME\.gemini\config\skills\pdistill","$HOME\.agents\skills\pdistill","$HOME\.config\opencode\skills\pdistill","$HOME\.codex\skills\pdistill","$HOME\.jcode\skills\pdistill","$HOME\.qwen\skills\pdistill","$HOME\.dsh\skills\pdistill","$HOME\.glm\skills\pdistill","$HOME\.kimi\skills\pdistill","$HOME\.trae\skills\pdistill","$env:APPDATA\DeepSeek Harness\skills\pdistill" -ErrorAction SilentlyContinue
+```
+
+---
+
+**Tác giả & Người duy trì:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee

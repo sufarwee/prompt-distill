@@ -5,23 +5,25 @@
 [![npm downloads](https://img.shields.io/npm/dm/prompt-distill-skill.svg)](https://www.npmjs.com/package/prompt-distill-skill)
 [![PyPI version](https://img.shields.io/pypi/v/prompt-distill.svg)](https://pypi.org/project/prompt-distill/)
 [![PyPI downloads](https://img.shields.io/pypi/dm/prompt-distill.svg)](https://pypi.org/project/prompt-distill/)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/sufarwee/prompt-distill/blob/main/LICENSE)
 
-<sub>**语言:** [EN](README.md) | [ไทย](README.md#ภาษาไทย) | **中文** | [日本語](README.ja.md) | [한국어](README.ko.md) | [العربية](README.ar.md) | [Melayu](README.ms.md) | [Indonesia](README.id.md) | [Tiếng Việt](README.vi.md) | [Русский](README.ru.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Italiano](README.it.md) | [Español](README.es.md)</sub>
+<sub>**语言:** [EN](https://github.com/sufarwee/prompt-distill/blob/main/README.md) | [ไทย](https://github.com/sufarwee/prompt-distill/blob/main/README.th.md) | **中文** | [日本語](https://github.com/sufarwee/prompt-distill/blob/main/README.ja.md) | [한국어](https://github.com/sufarwee/prompt-distill/blob/main/README.ko.md) | [العربية](https://github.com/sufarwee/prompt-distill/blob/main/README.ar.md) | [Melayu](https://github.com/sufarwee/prompt-distill/blob/main/README.ms.md) | [Indonesia](https://github.com/sufarwee/prompt-distill/blob/main/README.id.md) | [Tiếng Việt](https://github.com/sufarwee/prompt-distill/blob/main/README.vi.md) | [Русский](https://github.com/sufarwee/prompt-distill/blob/main/README.ru.md) | [Deutsch](https://github.com/sufarwee/prompt-distill/blob/main/README.de.md) | [Français](https://github.com/sufarwee/prompt-distill/blob/main/README.fr.md) | [Italiano](https://github.com/sufarwee/prompt-distill/blob/main/README.it.md) | [Español](https://github.com/sufarwee/prompt-distill/blob/main/README.es.md)</sub>
 
-> **最大化节省 Token 与 API 预算 —— 无需切换主模型，100% 保留原始语义。**  
-> 无论你使用**本地语言**（中文、泰文、日文、韩文、阿拉伯语、俄语等）还是**叙述式英文**（未写明具体类名或文件名），`pdistill` 都能将其提炼为 **AI 模型真正需要的精简技术规范**，支持自定义压缩等级（`L0–L3`）并保持 Prompt Cache 完整。
+> **用你自己的语言写提示词，主模型收到的是简短的英文规范。**
 
-- **节省 ~40%–75% 输入 & ~45%–65% 输出：** 剔除口语废话，完整保留需求、文件路径与边界条件。 *输入节省仅为提示文本的估算值：聊天自动模式下，主模型仍会收到原始消息并加载技能。*
-- **缓存安全的轻量子进程：** 绝不执行 `/model` 切换主模型 —— 委派给 `haiku`、免费 Gemini `flash-lite`、`qwen-turbo` 或 Local LLM。
-- **11+ CLI 与云厂商：** Claude Code、`agy`、Gemini CLI、OpenCode、Codex、JCode、Qwen、DeepSeek Harness (Mac/Win)、GLM、Kimi、Trae + Cloudflare Workers AI, Google AI Studio、Vertex AI、阿里云百炼与 Local LLM。
+`pdistill` 在旁路使用一个小模型，把泰语、中文、日语、阿拉伯语、俄语或冗长的英语提示词转换为结构化的技术规范。
+
+- **删减废话：** 去掉问候语、客套话和重复内容（`L1` 及以上级别）。需求、文件路径和错误细节保留。
+- **更少的 token：** 提示词缩短约 40–75%；开启输出翻译后，主模型输出减少 45–65%。*以上为估算值。在聊天自动模式下，主模型仍会收到你的原始消息并加载技能。*
+- **不切换模型：** 从不执行 `/model`，因此提示缓存得以保留。
+- **支持：** Claude Code、Antigravity (`agy`)、Gemini CLI、OpenCode、Codex、JCode、Qwen、DeepSeek Harness (Mac/Windows)、GLM、Kimi 和 Trae。
 
 **作者:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee  
-**仓库:** https://github.com/sufarwee/prompt-distill • **协议:** Apache-2.0
+**仓库:** https://github.com/sufarwee/prompt-distill • **许可证:** Apache-2.0
 
 ---
 
-## 快速安装（3 种主要方式 + 1 种备用方式）
+## 快速安装
 
 <p align="center"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.gif" alt="Installing pdistill with npx prompt-distill-skill" width="720"><br>
 <sub><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.webm">Full video (WebM)</a></sub></p>
@@ -32,7 +34,7 @@
 npx prompt-distill-skill
 ```
 
-*粘贴 → Enter → `y` → 按 `1` → 按 `1` → 完成*
+*粘贴 → Enter → `y` → `1` → `1` → 完成*
 
 <img src="https://img.shields.io/badge/2-CURL%20%2F%20PS1-0F766E?style=for-the-badge&labelColor=0F172A" height="32" alt="2. CURL / PowerShell" />
 
@@ -46,7 +48,7 @@ curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/instal
 irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex
 ```
 
-*粘贴 → Enter → 按 `1` → 按 `1` → 完成*
+*粘贴 → Enter → `1` → `1` → 完成*
 
 <img src="https://img.shields.io/badge/3-UVX%20(Python)-1D4ED8?style=for-the-badge&labelColor=0F172A" height="32" alt="3. UVX (Python)" />
 
@@ -54,7 +56,7 @@ irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 |
 uvx --from prompt-distill pdistill-install
 ```
 
-*粘贴 → Enter → 按 `1` → 按 `1` → 完成*
+*粘贴 → Enter → `1` → `1` → 完成*
 
 <img src="https://img.shields.io/badge/4-PIP%20(Python)-6D28D9?style=for-the-badge&labelColor=0F172A" height="32" alt="4. PIP (Python)" />
 
@@ -62,27 +64,28 @@ uvx --from prompt-distill pdistill-install
 pip install prompt-distill && pdistill-install
 ```
 
-*粘贴 → Enter → 按 `1` → 按 `1` → 完成*
+*粘贴 → Enter → `1` → `1` → 完成*
 
+### 安装选项
 ```bash
-# 常用参数
-npx prompt-distill-skill --manual            # 手动模式：仅在使用 /pdistill 时触发
-npx prompt-distill-skill --output-translate  # 开启自定义输出直译 Add-on
-npx prompt-distill-skill --doctor            # Check installs & conflicts
-npx prompt-distill-skill --uninstall         # Clean uninstall
-npx prompt-distill-skill --provider=agy      # 可选：跨平台使用免费的 Gemini flash-lite (agy CLI)
-npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,kimi
+npx prompt-distill-skill --manual                                            # 仅在使用 /pdistill 时运行
+npx prompt-distill-skill --output-translate                                  # Add-on：启用自定义输出翻译
+npx prompt-distill-skill --provider=agy                                      # Add-on：跨品牌使用免费的 Gemini flash-lite (agy CLI)
+npx prompt-distill-skill --installed-only                                    # 仅为检测到的 CLI/应用安装
+npx prompt-distill-skill --doctor                                            # 检查安装、权限与冲突
+npx prompt-distill-skill --uninstall [--purge]                               # 干净移除技能与自动规则
+npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,kimi  # 指定 CLI
 ```
 
 ---
 
-## 架构图与实战示例
+## 架构与工作流程
 
-![PromptDistill Workflow](docs/assets/pdistill-workflow.svg)
+![PromptDistill Workflow](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-workflow.svg)
 
-![Claude Code opusplan & Alibaba Cloud Examples](docs/assets/pdistill-claude-examples.svg)
+![Claude Code opusplan & Alibaba Cloud Examples](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-claude-examples.svg)
 
-## Screenshots
+## 截图
 
 <table>
 <tr>
@@ -102,86 +105,179 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 </tr>
 </table>
 
-## 实机预览（Claude Code & Antigravity `agy` CLI）
+## 预览（Claude Code 与 Antigravity `agy` CLI）
 
-![Claude Code pdistill Preview](docs/assets/claude-code-preview.webp)
-![Antigravity agy CLI pdistill Preview](docs/assets/agy-cli-preview.webp)
+### Claude Code (`/model opusplan` + `haiku` sub-process)
+![Claude Code pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/claude-code-preview.webp)
 
----
-
-## 安装后包含内容
-
-- **全局配置文件：** `~/.pdistill/config.json`（所有 CLI 共享；默认 `level: "L1"`、`trigger_mode: "auto"`、`output_translate: false`、`output_level: "L1"`、`provider: "auto"`）。
-- **技能文件（`SKILL.md` + `distill.py`）：** 自动安装至 Claude Code、Antigravity (`agy`)、Gemini CLI、OpenCode、Codex CLI、JCode CLI、Qwen CLI、DeepSeek Harness App (Mac + Windows) & CLI、GLM CLI、Kimi CLI 与 Trae。
-- **统计与历史日志：** 在 `~/.pdistill/stats.json` 和 `~/.pdistill/history.jsonl` 中记录累计、**每日（7天）、每周（4周）和每月（6个月）** Token 节省明细。
+### Antigravity (`agy` CLI + `flash-lite` & `-s` stats)
+![Antigravity agy CLI pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/agy-cli-preview.webp)
 
 ---
 
-## 核心功能与扩展设置（Add-ons）
+## 安装内容
 
-### 1. 核心功能：输入压缩与翻译（任意语言 → 精简技术英文）
-- 非英文（中文、泰文、日文、韩文、俄语、阿拉伯语）的 Token 消耗通常是英文的 2–3 倍。
-- `pdistill` 通过独立轻量子进程翻译并压缩提示词，绝不切换 `/model`，保持主模型 Prompt Cache 100% 完整。
+- **配置：** `~/.pdistill/config.json`，所有 CLI 共享。默认值：`level: "L1"`、`trigger_mode: "auto"`、`output_translate: false`, `output_level: "L1"`、`provider: "auto"`。
+- **自动规则：** 一次性添加到 `CLAUDE.md`、`GEMINI.md`、`AGENTS.md` 和 `QWEN.md`。
+- **统计：** `~/.pdistill/stats.json` 和 `history.jsonl`。
+- **技能**（`SKILL.md` + `distill.py`）：
 
-### 2. Add-on 1：自定义输出控制（`output_translate` 与 `output_level`）
-- **解决什么问题？** 主力模型（Opus / Sonnet / GPT-4o / Qwen-Max）的 Output Token 单价通常是 Input 的 **3–5 倍**，直接用中文或泰文回复还会多耗 **2–3 倍** 输出 Token。
-- **关闭时（`output_translate: false`，默认）：** 主模型直接使用**你的输入语言**回复，零额外延迟。
-- **开启后（`/pdistill output on`）：** 主模型仅用精简英文回复（减少 **~45%–65%** 昂贵输出消耗），随后由轻量模型**逐字完整直译**（绝不总结或删减代码块与路径）。
-- **独立输出长度（`/pdistill output level L0|L1|L2|L3`）：** 可独立于输入等级设置回复详略（如输入 `L3` 极简 + 输出 `L0/L1` 详细）。
-
-| 模式 | 主模型输出 | 轻量模型翻译 | 总体费用 / 额度影响 | 适用场景 |
-| :--- | :--- | :--- | :--- | :--- |
-| **`output_translate: false`** *(默认)* | ~600 中文 tokens (100% 高价) | 0 | 基准费用，响应最快 | 简短问答 |
-| **`output_translate: true`** *(Add-on)* | ~250 英文 tokens (**主模型输出 -58%**) | ~250 输入 + ~600 输出 (便宜 10–30× 或 **`agy` 免费**) | **实际节省 ~40–58% 费用** (+1–2秒) | 长篇解析、节省 Opus/Sonnet 预算 |
-
-### 3. Add-on 2：外部 / 跨品牌轻量模型路由（`provider`）
-
-| 提供商 | `provider` 配置值 | 默认轻量模型 | 密钥 / 环境变量 |
-| :--- | :--- | :--- | :--- |
-| **Antigravity (`agy` CLI)** | `agy` | `flash-lite` | 通过 `agy` CLI 免费使用 |
-| **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` |
-| **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` |
-| **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | 无需密钥 (`LOCAL_LLM_BASE`) |
-| **阿里云百炼 (DashScope)** | `alibaba` / `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
-| **DeepSeek / 智谱 GLM / Moonshot** | `deepseek` / `zhipu` / `moonshot` | `deepseek-chat` / `glm-4-flash` / `moonshot-v1-8k` | `DEEPSEEK_API_KEY` / `ZHIPU_API_KEY` / `MOONSHOT_API_KEY` |
-| **火山引擎 / MiniMax / 硅基流动** | `volcengine` / `minimax` / `siliconflow` | `doubao-lite-4k` / `MiniMax-Text-01` / `Qwen2.5-7B` | `ARK_API_KEY` / `MINIMAX_API_KEY` / `SILICONFLOW_API_KEY` |
+| 工具 | 技能目录 |
+| :--- | :--- |
+| Claude Code | `~/.claude/skills/pdistill` |
+| Antigravity (`agy`) | `~/.gemini/config/skills/pdistill`, `~/.agents/skills/pdistill` |
+| Gemini CLI | `~/.agents/skills/pdistill` |
+| OpenCode | `~/.config/opencode/skills/pdistill` |
+| Codex CLI | `~/.codex/skills/pdistill` |
+| JCode | `~/.jcode/skills/pdistill` |
+| Qwen CLI | `~/.qwen/skills/pdistill` |
+| DeepSeek Harness / `dsh` | `~/.dsh/skills/pdistill`（以及应用的数据目录，如已安装） |
+| GLM CLI | `~/.glm/skills/pdistill` |
+| Kimi CLI | `~/.kimi/skills/pdistill` |
+| Trae | `~/.trae/skills/pdistill` |
 
 ---
 
-## 压缩等级（默认 `L1` — 100% 保留原意）
+## 工作原理
 
-| 等级 | 模式 | 行为说明 |
-| :--- | :--- | :--- |
-| **`L0`** | **Full Detail** | 完整技术英文翻译，不遗漏任何细节 |
-| **`L1`** | **Balanced *(默认)*** | 精简英文并去除冗余词，保留路径、报错与边界条件 |
-| **`L2`** | **Key Bullets** | 提炼为 3–5 条结构化技术要点，保留全部需求 |
-| **`L3`** | **Ultra Short** | 极简 1–3 行输入（回复长度由 `output_level` 单独控制） |
+### 输入提炼
 
-## 常用指令与终端统计
+泰语和中日韩文本消耗的 token 可能是英语的 2–3×。`pdistill` 在独立进程中用小模型对其进行翻译和压缩：
+
+| 你使用的工具 | 小模型 |
+| :--- | :--- |
+| Claude Code | `haiku` (`claude -p --model haiku`) |
+| Antigravity | `flash-lite`，回退到 `flash` |
+| OpenCode, Codex, Qwen, DeepSeek Harness, Trae, Kimi, Gemini CLI, JCode, GLM | `auto-lite` 或你的云提供商 |
+
+如需节省 Haiku 额度，可在首次安装时选择通过 `agy` CLI 使用 Gemini `flash-lite`，或使用 `--provider=agy`，或使用 `/pdistill provider agy`。
+
+每次运行都会显示节省量：
 
 ```text
-/pdistill <内容>                     # 立即压缩并执行
-/pdistill set L0|L1|L2|L3            # 设置输入压缩级别
-/pdistill target en|same             # en = 译为英文并压缩 | same = 保留原语言压缩
-/pdistill output on|off              # 开启/关闭自定义输出直译 Add-on
-/pdistill output level L0|L1|L2|L3   # 独立设置输出详略程度
-/pdistill output lang zh|th|auto     # 设置输出直译目标语言
-/pdistill provider <name>            # 切换云厂商或本地模型后端
-/pdistill auto | manual              # 切换自动/手动触发模式
-/pdistill stats | log                # 查看统计或历史记录
-raw: <内容>                          # 本条消息跳过 pdistill
+⚡ pdistill [L1] ████████░░ -76% tokens (~142→34) • haiku (cache intact)
 ```
 
+图片引用和文件路径与其所属步骤保持在一起，复合请求会拆分为带编号的任务。
+
+### 输出翻译（可选）
+
+旗舰模型的输出 token 价格是输入 token 的 3–5×。用 `/pdistill output on` 开启：主模型用英语回答，然后由小模型将完整回答翻译成你的语言，不做总结。
+
+关闭时（默认），主模型用你的语言回复，`pdistill` 不处理输出。
+
+回复长度与输入级别分开设置：`/pdistill output level L0|L1|L2|L3`。
+
+**示例：一次泰语或中日韩语回复（估算）**
+
+| 模式 | 主模型输出 | 轻量模型翻译 | 总费用 / 额度影响 | 适用场景 |
+| :--- | :--- | :--- | :--- | :--- |
+| **`output_translate: false`** *（默认）* | ~600 泰语 token（100% 按高价计费） | 0 token | 基准（100% 主模型费用），延迟最低 | 简短回复与日常速度 |
+| **`output_translate: true`** *(Add-on)* | ~250 英语 token（**主模型输出 -58%**） | ~250 输入 + ~600 输出（便宜 10–30×，或**通过 `agy` 免费**） | **总体便宜约 40–58%**（两个模型的原始 token 总量略多，延迟 +1–2 秒） | 长篇解释，节省 Opus/Sonnet/GPT-4o 预算 |
+
+### 其他提供商
+
+`distill.py` 不需要任何 Python 包。用 `/pdistill provider <name>` 选择提供商：
+
+| 提供商 | `provider` 配置值 | 默认轻量模型 | 认证 / 环境变量 |
+| :--- | :--- | :--- | :--- |
+| **Antigravity (`agy` CLI)** | `agy` | `flash-lite` | 通过 `agy` CLI 免费 |
+| **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` 或 `GOOGLE_API_KEY` |
+| **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` 或 `VERTEX_API_KEY` |
+| **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`（+ 可选 `CLOUDFLARE_GATEWAY_ID`） |
+| **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | 无（`LOCAL_LLM_BASE` 可选） |
+| **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **Alibaba Cloud (DashScope Intl)** | `alibaba-intl` | `qwen-turbo` | `DASHSCOPE_API_KEY` |
+| **DeepSeek** | `deepseek` | `deepseek-chat` | `DEEPSEEK_API_KEY` |
+| **Zhipu AI (GLM / BigModel)** | `zhipu` / `glm` | `glm-4-flash` | `ZHIPU_API_KEY` |
+| **Moonshot AI (Kimi)** | `moonshot` / `kimi` | `moonshot-v1-8k` | `MOONSHOT_API_KEY` |
+| **Volcano Engine (Doubao / Ark)** | `volcengine` / `doubao` | `doubao-lite-4k` | `ARK_API_KEY` |
+| **MiniMax** | `minimax` | `MiniMax-Text-01` | `MINIMAX_API_KEY` |
+| **SiliconFlow** | `siliconflow` | `Qwen/Qwen2.5-7B-Instruct` | `SILICONFLOW_API_KEY` |
+| **Custom OpenAI-Compatible** | `openai-compat` | `PDISTILL_MODEL` | `PDISTILL_API_KEY` (+ `PDISTILL_API_BASE`) |
+
+Alibaba Cloud 示例：
 ```bash
-python3 ~/.claude/skills/pdistill/scripts/distill.py -s           # 总计 + 每日(7天) + 每周(4周) + 每月(6个月)
-python3 ~/.claude/skills/pdistill/scripts/distill.py -s daily     # 仅查看每日统计 (支持 weekly / monthly / --json)
-python3 ~/.claude/skills/pdistill/scripts/distill.py -log         # 查看最近 10 条历史记录
-python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline # 状态栏单行输出（含今日节省）
-python3 ~/.claude/skills/pdistill/scripts/distill.py --update     # 自动更新技能（保留配置与统计）
+export DASHSCOPE_API_KEY="sk-..."
+python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่วยแก้ bug login ให้หน่อย"
 ```
 
-### ChatGPT / Gemini 桌面端与网页端 & 卸载
-- **ChatGPT / Gemini:** 复制 [`APP_PROMPT.md`](APP_PROMPT.md) 内容到 Custom Instructions 或 Gem 即可使用 `/pdistill`。
-- **更新:** `distill.py --update` / `npx --yes prompt-distill-skill@latest` / `uvx --refresh --from prompt-distill pdistill-install` / `pip install -U prompt-distill && pdistill-install`
-- `npx prompt-distill-skill --uninstall --purge` (+ auto-rules)
-- **卸载 (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill`
+> **API 密钥：** 通过环境变量传入。`pdistill` 不会将其写入配置，并会在历史记录中遮盖敏感信息。如果完全不想使用密钥，请用 `--provider=agy` 或 `--provider=local`。
+
+---
+
+## 使用方法
+
+### 压缩级别（默认 `L1`）
+| 级别 | 模式 | 行为 |
+| :--- | :--- | :--- |
+| **`L0`** | **Full Detail** | 准确的技术英语翻译，不省略任何细节。 |
+| **`L1`** | **Balanced *（默认）*** | 轻度压缩的简练英语；保留所有路径、错误和边界情况。 |
+| **`L2`** | **Key Bullets** | 整理为 3–5 条简洁的英语要点，保留每一项需求。 |
+| **`L3`** | **Ultra Short** | 提炼为 1–3 行极简内容（回复长度由 `output_level` 单独设置）。 |
+
+### 聊天内与 CLI 命令
+```text
+/pdistill <prompt>             # 立即运行（auto 和 manual 模式均可用）
+/pdistill L0|L2|L3 <prompt>    # 为单条提示词覆盖压缩级别
+/pdistill set L0|L1|L2|L3      # 在 ~/.pdistill/config.json 中设置默认级别
+/pdistill target en|same       # en = 译为英语并压缩（默认） | same = 仅压缩
+/pdistill output on|off        # 开关输出翻译 add-on
+/pdistill output level L0|L1|L2|L3  # 独立于输入级别设置回复详略
+/pdistill output lang <code>   # 设置输出翻译目标语言 (auto|th|zh|ja|ko|...)
+/pdistill provider <name>      # 设置后端提供商 (auto|claude|alibaba|deepseek|zhipu|...)
+/pdistill auto | manual        # 在后台自动模式与仅 /pdistill 之间切换
+/pdistill stats | log          # 查看总体 + 每日/每周/每月节省量或历史记录
+raw: <prompt>                  # 单条消息跳过 pdistill
+```
+
+终端统计、输出翻译 add-on 与历史记录（`distill.py`）：
+```bash
+python3 ~/.claude/skills/pdistill/scripts/distill.py -s                    # 总体 + 每日 / 每周 / 每月明细
+python3 ~/.claude/skills/pdistill/scripts/distill.py -s daily              # 仅每日明细（另有：weekly、monthly、--json）
+python3 ~/.claude/skills/pdistill/scripts/distill.py -log                  # 最近历史（最后 10 条）
+python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline          # 精简单行状态栏（含今日节省量）
+python3 ~/.claude/skills/pdistill/scripts/distill.py --output on           # 启用输出翻译 add-on
+python3 ~/.claude/skills/pdistill/scripts/distill.py --translate-out --lang th "Done. Updated config."
+python3 ~/.claude/skills/pdistill/scripts/distill.py --dry-run "<prompt>"  # 预览 meta prompt，不调用 LLM
+python3 ~/.claude/skills/pdistill/scripts/distill.py --update              # 自动更新技能（保留配置与统计）
+python3 ~/.claude/skills/pdistill/scripts/distill.py --update --check      # 检查是否有新版本
+python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # 帮助
+```
+
+### 桌面与网页应用
+
+这些应用只执行指令文本，不运行 `distill.py`。
+
+- **ChatGPT：** 将 [`APP_PROMPT.md`](https://github.com/sufarwee/prompt-distill/blob/main/APP_PROMPT.md) 粘贴到 Settings → Personalization → Custom Instructions。
+- **Gemini（网页和 Mac 应用）：** 在 [gemini.google.com](https://gemini.google.com/) 进入 Customize（或 More）→ Skills → Upload，选择 [`SKILL.md`](https://github.com/sufarwee/prompt-distill/blob/main/skills/pdistill/SKILL.md)。或将 `APP_PROMPT.md` 粘贴到新的 Gem 中。
+- **Claude 应用，Chat 标签页：** 在 [Settings → Capabilities → Skills](https://claude.ai/settings/capabilities) 上传 `SKILL.md`，或将 `APP_PROMPT.md` 粘贴到某个 Project。
+- **Claude 应用，Code 标签页**（付费套餐）：自动识别已安装的技能。
+
+### 更新与卸载
+
+更新会保留你的配置和统计。
+
+| 安装方式 | 更新 | 卸载 |
+| :--- | :--- | :--- |
+| `npx` | `npx --yes prompt-distill-skill@latest` | `npx prompt-distill-skill --uninstall --purge` |
+| `uvx` | `uvx --refresh --from prompt-distill pdistill-install` | `uvx --from prompt-distill pdistill-install --uninstall --purge` |
+| `pip` | `pip install -U prompt-distill && pdistill-install` | `pdistill-install --uninstall --purge && pip uninstall -y prompt-distill` |
+| `curl` / `irm` | 重新运行安装命令 | `npx prompt-distill-skill --uninstall --purge`（需要 Node.js） |
+
+任何安装方式都可以用 `python3 ~/.claude/skills/pdistill/scripts/distill.py --update` (Claude Code) 更新。
+
+没有 Node.js 时，请手动删除文件，然后从 `CLAUDE.md`、`GEMINI.md`、`AGENTS.md` 或 `QWEN.md` 中移除 `PDISTILL_AUTO_RULE` 块。
+
+清理技能文件（macOS / Linux） (+ `~/.pdistill`)：
+```bash
+rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill "$HOME/Library/Application Support/DeepSeek Harness/skills/pdistill"
+```
+清理技能文件（Windows PowerShell） (+ `~/.pdistill`)：
+```powershell
+Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$HOME\.gemini\config\skills\pdistill","$HOME\.agents\skills\pdistill","$HOME\.config\opencode\skills\pdistill","$HOME\.codex\skills\pdistill","$HOME\.jcode\skills\pdistill","$HOME\.qwen\skills\pdistill","$HOME\.dsh\skills\pdistill","$HOME\.glm\skills\pdistill","$HOME\.kimi\skills\pdistill","$HOME\.trae\skills\pdistill","$env:APPDATA\DeepSeek Harness\skills\pdistill" -ErrorAction SilentlyContinue
+```
+
+---
+
+**作者与维护者:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
