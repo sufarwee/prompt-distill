@@ -12,16 +12,19 @@
 > **ประหยัด Token และงบ API สูงสุด — โดยยังคงความหมายเดิมครบ 100% และไม่สลับโมเดลหลัก**  
 > ไม่ว่าคุณจะพิมพ์ด้วย **ภาษาท้องถิ่น** (ไทย, จีน, ญี่ปุ่น, เกาหลี, อาหรับ, รัสเซีย ฯลฯ) หรือ **ภาษาอังกฤษแนวเล่าเรื่อง** ที่ไม่ได้ระบุชื่อ class หรือไฟล์ชัดเจน `pdistill` จะช่วยย่อและจัดโครงสร้างให้เหลือเฉพาะสิ่งที่ AI Model ต้องรู้จริงๆ เลือกระดับได้เอง (`L0–L3`) พร้อมรักษา Prompt Cache 100%
 
-- **ประหยัด ~40%–75% ขาเข้า & ~45%–65% ขาออก:** ตัดคำฟุ่มเฟือยโดยไม่ตัดความต้องการ เงื่อนไข พาธไฟล์ หรือ edge cases ทิ้ง
+- **ประหยัด ~40%–75% ขาเข้า & ~45%–65% ขาออก:** ตัดคำฟุ่มเฟือยโดยไม่ตัดความต้องการ เงื่อนไข พาธไฟล์ หรือ edge cases ทิ้ง *ตัวเลขขาเข้าเป็นค่าประมาณของข้อความ prompt เท่านั้น: โหมด auto ในแชต โมเดลหลักยังได้รับข้อความต้นฉบับและโหลด skill เพิ่ม*
 - **Lite Sub-process รักษา Cache:** ไม่เคยสลับ `/model` — ส่งงานแปลให้ `haiku`, Gemini `flash-lite` ฟรี, `qwen-turbo` หรือ Local LLM แทน
 - **รองรับครบ 11+ CLIs & ค่าย Cloud:** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Trae + Cloudflare Workers AI, Google AI Studio, Vertex AI, Alibaba Cloud & Local LLM
 
-**ผู้พัฒนา:** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
+**ผู้พัฒนา:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee  
 **Repo:** https://github.com/sufarwee/prompt-distill • **License:** Apache-2.0
 
 ---
 
 ## ติดตั้ง
+
+<p align="center"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.gif" alt="Installing pdistill with npx prompt-distill-skill" width="720"><br>
+<sub><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.webm">Full video (WebM)</a></sub></p>
 
 <img src="https://img.shields.io/badge/1-NPX%20(Node.js)-15803D?style=for-the-badge&labelColor=0F172A" height="32" alt="1. NPX (Node.js)" />
 
@@ -29,7 +32,7 @@
 npx prompt-distill-skill
 ```
 
-*วาง → Enter → กด `1` → กด `1` → เสร็จ*
+*วาง → Enter → `y` → กด `1` → กด `1` → เสร็จ*
 
 <img src="https://img.shields.io/badge/2-CURL%20%2F%20PS1-0F766E?style=for-the-badge&labelColor=0F172A" height="32" alt="2. CURL / PowerShell" />
 
@@ -73,6 +76,26 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 ```
 
 ---
+
+## ภาพหน้าจอ
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/claude-code.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/claude-code.webp" alt="/pdistill in Claude Code" width="100%"></a><br><sub>Claude Code</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-cli.webp" alt="/pdistill in Antigravity CLI" width="100%"></a><br><sub>Antigravity CLI</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-app.webp" alt="/pdistill in Antigravity app" width="100%"></a><br><sub>Antigravity app</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/gemini-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/gemini-cli.webp" alt="/pdistill in Gemini CLI" width="100%"></a><br><sub>Gemini CLI</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/codex-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/codex-app.webp" alt="/pdistill in Codex (ChatGPT app)" width="100%"></a><br><sub>Codex (ChatGPT app)</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-cli.webp" alt="/pdistill in OpenCode CLI" width="100%"></a><br><sub>OpenCode CLI</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-app.webp" alt="/pdistill in OpenCode app" width="100%"></a><br><sub>OpenCode app</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/jcode.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/jcode.webp" alt="/pdistill in JCode" width="100%"></a><br><sub>JCode</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp" alt="/pdistill in DeepSeek Harness" width="100%"></a><br><sub>DeepSeek Harness</sub></td>
+</tr>
+</table>
 
 ## สถาปัตยกรรมและตัวอย่างการทำงาน
 
@@ -136,7 +159,7 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 | **`L0`** | **Full Detail** | แปลเป็นอังกฤษเชิงเทคนิคตรงตัว ไม่ตัดรายละเอียดใดๆ |
 | **`L1`** | **Balanced *(ค่าเริ่มต้น)*** | แปลและตัดคำฟุ่มเฟือย คงพาธไฟล์, error และเงื่อนไขครบ |
 | **`L2`** | **Key Bullets** | จัดโครงสร้างเป็น Bullet 3–5 ข้อ ครบทุกความต้องการ |
-| **`L3`** | **Ultra Short** | บีบเหลือ 1–3 บรรทัด + ตอบสั้นเน้นโค้ด/คำสั่ง (เหมาะกับ dev ทำเอง) |
+| **`L3`** | **Ultra Short** | บีบเหลือ 1–3 บรรทัด (ความยาวคำตอบตั้งแยกด้วย `output_level`) |
 
 ## คำสั่งใช้งานหลัก & สถิติใน Terminal
 
@@ -184,4 +207,5 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update     # อัปเ
 | **curl / PowerShell** | `curl ... \| bash` / `irm ... \| iex` | รันคำสั่ง `curl` / `irm` เดิมซ้ำ | รันคำสั่งลบไฟล์ด้านล่าง |
 
 - **ChatGPT / Gemini:** ก๊อปปี้คำสั่งจาก [`APP_PROMPT.md`](APP_PROMPT.md) ไปวางใน Custom Instructions หรือ Gem แล้วพิมพ์ `/pdistill <ข้อความ>`
+- **แนะนำ** (ลบกฎ auto ออกด้วย ต้องมี Node.js): `npx prompt-distill-skill --uninstall --purge`
 - **ถอนการติดตั้ง (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill`

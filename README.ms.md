@@ -12,16 +12,19 @@
 > **Penjimatan Token & Bajet Maksimum — Tanpa Menukar Model Utama atau Kehilangan Maksud Asal.**  
 > Sama ada anda menulis dalam **bahasa tempatan** (Melayu, Thai, Cina, Arab, Rusia, dll.) atau **bahasa Inggeris berbentuk penceritaan** tanpa nama kelas atau fail yang tepat, `pdistill` meringkaskan arahan anda menjadi **spesifikasi teknikal yang padat** (`L0–L3`), **100% maksud asal dikekalkan**, dan Prompt Cache kekal utuh.
 
-- **Jimat ~40%–75% Input & ~45%–65% Output:** Membuang kata-kata tidak perlu sambil mengekalkan setiap syarat, laluan fail, dan kes pinggir.
+- **Jimat ~40%–75% Input & ~45%–65% Output:** Membuang kata-kata tidak perlu sambil mengekalkan setiap syarat, laluan fail, dan kes pinggir. *Angka input ialah anggaran untuk teks prompt sahaja: dalam mod auto, model utama masih menerima mesej asal dan memuatkan skill.*
 - **Sub-proses Ringan Selamat-Cache:** Tidak pernah menukar `/model` — menggunakan `haiku`, Gemini `flash-lite` percuma, `qwen-turbo`, atau Local LLM.
 - **11+ CLI & Awan:** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Trae + Cloudflare Workers AI, Google AI Studio, Vertex AI, Alibaba Cloud & Local LLM.
 
-**Pengarang:** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
+**Pengarang:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee  
 **Repositori:** https://github.com/sufarwee/prompt-distill • **Lesen:** Apache-2.0
 
 ---
 
 ## Pemasangan Pantas (3 Cara Utama + 1 Cara Alternatif)
+
+<p align="center"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.gif" alt="Installing pdistill with npx prompt-distill-skill" width="720"><br>
+<sub><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.webm">Full video (WebM)</a></sub></p>
 
 <img src="https://img.shields.io/badge/1-NPX%20(Node.js)-15803D?style=for-the-badge&labelColor=0F172A" height="32" alt="1. NPX (Node.js)" />
 
@@ -29,7 +32,7 @@
 npx prompt-distill-skill
 ```
 
-*Tampal → Enter → Tekan `1` → Tekan `1` → Selesai*
+*Tampal → Enter → `y` → Tekan `1` → Tekan `1` → Selesai*
 
 <img src="https://img.shields.io/badge/2-CURL%20%2F%20PS1-0F766E?style=for-the-badge&labelColor=0F172A" height="32" alt="2. CURL / PowerShell" />
 
@@ -71,6 +74,26 @@ npx prompt-distill-skill --provider=agy      # Guna Gemini flash-lite percuma me
 ```
 
 ---
+
+## Screenshots
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/claude-code.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/claude-code.webp" alt="/pdistill in Claude Code" width="100%"></a><br><sub>Claude Code</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-cli.webp" alt="/pdistill in Antigravity CLI" width="100%"></a><br><sub>Antigravity CLI</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-app.webp" alt="/pdistill in Antigravity app" width="100%"></a><br><sub>Antigravity app</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/gemini-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/gemini-cli.webp" alt="/pdistill in Gemini CLI" width="100%"></a><br><sub>Gemini CLI</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/codex-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/codex-app.webp" alt="/pdistill in Codex (ChatGPT app)" width="100%"></a><br><sub>Codex (ChatGPT app)</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-cli.webp" alt="/pdistill in OpenCode CLI" width="100%"></a><br><sub>OpenCode CLI</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-app.webp" alt="/pdistill in OpenCode app" width="100%"></a><br><sub>OpenCode app</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/jcode.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/jcode.webp" alt="/pdistill in JCode" width="100%"></a><br><sub>JCode</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp" alt="/pdistill in DeepSeek Harness" width="100%"></a><br><sub>DeepSeek Harness</sub></td>
+</tr>
+</table>
 
 ## Seni Bina & Contoh Sebenar
 
@@ -130,7 +153,7 @@ npx prompt-distill-skill --provider=agy      # Guna Gemini flash-lite percuma me
 | **`L0`** | **Full Detail** | Terjemahan Inggeris teknikal penuh tanpa membuang sebarang butiran |
 | **`L1`** | **Balanced *(Lalai)*** | Inggeris padat; kekalkan semua laluan fail, ralat, dan kes pinggir |
 | **`L2`** | **Key Bullets** | Disusun kepada 3–5 poin utama dengan semua syarat dikekalkan |
-| **`L3`** | **Ultra Short** | Dipadatkan kepada 1–3 baris + jawapan ringkas berfokus kod/arahan |
+| **`L3`** | **Ultra Short** | Dipadatkan kepada 1–3 baris (panjang jawapan ditetapkan berasingan melalui `output_level`) |
 
 ## Arahan Utama & Statistik Terminal
 
@@ -158,4 +181,5 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update     # Kemas kini k
 ### Aplikasi ChatGPT & Gemini + Nyahpasang
 - **ChatGPT / Gemini:** Salin arahan daripada [`APP_PROMPT.md`](APP_PROMPT.md) ke Custom Instructions atau Gem dan taip `/pdistill <prompt>`.
 - **Kemas Kini:** `distill.py --update` / `npx --yes prompt-distill-skill@latest` / `uvx --refresh --from prompt-distill pdistill-install` / `pip install -U prompt-distill && pdistill-install`
+- `npx prompt-distill-skill --uninstall --purge` (+ auto-rules)
 - **Nyahpasang (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill`

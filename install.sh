@@ -19,10 +19,15 @@ git clone --depth 1 "$REPO_URL" "$TMP_DIR/prompt-distill-skill" >/dev/null 2>&1 
   exit 1
 }
 
+# `curl | bash` leaves stdin on the pipe, so hand the installer the terminal or it skips the setup questions
+run() {
+  if (: </dev/tty) 2>/dev/null; then "$@" </dev/tty; else "$@"; fi
+}
+
 if command -v node >/dev/null 2>&1; then
-  node "$TMP_DIR/prompt-distill-skill/bin/install.js" "$@"
+  run node "$TMP_DIR/prompt-distill-skill/bin/install.js" "$@"
 elif command -v python3 >/dev/null 2>&1; then
-  python3 "$TMP_DIR/prompt-distill-skill/src/pdistill_skill/install.py" "$@"
+  run python3 "$TMP_DIR/prompt-distill-skill/src/pdistill_skill/install.py" "$@"
 else
   echo "[ERROR] Requires Node.js or Python 3."
   exit 1

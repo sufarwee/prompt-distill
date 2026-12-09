@@ -320,7 +320,7 @@ async function askSetupIfFirstInstall(isFirstInstall) {
     console.log("  1) L1 — Light [Default]  (Crisp EN, cuts filler, keeps all paths & edge cases)");
     console.log("  2) L0 — Translate Only   (Full detail EN translation, zero omission)");
     console.log("  3) L2 — Medium           (3-5 structured bullet points: Goal, Steps, Constraints)");
-    console.log("  4) L3 — Ultra Short      (Shortest input + terse code-only output, zero fluff for local dev)");
+    console.log("  4) L3 — Ultra Short      (Shortest input; reply length is set by output_level)");
     const ans = (await ask("Select level [1-4] (default 1): ")).trim();
     const map = { 1: "L1", 2: "L0", 3: "L2", 4: "L3" };
     lvl = map[ans] || "L1";

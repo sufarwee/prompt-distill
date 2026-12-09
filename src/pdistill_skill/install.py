@@ -324,7 +324,7 @@ def main():
             print("  1) L1 — Light [Default]  (Crisp EN, cuts filler, keeps all paths & edge cases)")
             print("  2) L0 — Translate Only   (Full detail EN translation, zero omission)")
             print("  3) L2 — Medium           (3-5 structured bullet points: Goal, Steps, Constraints)")
-            print("  4) L3 — Ultra Short      (Shortest input + terse code-only output, zero fluff for local dev)")
+            print("  4) L3 — Ultra Short      (Shortest input; reply length is set by output_level)")
             try:
                 lvl_ans = input("Select level [1-4] (default 1): ").strip()
                 lvl_map = {"1": "L1", "2": "L0", "3": "L2", "4": "L3"}

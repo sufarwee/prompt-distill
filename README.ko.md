@@ -12,16 +12,19 @@
 > **메인 모델을 바꾸지 않고, 원래 의미를 100% 유지하면서 토큰과 API 예산을 최대 절감.**  
 > **한국어·태국어·중국어·아랍어 같은 현지 언어**는 물론, 정확한 클래스나 파일명을 적지 않은 **서술형 영어** 프롬프트도 AI 모델이 실제로 필요로 하는 **핵심 기술 명세**로 정제합니다 (`L0–L3` 선택 가능 · Prompt Cache 유지).
 
-- **입력 ~40%–75% / 출력 ~45%–65% 절감:** 불필요한 수식어를 제거하고 요구사항·파일 경로·엣지 케이스는 그대로 보존합니다.
+- **입력 ~40%–75% / 출력 ~45%–65% 절감:** 불필요한 수식어를 제거하고 요구사항·파일 경로·엣지 케이스는 그대로 보존합니다. *입력 절감률은 프롬프트 텍스트만의 추정치입니다. 채팅 자동 모드에서는 메인 모델이 원문도 받고 스킬도 로드합니다.*
 - **캐시 안전 경량 서브프로세스:** `/model`을 절대 전환하지 않으며 `haiku`, 무료 Gemini `flash-lite`, `qwen-turbo` 또는 Local LLM에 위임합니다.
 - **11+ CLI & 클라우드 지원:** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Trae + Cloudflare Workers AI, Google AI Studio, Vertex AI, Alibaba Cloud & Local LLM.
 
-**작성자:** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
+**작성자:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee  
 **저장소:** https://github.com/sufarwee/prompt-distill • **라이선스:** Apache-2.0
 
 ---
 
 ## 빠른 설치 (3가지 주요 방법 + 1가지 대체 방법)
+
+<p align="center"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.gif" alt="Installing pdistill with npx prompt-distill-skill" width="720"><br>
+<sub><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.webm">Full video (WebM)</a></sub></p>
 
 <img src="https://img.shields.io/badge/1-NPX%20(Node.js)-15803D?style=for-the-badge&labelColor=0F172A" height="32" alt="1. NPX (Node.js)" />
 
@@ -29,7 +32,7 @@
 npx prompt-distill-skill
 ```
 
-*붙여넣기 → Enter → `1` → `1` → 완료*
+*붙여넣기 → Enter → `y` → `1` → `1` → 완료*
 
 <img src="https://img.shields.io/badge/2-CURL%20%2F%20PS1-0F766E?style=for-the-badge&labelColor=0F172A" height="32" alt="2. CURL / PowerShell" />
 
@@ -71,6 +74,26 @@ npx prompt-distill-skill --provider=agy      # 크로스 브랜드 무료 Gemini
 ```
 
 ---
+
+## Screenshots
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/claude-code.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/claude-code.webp" alt="/pdistill in Claude Code" width="100%"></a><br><sub>Claude Code</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-cli.webp" alt="/pdistill in Antigravity CLI" width="100%"></a><br><sub>Antigravity CLI</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-app.webp" alt="/pdistill in Antigravity app" width="100%"></a><br><sub>Antigravity app</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/gemini-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/gemini-cli.webp" alt="/pdistill in Gemini CLI" width="100%"></a><br><sub>Gemini CLI</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/codex-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/codex-app.webp" alt="/pdistill in Codex (ChatGPT app)" width="100%"></a><br><sub>Codex (ChatGPT app)</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-cli.webp" alt="/pdistill in OpenCode CLI" width="100%"></a><br><sub>OpenCode CLI</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-app.webp" alt="/pdistill in OpenCode app" width="100%"></a><br><sub>OpenCode app</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/jcode.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/jcode.webp" alt="/pdistill in JCode" width="100%"></a><br><sub>JCode</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp" alt="/pdistill in DeepSeek Harness" width="100%"></a><br><sub>DeepSeek Harness</sub></td>
+</tr>
+</table>
 
 ## 아키텍처 & 실전 예시
 
@@ -130,7 +153,7 @@ npx prompt-distill-skill --provider=agy      # 크로스 브랜드 무료 Gemini
 | **`L0`** | **Full Detail** | 세부 사항을 생략하지 않고 정확한 기술 영어로 번역 |
 | **`L1`** | **Balanced *(기본값)*** | 군더더기를 줄이고 경로·오류·엣지 케이스 보존 |
 | **`L2`** | **Key Bullets** | 모든 요구사항을 유지하며 3~5개 핵심 요점으로 구조화 |
-| **`L3`** | **Ultra Short** | 1~3줄 초단축 입력 + 코드/명령어 중심의 간결한 응답 |
+| **`L3`** | **Ultra Short** | 1~3줄 초단축 입력 (응답 길이는 `output_level`로 별도 설정) |
 
 ## 주요 명령어 & 터미널 통계
 
@@ -158,4 +181,5 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update     # 스킬 자�
 ### ChatGPT / Gemini 앱 & 제거
 - **ChatGPT / Gemini:** [`APP_PROMPT.md`](APP_PROMPT.md) 내용을 Custom Instructions 또는 Gem에 붙여넣고 `/pdistill`을 입력하세요.
 - **업데이트:** `distill.py --update` / `npx --yes prompt-distill-skill@latest` / `uvx --refresh --from prompt-distill pdistill-install` / `pip install -U prompt-distill && pdistill-install`
+- `npx prompt-distill-skill --uninstall --purge` (+ auto-rules)
 - **제거 (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill`

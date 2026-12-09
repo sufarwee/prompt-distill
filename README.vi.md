@@ -12,16 +12,19 @@
 > **Tiết Kiệm Token & Ngân Sách API Tối Đa — Không Đổi Model Chính, Không Mất Ý Nghĩa Gốc.**  
 > Dù bạn viết bằng **ngôn ngữ bản địa** (Tiếng Việt, Thái, Trung, Nhật, Ả Rập, Nga...) hay **tiếng Anh kiểu kể chuyện** chưa chỉ rõ tên class/file, `pdistill` tự động chắt lọc thành **đặc tả kỹ thuật súc tích** (`L0–L3`), **giữ nguyên 100% yêu cầu gốc** và bảo toàn Prompt Cache.
 
-- **Tiết kiệm ~40%–75% Input & ~45%–65% Output:** Loại bỏ từ thừa trong khi giữ nguyên mọi ràng buộc, đường dẫn file và edge case.
+- **Tiết kiệm ~40%–75% Input & ~45%–65% Output:** Loại bỏ từ thừa trong khi giữ nguyên mọi ràng buộc, đường dẫn file và edge case. *Con số input chỉ là ước tính cho phần chữ của prompt: ở chế độ auto, model chính vẫn nhận tin nhắn gốc và nạp thêm skill.*
 - **Sub-process Nhẹ An Toàn Cache:** Không bao giờ đổi `/model` — giao việc dịch cho `haiku`, Gemini `flash-lite` miễn phí, `qwen-turbo` hoặc Local LLM.
 - **11+ CLI & Cloud:** Claude Code, `agy`, Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Win), GLM, Kimi, Trae + Cloudflare Workers AI, Google AI Studio, Vertex AI, Alibaba Cloud & Local LLM.
 
-**Tác giả:** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
+**Tác giả:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee  
 **Repo:** https://github.com/sufarwee/prompt-distill • **Giấy phép:** Apache-2.0
 
 ---
 
 ## Cài Đặt Nhanh (3 Cách Chính + 1 Cách Dự Phòng)
+
+<p align="center"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.gif" alt="Installing pdistill with npx prompt-distill-skill" width="720"><br>
+<sub><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.webm">Full video (WebM)</a></sub></p>
 
 <img src="https://img.shields.io/badge/1-NPX%20(Node.js)-15803D?style=for-the-badge&labelColor=0F172A" height="32" alt="1. NPX (Node.js)" />
 
@@ -29,7 +32,7 @@
 npx prompt-distill-skill
 ```
 
-*Dán → Enter → Nhấn `1` → Nhấn `1` → Xong*
+*Dán → Enter → `y` → Nhấn `1` → Nhấn `1` → Xong*
 
 <img src="https://img.shields.io/badge/2-CURL%20%2F%20PS1-0F766E?style=for-the-badge&labelColor=0F172A" height="32" alt="2. CURL / PowerShell" />
 
@@ -71,6 +74,26 @@ npx prompt-distill-skill --provider=agy      # Dùng Gemini flash-lite miễn ph
 ```
 
 ---
+
+## Screenshots
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/claude-code.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/claude-code.webp" alt="/pdistill in Claude Code" width="100%"></a><br><sub>Claude Code</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-cli.webp" alt="/pdistill in Antigravity CLI" width="100%"></a><br><sub>Antigravity CLI</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-app.webp" alt="/pdistill in Antigravity app" width="100%"></a><br><sub>Antigravity app</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/gemini-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/gemini-cli.webp" alt="/pdistill in Gemini CLI" width="100%"></a><br><sub>Gemini CLI</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/codex-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/codex-app.webp" alt="/pdistill in Codex (ChatGPT app)" width="100%"></a><br><sub>Codex (ChatGPT app)</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-cli.webp" alt="/pdistill in OpenCode CLI" width="100%"></a><br><sub>OpenCode CLI</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-app.webp" alt="/pdistill in OpenCode app" width="100%"></a><br><sub>OpenCode app</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/jcode.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/jcode.webp" alt="/pdistill in JCode" width="100%"></a><br><sub>JCode</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp" alt="/pdistill in DeepSeek Harness" width="100%"></a><br><sub>DeepSeek Harness</sub></td>
+</tr>
+</table>
 
 ## Kiến Trúc & Ví Dụ Thực Tế
 
@@ -130,7 +153,7 @@ npx prompt-distill-skill --provider=agy      # Dùng Gemini flash-lite miễn ph
 | **`L0`** | **Full Detail** | Dịch sang tiếng Anh kỹ thuật chính xác, không lược bỏ chi tiết |
 | **`L1`** | **Balanced *(Mặc định)*** | Tiếng Anh gọn nhẹ; giữ mọi đường dẫn file, lỗi và edge case |
 | **`L2`** | **Key Bullets** | Cấu trúc thành 3–5 gạch đầu dòng, giữ đủ mọi yêu cầu |
-| **`L3`** | **Ultra Short** | Nén còn 1–3 dòng + trả lời ngắn tập trung vào code/lệnh |
+| **`L3`** | **Ultra Short** | Nén còn 1–3 dòng (độ dài câu trả lời chỉnh riêng bằng `output_level`) |
 
 ## Lệnh Chính & Thống Kê Terminal
 
@@ -158,4 +181,5 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update     # Cập nhật
 ### Ứng dụng ChatGPT & Gemini + Gỡ cài đặt
 - **ChatGPT / Gemini:** Sao chép hướng dẫn từ [`APP_PROMPT.md`](APP_PROMPT.md) vào Custom Instructions hoặc Gem rồi gõ `/pdistill <prompt>`.
 - **Cập nhật:** `distill.py --update` / `npx --yes prompt-distill-skill@latest` / `uvx --refresh --from prompt-distill pdistill-install` / `pip install -U prompt-distill && pdistill-install`
+- `npx prompt-distill-skill --uninstall --purge` (+ auto-rules)
 - **Gỡ cài đặt (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill`

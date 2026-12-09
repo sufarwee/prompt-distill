@@ -14,16 +14,19 @@
 > **أقصى توفير للـ Tokens والميزانية — دون تبديل النموذج الأساسي أو فقدان المعنى.**  
 > سواء كنت تكتب **بلغتك المحلية** (العربية، التايلاندية، الصينية، اليابانية، إلخ) أو **بالإنجليزية السردية** دون تحديد أسماء الملفات أو الكلاسات بدقة، يقوم `pdistill` بتحويل طلبك إلى **مواصفات تقنية مركزة** بمستويات قابلة للاختيار (`L0–L3`) مع **الحفاظ على المعنى الأصلي بنسبة 100%** وبقاء Prompt Cache سليماً.
 
-- **توفير ~40%–75% من الإدخال و ~45%–65% من الإخراج:** يزيل الحشو اللغوي مع الحفاظ على جميع المتطلبات والمسارات والحالات الخاصة.
+- **توفير ~40%–75% من الإدخال و ~45%–65% من الإخراج:** يزيل الحشو اللغوي مع الحفاظ على جميع المتطلبات والمسارات والحالات الخاصة. *نسبة توفير الإدخال تقدير لنص الطلب فقط: في الوضع التلقائي داخل المحادثة يستلم النموذج الرئيسي رسالتك الأصلية ويحمّل المهارة أيضاً.*
 - **نموذج خفيف آمن للـ Cache:** لا يبدل `/model` أبداً — يمرر الترجمة إلى `haiku` أو Gemini `flash-lite` المجاني أو `qwen-turbo` أو Local LLM.
 - **يعمل في كل مكان:** يدعم **11+ أداة CLI** (Claude Code، `agy`، Gemini CLI، OpenCode، Codex، JCode، Qwen، DeepSeek Harness Mac/Win، GLM، Kimi، Trae) + **Alibaba Cloud و Cloudflare Workers AI, Google AI Studio و Vertex AI و Local LLM**.
 
-**المؤلف:** SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist  
+**المؤلف:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee  
 **المستودع:** https://github.com/sufarwee/prompt-distill • **الرخصة:** Apache-2.0
 
 ---
 
 ## التثبيت السريع (3 طرق رئيسية + طريقة احتياطية)
+
+<p align="center"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.gif" alt="Installing pdistill with npx prompt-distill-skill" width="720"><br>
+<sub><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.webm">Full video (WebM)</a></sub></p>
 
 </div>
 
@@ -33,7 +36,7 @@
 npx prompt-distill-skill
 ```
 
-*لصق ← Enter ← اضغط `1` ← اضغط `1` ← تم*
+*لصق ← Enter ← `y` ← اضغط `1` ← اضغط `1` ← تم*
 
 <img src="https://img.shields.io/badge/2-CURL%20%2F%20PS1-0F766E?style=for-the-badge&labelColor=0F172A" height="32" alt="2. CURL / PowerShell" />
 
@@ -77,6 +80,26 @@ npx prompt-distill-skill --provider=agy      # استخدام Gemini flash-lite 
 <div dir="rtl">
 
 ---
+
+## Screenshots
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/claude-code.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/claude-code.webp" alt="/pdistill in Claude Code" width="100%"></a><br><sub>Claude Code</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-cli.webp" alt="/pdistill in Antigravity CLI" width="100%"></a><br><sub>Antigravity CLI</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-app.webp" alt="/pdistill in Antigravity app" width="100%"></a><br><sub>Antigravity app</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/gemini-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/gemini-cli.webp" alt="/pdistill in Gemini CLI" width="100%"></a><br><sub>Gemini CLI</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/codex-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/codex-app.webp" alt="/pdistill in Codex (ChatGPT app)" width="100%"></a><br><sub>Codex (ChatGPT app)</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-cli.webp" alt="/pdistill in OpenCode CLI" width="100%"></a><br><sub>OpenCode CLI</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-app.webp" alt="/pdistill in OpenCode app" width="100%"></a><br><sub>OpenCode app</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/jcode.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/jcode.webp" alt="/pdistill in JCode" width="100%"></a><br><sub>JCode</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp" alt="/pdistill in DeepSeek Harness" width="100%"></a><br><sub>DeepSeek Harness</sub></td>
+</tr>
+</table>
 
 ## المخطط المعماري وأمثلة حقيقية
 
@@ -145,7 +168,7 @@ npx prompt-distill-skill --provider=agy      # استخدام Gemini flash-lite 
 | **`L0`** | **تفصيل كامل** | ترجمة إنجليزية تقنية دقيقة دون حذف أي تفاصيل |
 | **`L1`** | **متوازن *(افتراضي)*** | إنجليزية مركزة تحذف الحشو وتحافظ على المسارات والحالات الخاصة |
 | **`L2`** | **نقاط رئيسية** | تلخيص منظم في 3–5 نقاط تقنية مع حفظ كل المتطلبات |
-| **`L3`** | **مختصر جداً** | تكثيف في 1–3 أسطر مع ردود موجزة للكود والأوامر فقط |
+| **`L3`** | **مختصر جداً** | تكثيف في 1–3 أسطر (طول الرد يُضبط بشكل منفصل عبر `output_level`) |
 
 ## الأوامر الأساسية وإحصائيات الطرفية
 
@@ -176,6 +199,7 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update     # تحديث �
 ### تطبيقات ChatGPT و Gemini (macOS / Web) وإلغاء التثبيت
 - **ChatGPT / Gemini:** انسخ التعليمات من [`APP_PROMPT.md`](APP_PROMPT.md) إلى Custom Instructions أو Gem ثم اكتب `/pdistill <prompt>`.
 - **التحديث:** `distill.py --update` / `npx --yes prompt-distill-skill@latest` / `uvx --refresh --from prompt-distill pdistill-install` / `pip install -U prompt-distill && pdistill-install`
+- `npx prompt-distill-skill --uninstall --purge` (+ auto-rules)
 - **إلغاء التثبيت (macOS / Linux):** `rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill`
 
 </div>
