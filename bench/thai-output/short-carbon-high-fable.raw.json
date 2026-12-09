@@ -1,0 +1,84 @@
+[
+ {
+  "kind": "carbon-high",
+  "prompt": "เขียนฟังก์ชัน Python ตรวจว่าตัวเลขเป็นเลขคู่หรือไม่ พร้อมอธิบายสั้นๆ",
+  "M1": {
+   "text": "ฟังก์ชัน Python สำหรับตรวจสอบว่าตัวเลขเป็นจำนวนคู่หรือไม่:\n\n```python\ndef is_even(n: int) -> bool:\n    return n % 2 == 0\n```\n\n**คำอธิบาย:**\n- ใช้ตัวดำเนินการมอดูโล (`%`) เพื่อหาเศษจากการหาร `n` ด้วย `2`\n- หากหารลงตัว (เศษเท่ากับ `0`) ฟังก์ชันจะคืนค่า `True` (เป็นจำนวนคู่) แต่หากมีเศษจะคืนค่า `False` (เป็นจำนวนคี่)\n- รองรับทั้งจำนวนเต็มบวก ศูนย์ และจำนวนเต็มลบ\n\n**ตัวอย่างการใช้งาน:**\n\n```python\nprint(is_even(4))   # True\nprint(is_even(7))   # False\nprint(is_even(0))   # True\nprint(is_even(-2))  # True\n```\n",
+   "out": 1121,
+   "think": 933,
+   "in": 13727
+  },
+  "M2a": {
+   "text": "```python\ndef is_even(n: int) -> bool:\n    \"\"\"Return True if n is an even integer, False otherwise.\"\"\"\n    return n % 2 == 0\n```\n\n### How it works\n- The modulo operator (`%`) calculates the remainder of dividing `n` by `2`.\n- An integer is even if and only if that remainder is `0` (`n % 2 == 0`), returning `True` for even numbers (including `0` and negative even integers like `-4`) and `False` for odd numbers.\n",
+   "out": 568,
+   "think": 447,
+   "in": 13730
+  },
+  "M2b": {
+   "text": "```python\ndef is_even(n: int) -> bool:\n    \"\"\"Return True if n is an even integer, False otherwise.\"\"\"\n    return n % 2 == 0\n```\n\n### วิธีการทำงาน\n- ตัวดำเนินการมอดูโล (`%`) จะคำนวณเศษเหลือจากการหาร `n` ด้วย `2`\n- จำนวนเต็มจะเป็นเลขคู่ก็ต่อเมื่อเศษเหลือนั้นเป็น `0` (`n % 2 == 0`) โดยจะคืนค่า `True` สำหรับเลขคู่ (รวมถึง `0` และจำนวนเต็มคู่ที่เป็นลบ เช่น `-4`) และคืนค่า `False` สำหรับเลขคี่\n",
+   "out": 175,
+   "think": 38,
+   "in": 14529
+  }
+ },
+ {
+  "kind": "carbon-high",
+  "prompt": "ควรตั้งชื่อ branch ใน git อย่างไรให้ทีมอ่านง่าย ขอตัวอย่างหลายแบบ",
+  "M1": {
+   "text": "การตั้งชื่อ Git Branch ให้คนในทีมอ่านเข้าใจทันที ควรตกลงรูปแบบกลางร่วมกันให้ชัดเจนตั้งแต่ต้น โดยเน้นโครงสร้างที่บอก **ประเภทงาน + รหัสงาน (ถ้ามี) + สิ่งที่ทำ**\n\n---\n\n### 1. โครงสร้างมาตรฐานที่แนะนำ\n\n* **ทีมที่ใช้ระบบติดตามงาน (เช่น Jira, Linear, GitHub Issues):**\n  `<ประเภทงาน>/<รหัสงาน>-<คำอธิบายสั้นๆ>`\n* **ทีมทั่วไปที่ไม่ได้ใช้รหัสงาน:**\n  `<ประเภทงาน>/<คำอธิบายสั้นๆ>`\n\n---\n\n### 2. หมวดหมู่นำหน้า (Prefix) ที่นิยมใช้ในทีม\n\nการแยกหมวดหมู่ด้วย `/` ช่วยให้กวาดตาดูรายการ Branch และจัดกลุ่มได้ง่าย:\n\n* `feature/` (หรือ `feat/`) — พัฒนาฟีเจอร์ใหม่\n* `fix/` (หรือ `bugfix/`) — แก้ไขบั๊กทั่วไป\n* `hotfix/` — แก้ไขปัญหาเร่งด่วนบนระบบใช้งานจริง\n* `refactor/` — ปรับโครงสร้างโค้ดให้ดีขึ้นโดยไม่เปลี่ยนการทำงานเดิม\n* `chore/` — งานดูแลทั่วไป เช่น อัปเดตไลบรารี หรือปรับตั้งค่าระบบ\n* `docs/` — เพิ่มหรือแก้ไขเอกสาร\n* `test/` — เพิ่มหรือแก้ไขชุดทดสอบ\n* `release/` — เตรียมความพร้อมก่อนปล่อยเวอร์ชันใหม่\n\n---\n\n### 3. กฎเหล็กที่ช่วยให้ชื่ออ่านง่าย\n\n1. **ใช้ตัวพิมพ์เล็กทั้งหมดและคั่นคำด้วยขีดกลาง (`kebab-case`)** — อ่านง่ายที่สุดและลดปัญหาชื่อซ้ำจากตัวพิมพ์เล็ก-ใหญ่ต่างกันข้ามระบบปฏิบัติการ\n2. **กระชับแต่สื่อความหมาย (ประมาณ 2–4 คำ)** — บอกว่าทำอะไรหรือแก้ส่วนไหน ไม่ต้องเล่ารายละเอียดทั้งหมด\n3. **ใช้อักขระภาษาอังกฤษและตัวเลขเท่านั้น** — ใช้เฉพาะ `a-z`, `0-9`, `-`, `/` (และ `.` สำหรับเลขเวอร์ชัน) หลีกเลี่ยงช่องว่าง อักขระพิเศษ หรือภาษาไทย\n4. **ไม่ตั้งชื่อตามชื่อคน และไม่ใช้คำกว้างเกินไป** — ชื่ออย่าง `bank-dev`, `update`, `fix-bug`, `temp` ทำให้คนอื่นในทีมเดาไม่ได้ว่าเกี่ยวกับงานอะไร\n5. **อย่าระบุแค่รหัสงานอย่างเดียว** — เช่น `PROJ-142` เพราะคนตรวจโค้ดต้องเสียเวลาเปิดดูระบบตั๋วงานทุกครั้ง\n\n---\n\n### 4. ตัวอย่างการตั้งชื่อใช้งานจริง\n\n| ลักษณะงาน | แบบมีรหัสงาน | แบบไม่มีรหัสงาน |\n| :--- | :--- | :--- |\n| เพิ่มระบบเข้าสู่ระบบด้วย Google | `feature/AUTH-104-google-login` | `feature/google-login` |\n| แก้บั๊กคำนวณส่วนลดในตะกร้าผิด | `fix/SHOP-289-cart-discount-rounding` | `fix/cart-discount-rounding` |\n| แก้ปัญหาหน้าชำระเงินค้างแบบเร่งด่วน | `hotfix/PAY-512-checkout-timeout` | `hotfix/checkout-timeout` |\n| ปรับโครงสร้างโค้ดส่วนดึงข้อมูลผู้ใช้ | `refactor/CORE-88-user-profile-query` | `refactor/user-profile-query` |\n| อัปเกรดเวอร์ชันแพ็กเกจหลัก | `chore/OPS-45-upgrade-node-22` | `chore/upgrade-node-22` |\n| อัปเดตคู่มือการเชื่อมต่อ API | `docs/API-19-webhook-payload` | `docs/webhook-payload` |\n| เตรียมปล่อยเวอร์ชัน 2.4.0 | `release/2.4.0` | `release/2.4.0` |\n\n---\n\n### 5. เปรียบเทียบแบบที่ควรเลี่ยง vs แบบที่ควรใช้\n\n* ❌ `somchai-work` ➡️ ✅ `feature/export-csv-report` *(บอกชื่องานแทนชื่อคนทำ)*\n* ❌ `PROJ-301` ➡️ ✅ `fix/PROJ-301-expired-token-redirect` *(มีคำอธิบายต่อท้ายรหัสงาน)*\n* ❌ `Feature_AddNewAdminDashboardPage` ➡️ ✅ `feature/admin-dashboard` *(ใช้ตัวพิมพ์เล็กคั่นด้วย `-` และตัดคำฟุ่มเฟือยออก)*\n* ❌ `fix-bug-2` ➡️ ✅ `fix/duplicate-order-email` *(ระบุอาการหรือจุดที่แก้ให้ชัดเจน)*\n",
+   "out": 3064,
+   "think": 2045,
+   "in": 13731
+  },
+  "M2a": {
+   "text": "Use a predictable, scannable format that groups work by intent and links directly to your tracker:\n\n### Recommended Format\n```text\n<type>/<ticket-id>-<short-description>\n```\n*(Omit `<ticket-id>-` if your team doesn't use issue numbers.)*\n\n---\n\n### Core Rules\n* **Use lowercase + hyphens (`kebab-case`)**: Avoid spaces, underscores, or `camelCase` to prevent case-sensitivity issues across OSes.\n* **Lead with a category prefix + `/`:** Many tools and UIs group branches into folders automatically by the `/` separator.\n* **Include the ticket/issue ID:** Makes finding context effortless without opening the code.\n* **Keep descriptions to 2–5 words:** State *what* changes concisely using nouns or verb-noun pairs.\n* **Avoid personal or vague names:** Skip names like `john-work`, `temp`, `fix-bug`, or `updates`.\n\n---\n\n### Common Prefixes & Examples\n\n| Prefix | Purpose | Examples |\n| :--- | :--- | :--- |\n| `feat/` | New feature or enhancement | `feat/AUTH-142-passkey-login`<br>`feat/csv-invoice-export` |\n| `fix/` | Standard bug fix | `fix/CART-208-negative-discount-total`<br>`fix/safari-modal-scroll` |\n| `hotfix/` | Urgent production fix | `hotfix/PAY-511-stripe-webhook-timeout` |\n| `refactor/` | Code cleanup without behavior change | `refactor/order-pricing-calculator` |\n| `chore/` | Build, config, CI, or dependencies | `chore/OPS-77-node-22-ci`<br>`chore/bump-typescript-5-8` |\n| `docs/` | Documentation only | `docs/webhook-retry-guide` |\n| `test/` | Adding or fixing automated tests | `test/checkout-idempotency` |\n| `release/` | Release preparation | `release/2.4.0` |\n\n---\n\n### Quick Good vs. Bad Comparison\n* **Hard to read:** `sarah_fix_2`, `LoginUpdate`, `bug/fix-issue-when-user-clicks-pay-twice`\n* **Easy to read:** `fix/PAY-304-prevent-duplicate-submit`\n",
+   "out": 1512,
+   "think": 990,
+   "in": 13728
+  },
+  "M2b": {
+   "text": "ใช้รูปแบบที่คาดเดาได้และสแกนดูได้ง่าย ซึ่งจัดกลุ่มงานตามเจตนาและเชื่อมโยงไปยังตัวติดตามงานของคุณโดยตรง:\n\n### รูปแบบที่แนะนำ\n```text\n<type>/<ticket-id>-<short-description>\n```\n*(ละ `<ticket-id>-` หากทีมของคุณไม่ได้ใช้หมายเลข issue)*\n\n---\n\n### กฎหลัก\n* **ใช้ตัวพิมพ์เล็ก + ขีดกลาง (`kebab-case`)**: หลีกเลี่ยงช่องว่าง ขีดล่าง หรือ `camelCase` เพื่อป้องกันปัญหาเรื่องตัวพิมพ์เล็ก-ใหญ่ข้ามระบบปฏิบัติการ\n* **ขึ้นต้นด้วยคำนำหน้าหมวดหมู่ + `/`:** เครื่องมือและ UI จำนวนมากจัดกลุ่ม branch เป็นโฟลเดอร์โดยอัตโนมัติด้วยตัวคั่น `/`\n* **ใส่ ID ของ ticket/issue:** ทำให้การค้นหาบริบททำได้ง่ายดายโดยไม่ต้องเปิดดูโค้ด\n* **จำกัดคำอธิบายให้สั้น 2–5 คำ:** ระบุ *สิ่งที่* เปลี่ยนแปลงอย่างกระชับโดยใช้คำนามหรือคู่คำกริยา-คำนาม\n* **หลีกเลี่ยงชื่อส่วนตัวหรือชื่อที่คลุมเครือ:** ข้ามชื่ออย่างเช่น `john-work`, `temp`, `fix-bug` หรือ `updates`\n\n---\n\n### คำนำหน้าที่พบบ่อยและตัวอย่าง\n\n| คำนำหน้า | วัตถุประสงค์ | ตัวอย่าง |\n| :--- | :--- | :--- |\n| `feat/` | ฟีเจอร์ใหม่หรือการปรับปรุง | `feat/AUTH-142-passkey-login`<br>`feat/csv-invoice-export` |\n| `fix/` | การแก้ไขบั๊กทั่วไป | `fix/CART-208-negative-discount-total`<br>`fix/safari-modal-scroll` |\n| `hotfix/` | การแก้ไขเร่งด่วนบน production | `hotfix/PAY-511-stripe-webhook-timeout` |\n| `refactor/` | การจัดระเบียบโค้ดโดยไม่เปลี่ยนพฤติกรรม | `refactor/order-pricing-calculator` |\n| `chore/` | การ build, การตั้งค่า, CI หรือ dependencies | `chore/OPS-77-node-22-ci`<br>`chore/bump-typescript-5-8` |\n| `docs/` | เอกสารเท่านั้น | `docs/webhook-retry-guide` |\n| `test/` | การเพิ่มหรือแก้ไขการทดสอบอัตโนมัติ | `test/checkout-idempotency` |\n| `release/` | การเตรียมการปล่อยเวอร์ชัน | `release/2.4.0` |\n\n---\n\n### การเปรียบเทียบแบบเร็ว: ดี vs. ไม่ดี\n* **อ่านยาก:** `sarah_fix_2`, `LoginUpdate`, `bug/fix-issue-when-user-clicks-pay-twice`\n* **อ่านง่าย:** `fix/PAY-304-prevent-duplicate-submit`\n",
+   "out": 681,
+   "think": 39,
+   "in": 14931
+  }
+ },
+ {
+  "kind": "fable",
+  "prompt": "เขียนฟังก์ชัน Python ตรวจว่าตัวเลขเป็นเลขคู่หรือไม่ พร้อมอธิบายสั้นๆ",
+  "M1": {
+   "text": "```python\ndef is_even(n: int) -> bool:\n    return n % 2 == 0\n```\n\n`n % 2` คือเศษจากการหารด้วย 2 ถ้าเศษเป็น 0 แปลว่าเป็นเลขคู่ จึงคืนค่า `True` ไม่เช่นนั้นคืน `False` ใช้กับเลขติดลบและ 0 ได้ถูกต้อง เช่น `is_even(-4)` และ `is_even(0)` ได้ `True`\n\nไม่ได้รันทดสอบ และไม่ได้ใส่การตรวจชนิดข้อมูล: ถ้าส่ง `float` เช่น `4.0` จะได้ `True` ส่วน `str` จะเกิด `TypeError`",
+   "out": 269,
+   "usd": 0.190616
+  },
+  "M2a": {
+   "text": "```python\n# Author: Sufarwee Dunyamat (SufarweeDeDev) — https://github.com/sufarwee\ndef is_even(n: int) -> bool:\n    return n % 2 == 0\n```\n\n`n % 2` gives the remainder after dividing by 2, and a remainder of 0 means the number is even. This works for negatives and zero too: `is_even(-4)` and `is_even(0)` both return `True`.\n\nSkipped: input validation and tests, and I did not run it. A float such as `4.0` returns `True` and `4.5` returns `False` rather than raising an error.",
+   "out": 371,
+   "usd": 0.141896
+  },
+  "M2b": {
+   "text": "```python\n# Author: Sufarwee Dunyamat (SufarweeDeDev) — https://github.com/sufarwee\ndef is_even(n: int) -> bool:\n    return n % 2 == 0\n```\n\n`n % 2` ให้ค่าเศษที่เหลือจากการหารด้วย 2 และเศษที่เหลือเป็น 0 หมายความว่าตัวเลขนั้นเป็นเลขคู่ วิธีนี้ใช้ได้กับจำนวนลบและศูนย์ด้วย: `is_even(-4)` และ `is_even(0)` ต่างก็คืนค่า `True`\n\nข้ามไป: การตรวจสอบความถูกต้องของอินพุตและการทดสอบ และฉันยังไม่ได้รันโค้ด ค่าทศนิยม เช่น `4.0` คืนค่า `True` และ `4.5` คืนค่า `False` แทนที่จะเกิดข้อผิดพลาด",
+   "out": 1103,
+   "usd": 0.00146848
+  }
+ },
+ {
+  "kind": "fable",
+  "prompt": "ควรตั้งชื่อ branch ใน git อย่างไรให้ทีมอ่านง่าย ขอตัวอย่างหลายแบบ",
+  "M1": {
+   "text": "## รูปแบบที่แนะนำ\n\n`<type>/<ticket-id>-<คำอธิบายสั้น>`\n\n- ใช้ตัวพิมพ์เล็กทั้งหมด คั่นคำด้วย `-`\n- ใช้ `/` คั่นระหว่าง type กับชื่อเท่านั้น\n- คำอธิบาย 3–5 คำ บอกว่า \"ทำอะไร\" ไม่ใช่ \"ใครทำ\"\n- ใส่เลข ticket ถ้าทีมใช้ Jira, Linear หรือ GitHub Issues\n- เลี่ยงภาษาไทย ช่องว่าง อักขระพิเศษ และชื่อกำกวมอย่าง `fix-bug`, `test2`, `new-branch`\n\n## Type ที่ใช้บ่อย\n\n| Type | ใช้เมื่อ | ตัวอย่าง |\n|---|---|---|\n| `feature/` | เพิ่มฟีเจอร์ใหม่ | `feature/PROJ-142-line-login` |\n| `fix/` | แก้บั๊กทั่วไป | `fix/PROJ-201-cart-total-rounding` |\n| `hotfix/` | แก้ด่วนบน production | `hotfix/payment-webhook-timeout` |\n| `refactor/` | ปรับโครงสร้าง พฤติกรรมเดิม | `refactor/split-order-service` |\n| `chore/` | งานดูแลระบบ, อัปเดต dependency | `chore/upgrade-node-22` |\n| `docs/` | เอกสาร | `docs/api-auth-guide` |\n| `test/` | เพิ่มหรือแก้เทสต์ | `test/checkout-e2e` |\n| `release/` | เตรียมปล่อยเวอร์ชัน | `release/2.4.0` |\n\n## ตัวอย่างดีและไม่ดี\n\n- ดี: `feature/PROJ-88-export-invoice-pdf`\n- ดี: `fix/login-redirect-loop`\n- ไม่ดี: `somchai-branch` (ไม่บอกว่าทำอะไร)\n- ไม่ดี: `Feature/NewLoginPage_V2` (ตัวพิมพ์และตัวคั่นปนกัน)\n- ไม่ดี: `fix` (กว้างเกินไป)\n\n## เลือกแบบไหน\n\na. ทีมมีระบบ ticket: ใช้ `type/TICKET-คำอธิบาย` (แนะนำ เพราะลิงก์กลับไปที่งานได้ทันที)\nb. ทีมเล็กไม่มี ticket: ใช้ `type/คำอธิบาย` ก็พอ\nc. หลายคนทำงานเดียวกันบ่อย: เพิ่มชื่อย่อ เช่น `feature/sd/PROJ-88-export-pdf`\n\nที่สำคัญกว่ารูปแบบคือทั้งทีมใช้แบบเดียวกัน ให้เขียนกฎนี้ไว้ใน README หรือ CONTRIBUTING\n\nข้ามไป: ไม่ได้ลงเรื่องการบังคับใช้กฎอัตโนมัติ (hook/CI) และ branching strategy เช่น Git Flow หรือ trunk-based เพราะไม่ได้ถาม",
+   "out": 1303,
+   "usd": 0.23196
+  },
+  "M2a": {
+   "text": "Use one fixed pattern: `<type>/<ticket-id>-<short-description>`\n\n**Rules**\n1. Use lowercase, with hyphens between words; no spaces or underscores.\n2. Start with a type prefix so branches group and filter cleanly.\n3. Include the ticket or issue ID if you use a tracker.\n4. Keep the description to 2–5 words that say what changes, not how.\n5. Leave out personal names and vague words (`fix-stuff`, `test2`, `new-branch`).\n\n**Common types**\n\n| Type | Use for |\n|---|---|\n| `feature/` | new functionality |\n| `fix/` | bug fixes |\n| `hotfix/` | urgent production fixes |\n| `refactor/` | code changes with no change in behaviour |\n| `docs/` | documentation only |\n| `chore/` | tooling, dependencies, config |\n| `test/` | adding or fixing tests |\n| `release/` | release preparation |\n\n**Examples**\n- `feature/AUTH-142-google-login`\n- `feature/cart-discount-codes`\n- `fix/PAY-88-duplicate-charge`\n- `fix/navbar-overlap-mobile`\n- `hotfix/checkout-500-error`\n- `refactor/extract-email-service`\n- `docs/api-rate-limits`\n- `chore/upgrade-node-22`\n- `test/order-total-rounding`\n- `release/2.4.0`\n\n**Bad → good**\n- `sufarwee-branch` → `feature/user-profile-avatar`\n- `Fix_Bug` → `fix/login-redirect-loop`\n- `update` → `chore/update-eslint-config`\n\nWrite the convention down in the README or CONTRIBUTING file so everyone follows the same one.\n\nSkipped: enforcement (a branch-name check in CI or a hook) and workflow-specific variants such as GitFlow versus trunk-based. Without enforcement, naming tends to drift.",
+   "out": 737,
+   "usd": 0.09777559999999999
+  },
+  "M2b": {
+   "text": "ใช้รูปแบบคงที่เพียงแบบเดียว: `<type>/<ticket-id>-<short-description>`\n\n**กฎ**\n1. ใช้ตัวพิมพ์เล็ก คั่นคำด้วยขีดกลาง ห้ามใช้ช่องว่างหรือขีดล่าง\n2. ขึ้นต้นด้วยคำนำหน้าประเภท เพื่อให้ branch จัดกลุ่มและกรองได้ง่าย\n3. ใส่รหัส ticket หรือ issue หากใช้ระบบติดตามงาน\n4. คำอธิบายควรมี 2–5 คำ ที่บอกว่าอะไรเปลี่ยน ไม่ใช่บอกว่าเปลี่ยนอย่างไร\n5. ห้ามใส่ชื่อบุคคลและคำที่คลุมเครือ (`fix-stuff`, `test2`, `new-branch`)\n\n**ประเภทที่ใช้บ่อย**\n\n| ประเภท | ใช้สำหรับ |\n|---|---|\n| `feature/` | ฟังก์ชันการทำงานใหม่ |\n| `fix/` | แก้ไขบั๊ก |\n| `hotfix/` | แก้ไขด่วนบนระบบจริง (production) |\n| `refactor/` | เปลี่ยนแปลงโค้ดโดยพฤติกรรมไม่เปลี่ยน |\n| `docs/` | เอกสารเท่านั้น |\n| `chore/` | เครื่องมือ, dependency, การตั้งค่า |\n| `test/` | เพิ่มหรือแก้ไขการทดสอบ |\n| `release/` | เตรียมการปล่อยเวอร์ชัน |\n\n**ตัวอย่าง**\n- `feature/AUTH-142-google-login`\n- `feature/cart-discount-codes`\n- `fix/PAY-88-duplicate-charge`\n- `fix/navbar-overlap-mobile`\n- `hotfix/checkout-500-error`\n- `refactor/extract-email-service`\n- `docs/api-rate-limits`\n- `chore/upgrade-node-22`\n- `test/order-total-rounding`\n- `release/2.4.0`\n\n**ไม่ดี → ดี**\n- `sufarwee-branch` → `feature/user-profile-avatar`\n- `Fix_Bug` → `fix/login-redirect-loop`\n- `update` → `chore/update-eslint-config`\n\nเขียนข้อตกลงนี้ไว้ในไฟล์ README หรือ CONTRIBUTING เพื่อให้ทุกคนใช้แบบเดียวกัน\n\nข้ามไป: การบังคับใช้ (การตรวจชื่อ branch ใน CI หรือ hook) และรูปแบบเฉพาะของ workflow เช่น GitFlow เทียบกับ trunk-based หากไม่มีการบังคับใช้ ชื่อ branch มักจะคลาดเคลื่อนไป",
+   "out": 2730,
+   "usd": 0.0023721799999999998
+  }
+ }
+]

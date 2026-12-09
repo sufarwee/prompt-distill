@@ -155,7 +155,7 @@ Haiku 할당량을 아끼려면 `agy` CLI를 통한 Gemini 4 Hydrogen를 선택�
 실행할 때마다 절감량이 표시됩니다.
 
 ```text
-⚡ pdistill [L1] ████████░░ -76% tokens (~142→34) • haiku (cache intact)
+⚡ pdistill [L1] ████████░░ 76% saved this prompt (~142→34 tokens) • haiku (cache intact)
 ```
 
 이미지 참조와 파일 경로는 해당 단계에 그대로 붙어 있고, 복합 요청은 번호가 매겨진 작업으로 나뉩니다.
@@ -169,6 +169,8 @@ Haiku 할당량을 아끼려면 `agy` CLI를 통한 Gemini 4 Hydrogen를 선택�
 답변 길이는 입력 레벨과 별도로 설정합니다: `/pdistill output level L0|L1|L2|L3`.
 
 **측정값:** 같은 버그 보고가 Claude Sonnet 5.5에서 태국어 98토큰, 영어 42토큰이었습니다(Gemini Flash는 33과 30, 2026년 12월). 답변 번역이 비용을 줄이는지는 모델과 답변 길이에 따라 다르며, 번역에도 토큰이 듭니다.
+
+**초기 벤치마크 (작은 표본):** 영어 답변은 태국어 답변보다 메인 모델 출력 토큰이 24~50% 적었습니다. 다시 번역하는 단계는 작은 모델이 훨씬 저렴할 때만 이득입니다. 직접 측정하기 전까지는 꺼 두세요. 표와 한계: [`bench/thai-output/RESULTS.md`](bench/thai-output/RESULTS.md)
 
 ### 기타 프로바이더
 

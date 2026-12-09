@@ -155,7 +155,7 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 每次运行都会显示节省量：
 
 ```text
-⚡ pdistill [L1] ████████░░ -76% tokens (~142→34) • haiku (cache intact)
+⚡ pdistill [L1] ████████░░ 76% saved this prompt (~142→34 tokens) • haiku (cache intact)
 ```
 
 图片引用和文件路径与其所属步骤保持在一起，复合请求会拆分为带编号的任务。
@@ -169,6 +169,8 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 回复长度与输入级别分开设置：`/pdistill output level L0|L1|L2|L3`。
 
 **实测：** 同一条缺陷报告在 Claude Sonnet 5.5 上泰语为 98 个 token，英语 42 个（Gemini Flash 上为 33 和 30），2026 年 12 月。翻译回复能否省钱取决于模型和回复长度，翻译步骤本身也消耗 token。
+
+**早期基准测试 (小样本)：** 英文回答比泰文回答少用 24%–50% 的主模型输出 token。只有当小模型便宜得多时，翻译回来才划算。在你自己测过之前请保持关闭。表格与局限： [`bench/thai-output/RESULTS.md`](bench/thai-output/RESULTS.md)
 
 ### 其他提供商
 

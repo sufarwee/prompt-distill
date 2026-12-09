@@ -25,7 +25,7 @@ RULE_BODY = f"""{START_MARKER}
   - When output_translate is true: Have the primary model respond strictly in English (EN), then use the smallest lite model to translate that English response literally into the user's conversation language (output_lang) WITHOUT summarizing or omitting any detail, code block, or path.
 - Preserve every inline image attachment, [Image #n], or image file path anchored directly to its corresponding step.
 - Split multi-clause instructions separated by "," or "." into numbered steps so nothing is dropped.
-- Show a 1-line token-savings bar after Distilled (EN): `⚡ pdistill [<level>] ███████░░░ -<pct>% tokens (~<raw>→<en>) • <lite_model> (cache intact)`.
+- Show a 1-line token-savings bar after Distilled (EN): `⚡ pdistill [<level>] ███████░░░ <pct>% saved this prompt (~<raw>→<en> tokens) • <lite_model> (cache intact)`.
 - Constraints: Do not run git commands or alter unrelated UI colors/styles unless explicitly requested.
 {END_MARKER}"""
 

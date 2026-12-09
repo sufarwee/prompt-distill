@@ -155,7 +155,7 @@ Untuk menjimatkan kuota Haiku, pilih Gemini 4 Hydrogen melalui `agy` CLI semasa 
 Setiap larian memaparkan jumlah yang dijimatkan:
 
 ```text
-⚡ pdistill [L1] ████████░░ -76% tokens (~142→34) • haiku (cache intact)
+⚡ pdistill [L1] ████████░░ 76% saved this prompt (~142→34 tokens) • haiku (cache intact)
 ```
 
 Rujukan imej dan laluan fail kekal bersama langkahnya, dan permintaan majmuk dipecahkan kepada tugasan bernombor.
@@ -169,6 +169,8 @@ Apabila dimatikan (lalai), model utama membalas dalam bahasa anda dan `pdistill`
 Panjang balasan ditetapkan berasingan daripada tahap input: `/pdistill output level L0|L1|L2|L3`.
 
 **Diukur:** satu laporan pepijat yang sama pada Claude Sonnet 5.5 menggunakan 98 token dalam bahasa Thai dan 42 dalam bahasa Inggeris (33 dan 30 pada Gemini Flash), Disember 2026. Sama ada menterjemah jawapan menjimatkan wang bergantung pada model dan panjang jawapan; terjemahan juga menggunakan token.
+
+**Penanda aras awal (sampel kecil):** jawapan bahasa Inggeris menggunakan 24–50% token output model utama yang lebih sedikit berbanding bahasa Thai. Menterjemah semula hanya berbaloi jika model kecil jauh lebih murah. Biarkan dimatikan sehingga anda mengukurnya sendiri. Jadual dan had: [`bench/thai-output/RESULTS.md`](bench/thai-output/RESULTS.md)
 
 ### Penyedia lain
 

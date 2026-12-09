@@ -20,8 +20,20 @@ try:
     r = subprocess.run([sys.executable, script], input=prompt, capture_output=True, text=True, timeout=45)
 except (OSError, subprocess.SubprocessError):
     sys.exit(0)  # fail open: never block the user's prompt
+
+def status_bar_on():
+    try:
+        with open(os.path.expanduser("~/.claude/settings.json"), encoding="utf-8") as f:
+            return "distill.py --statusline" in str((json.load(f).get("statusLine") or {}).get("command", ""))
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
 if r.returncode == 0 and r.stdout.strip():
-    sys.stdout.buffer.write(
-        ("pdistill already distilled this prompt (stats logged). Do not run pdistill again; follow the English version, "
-         "then end your reply with the last line below.\n" + r.stdout.strip() + "\n").encode("utf-8")
-    )
+    lines = r.stdout.strip().splitlines()
+    msg = "pdistill already distilled this prompt (stats logged). Do not run pdistill again; follow the English version."
+    if status_bar_on():
+        lines = [x for x in lines if not x.startswith("⚡")]  # the status bar shows the numbers; skip the output tokens
+    else:
+        msg += " End your reply with the last line below."
+    sys.stdout.buffer.write((msg + "\n" + "\n".join(lines) + "\n").encode("utf-8"))

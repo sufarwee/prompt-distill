@@ -264,7 +264,7 @@ def make_bar(pct):
 
 def format_savings(raw_tok, out_tok, level, model):
     saved_pct = max(0, round((1 - out_tok / raw_tok) * 100)) if raw_tok > 0 else 0
-    return f"⚡ pdistill [{level}] {make_bar(saved_pct)} -{saved_pct}% tokens (~{raw_tok}→{out_tok}) • {model} (cache intact)"
+    return f"⚡ pdistill [{level}] {make_bar(saved_pct)} {saved_pct}% saved this prompt (~{raw_tok}→{out_tok} tokens) • {model} (cache intact)"
 
 
 DEFAULT_STATS = {
@@ -589,7 +589,7 @@ def show_stats(scope="all", as_json=False):
         return
 
     pct = s.get("saved_pct", 0)
-    print(f"⚡ pdistill stats | {make_bar(pct)} -{pct}% overall")
+    print(f"⚡ pdistill stats | {make_bar(pct)} {pct}% saved overall")
     print(
         f"Prompts: {s.get('count', 0)} | Raw: ~{s.get('total_raw_tokens', 0):,} → "
         f"Distilled: ~{s.get('total_distilled_tokens', 0):,} | "

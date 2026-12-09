@@ -155,7 +155,7 @@ Pour économiser votre quota Haiku, choisissez Gemini 4 Hydrogen via `agy` CLI �
 Chaque exécution indique ce qu'elle a économisé :
 
 ```text
-⚡ pdistill [L1] ████████░░ -76% tokens (~142→34) • haiku (cache intact)
+⚡ pdistill [L1] ████████░░ 76% saved this prompt (~142→34 tokens) • haiku (cache intact)
 ```
 
 Les références d'images et les chemins de fichiers restent attachés à leur étape, et les demandes composées sont découpées en tâches numérotées.
@@ -169,6 +169,8 @@ Lorsqu'elle est désactivée (par défaut), le modèle principal répond dans vo
 La longueur des réponses se règle indépendamment du niveau d'entrée : `/pdistill output level L0|L1|L2|L3`.
 
 **Mesuré :** un même rapport de bug comptait sur Claude Sonnet 5.5 98 tokens en thaï et 42 en anglais (33 et 30 sur Gemini Flash), décembre 2026. Traduire les réponses fait économiser ou non selon le modèle et leur longueur ; la traduction coûte aussi des tokens.
+
+**Benchmark préliminaire (petit échantillon) :** les réponses en anglais ont utilisé 24 % à 50 % de tokens de sortie en moins du modèle principal que celles en thaï. La retraduction n'est rentable que si le petit modèle est bien moins cher. Laissez-la désactivée tant que vous n'avez pas mesuré. Tableaux et limites : [`bench/thai-output/RESULTS.md`](bench/thai-output/RESULTS.md)
 
 ### Autres fournisseurs
 

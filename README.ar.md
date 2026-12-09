@@ -198,7 +198,7 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 </div>
 
 ```text
-⚡ pdistill [L1] ████████░░ -76% tokens (~142→34) • haiku (cache intact)
+⚡ pdistill [L1] ████████░░ 76% saved this prompt (~142→34 tokens) • haiku (cache intact)
 ```
 
 <div dir="rtl">
@@ -214,6 +214,8 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 يُضبط طول الرد بشكل منفصل عن مستوى الإدخال: `/pdistill output level L0|L1|L2|L3`.
 
 **قياس فعلي:** تقرير خطأ واحد بلغ على Claude Sonnet 5.5 ‏98 رمزًا بالتايلندية و42 بالإنجليزية (33 و30 على Gemini Flash)، ديسمبر 2026. يعتمد توفير المال بترجمة الردود على نموذجك وطول الرد، فخطوة الترجمة تستهلك رموزًا أيضًا.
+
+**قياس أولي (عينة صغيرة):** استخدمت الإجابات بالإنجليزية رموز إخراج أقل بنسبة 24–50% من النموذج الرئيسي مقارنة بالتايلاندية. الترجمة العكسية لا تجدي إلا إذا كان النموذج الصغير أرخص بكثير. أبقِها معطلة حتى تقيس بنفسك. الجداول والقيود: [`bench/thai-output/RESULTS.md`](bench/thai-output/RESULTS.md)
 
 ### مزودون آخرون
 

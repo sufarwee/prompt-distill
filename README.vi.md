@@ -155,7 +155,7 @@ Văn bản tiếng Thái và CJK có thể tốn token gấp 2–3× so với ti
 Mỗi lần chạy đều hiển thị lượng đã tiết kiệm:
 
 ```text
-⚡ pdistill [L1] ████████░░ -76% tokens (~142→34) • haiku (cache intact)
+⚡ pdistill [L1] ████████░░ 76% saved this prompt (~142→34 tokens) • haiku (cache intact)
 ```
 
 Tham chiếu hình ảnh và đường dẫn file được giữ đúng bước của chúng, và yêu cầu gộp nhiều việc được tách thành các tác vụ đánh số.
@@ -169,6 +169,8 @@ Khi tắt (mặc định), model chính trả lời bằng ngôn ngữ của b�
 Độ dài câu trả lời được đặt riêng, tách khỏi mức đầu vào: `/pdistill output level L0|L1|L2|L3`.
 
 **Đo thực tế:** cùng một báo lỗi trên Claude Sonnet 5.5 tốn 98 token tiếng Thái và 42 token tiếng Anh (trên Gemini Flash là 33 và 30), tháng 12/2026. Dịch câu trả lời có tiết kiệm hay không tùy model và độ dài; bước dịch cũng tốn token.
+
+**Benchmark ban đầu (mẫu nhỏ):** câu trả lời tiếng Anh dùng ít token đầu ra của mô hình chính hơn 24–50% so với tiếng Thái. Dịch ngược chỉ có lợi khi mô hình nhỏ rẻ hơn nhiều. Hãy để tắt cho đến khi bạn tự đo. Bảng và giới hạn: [`bench/thai-output/RESULTS.md`](bench/thai-output/RESULTS.md)
 
 ### Nhà cung cấp khác
 

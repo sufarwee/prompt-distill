@@ -76,8 +76,8 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
 3. **Default Safety Footer:** Always enforce: `Constraints: Do not run git commands; preserve existing UI/colors/styles unless explicitly instructed.`
 
 ## 6. Execution Output
-- Display the concise `Distilled (EN)` block briefly (2–6 lines), followed by a 1-line token-savings bar:
-  `⚡ pdistill [<level>] ███████░░░ -<pct>% tokens (~<raw_tokens>→<distilled_tokens>) • <lite_model> (cache intact)`
+- Display the concise `Distilled (EN)` block briefly (2–6 lines), followed, only in a CLI without a pdistill status bar, by a 1-line token-savings bar (the status bar already shows it, so do not repeat it there):
+  `⚡ pdistill [<level>] ███████░░░ <pct>% saved this prompt (~<raw_tokens>→<distilled_tokens> tokens) • <lite_model> (cache intact)`
   *(Estimate Thai & CJK at ~0.6 tokens/char and English at ~0.25 tokens/char).*
 - Footer fallback: in a CLI without a status bar, end the reply with the one line printed by `python3 <skill_dir>/scripts/distill.py --statusline`.
 - Immediately execute the requested task with the primary session model without verbose preamble.

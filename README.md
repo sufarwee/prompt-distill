@@ -155,7 +155,7 @@ To save your Haiku quota, choose Gemini 4 Hydrogen through the `agy` CLI at firs
 Each run shows what it saved:
 
 ```text
-⚡ pdistill [L1] ████████░░ -76% tokens (~142→34) • haiku (cache intact)
+⚡ pdistill [L1] ████████░░ 76% saved this prompt (~142→34 tokens) • haiku (cache intact)
 ```
 
 Image references and file paths stay with their step, and compound requests are split into numbered tasks.
@@ -169,6 +169,27 @@ When it is off (the default), the main model replies in your language and `pdist
 Reply length is set separately from the input level: `/pdistill output level L0|L1|L2|L3`.
 
 **Measured:** one identical bug report was 98 tokens in Thai and 42 in English on Claude Sonnet 5.5 (33 and 30 on Gemini Flash), December 2026. Whether translating replies saves money depends on your model and reply length; the translation step costs tokens too.
+
+Keep it off unless you measure a gain on your own usage. Early benchmark below.
+
+### Benchmark: does answering in English save tokens? (early, small)
+
+Thai prompts, 5 identical questions (2 for the two newest rows), one run each, December 2026. Compared the same distilled prompt answered in Thai (the default) against answered in English. Output tokens of the main model:
+
+| Main model (CLI) | Thai answer | English answer | English saves | Translate step (small model output) |
+|---|---|---|---|---|
+| Opus (Claude Code) | 6,215 | 4,151 | 33% | 20,083 (haiku) |
+| haiku (Claude Code) | 10,565 | 5,705 | 46% | 20,083 (haiku) |
+| Gemini 4 Carbon Medium (agy) | 5,514 | 4,217 | 24% | 4,351 (Hydrogen Low) |
+| Gemini 4 Carbon High (agy), 2 prompts | 4,185 | 2,080 | 50% | 856 (Hydrogen Low) |
+| Fable (Claude Code), 2 prompts | 1,572 | 1,108 | 30% | 3,833 (haiku) |
+
+What it means:
+- An English answer always used fewer main-model output tokens. Thai text costs more tokens than the same English text.
+- Translating the answer back adds a second model call. It pays off only when the small model is much cheaper than the main one. With a cheap main model (haiku) it cost about 140% more overall; with Opus the net saving was about 8% (may be noise); with Fable the translate step cost almost nothing, but the dollar figures are unreliable (prompt-cache writes distort them).
+- Prompt-side savings are small (about 20 to 60 estimated tokens per message). The status bar numbers are estimates from character counts, not a real tokenizer.
+
+Limits: tiny sample, single runs, thinking tokens vary a lot, short chat questions only (not long agent sessions). Alibaba Cloud (Qwen) is not measured yet. Full tables, setup and raw data: [`bench/thai-output/RESULTS.md`](bench/thai-output/RESULTS.md).
 
 ### Other providers
 
