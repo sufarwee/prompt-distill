@@ -224,7 +224,8 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill auto | manual        # สลับระหว่างโหมดทำงานอัตโนมัติ กับเฉพาะ /pdistill
 /pdistill stats | log          # ดูยอดประหยัดรวม + รายวัน/สัปดาห์/เดือน หรือประวัติ
 /pdistill reset               # ล้างสถิติและประวัติ (สำรองไว้ให้)
-/pdistill statusline on|off   # แสดงหรือซ่อนแถบสถานะใน Claude Code
+/pdistill statusline on|off   # แสดงหรือซ่อนแถบสถานะใน Claude Code, agy, Qwen CLI
+/pdistill hook on|off         # ย่อและนับทุกพรอมต์ที่ไม่ใช่ภาษาอังกฤษโดยอัตโนมัติ (เฉพาะ Claude Code; เปิดเซสชันใหม่)
 raw: <prompt>                  # ข้าม pdistill เฉพาะข้อความเดียว
 ```
 
@@ -241,6 +242,12 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update              # อ
 python3 ~/.claude/skills/pdistill/scripts/distill.py --update --check      # ตรวจหาเวอร์ชันใหม่
 python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # วิธีใช้
 ```
+
+| ที่ดูสถิติ | CLI |
+|---|---|
+| แถบสถานะ (`--statusline on`) | Claude Code, Antigravity (agy), Qwen CLI |
+| บรรทัดท้ายของแต่ละคำตอบ หรือ `/pdistill stats` | Codex CLI, Gemini CLI, OpenCode, JCode, อื่นๆ (ไม่รองรับ status line แบบกำหนดเอง) |
+
 
 ### แอป Desktop และ Web
 

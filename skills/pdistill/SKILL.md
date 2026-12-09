@@ -32,7 +32,9 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
   - `/pdistill status` -> Print active `level`, `trigger_mode`, `output_translate`, `provider`, and lite sub-process model settings in 1 line.
   - `/pdistill stats` (`-s`) -> Run `python3 <skill_dir>/scripts/distill.py -s` to show overall + daily/weekly/monthly token savings.
   - `/pdistill reset` (`--reset`) -> Run `python3 <skill_dir>/scripts/distill.py --reset` to clear stats and history (a backup is kept in `~/.pdistill/backup-*`; config untouched).
-  - `/pdistill statusline on|off` -> Run `python3 <skill_dir>/scripts/distill.py --statusline on|off` to add or remove the pdistill status bar in Claude Code `settings.json` (never touches another status line).
+  - `/pdistill statusline on|off` -> Run `python3 <skill_dir>/scripts/distill.py --statusline on|off` to add or remove the pdistill status bar in Claude Code, agy and Qwen CLI settings (never touches another status line).
+  - `/pdistill hook on|off` -> Run `python3 <skill_dir>/scripts/distill.py --hook on|off` to add or remove the Claude Code hook that distills every non-English prompt and counts stats automatically (other hooks untouched). Open a new session to apply.
+  - `/pdistill stats` -> Run `python3 <skill_dir>/scripts/distill.py --statusline` and show its one line. Use it in CLIs without a status bar (Codex, Gemini CLI, OpenCode...).
   - `/pdistill log` (`-log`) -> Run `python3 <skill_dir>/scripts/distill.py -log` to show recent distill history.
   - `/pdistill update` (`--update`) -> Run `python3 <skill_dir>/scripts/distill.py --update` to update skills while keeping `~/.pdistill/config.json` & stats intact.
   - CLI debug/health flags: `distill.py --dry-run "<prompt>"` (preview meta prompt without calling LLM), `distill.py --level L0|L1|L2|L3 "<prompt>"`, `pdistill-install --doctor` (verify installs & conflicts), `pdistill-install --uninstall` (clean removal).
@@ -77,4 +79,5 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
 - Display the concise `Distilled (EN)` block briefly (2–6 lines), followed by a 1-line token-savings bar:
   `⚡ pdistill [<level>] ███████░░░ -<pct>% tokens (~<raw_tokens>→<distilled_tokens>) • <lite_model> (cache intact)`
   *(Estimate Thai & CJK at ~0.6 tokens/char and English at ~0.25 tokens/char).*
+- Footer fallback: in a CLI without a status bar, end the reply with the one line printed by `python3 <skill_dir>/scripts/distill.py --statusline`.
 - Immediately execute the requested task with the primary session model without verbose preamble.

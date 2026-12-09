@@ -224,7 +224,8 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill auto | manual        # Переключить между фоновым авторежимом и запуском только по /pdistill
 /pdistill stats | log          # Общая экономия + по дням/неделям/месяцам или история
 /pdistill reset               # Очистить статистику и историю (копия сохраняется)
-/pdistill statusline on|off   # Показать или скрыть строку состояния в Claude Code
+/pdistill statusline on|off   # Показать или скрыть строку состояния в Claude Code, agy, Qwen CLI
+/pdistill hook on|off         # Автоматически сжимать и считать каждый неанглийский запрос (только Claude Code; откройте новую сессию)
 raw: <prompt>                  # Обойти pdistill для одного сообщения
 ```
 
@@ -241,6 +242,12 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update              # А�
 python3 ~/.claude/skills/pdistill/scripts/distill.py --update --check      # Проверить наличие новой версии
 python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # Справка
 ```
+
+| Где видна статистика | CLI |
+|---|---|
+| Строка состояния (`--statusline on`) | Claude Code, Antigravity (agy), Qwen CLI |
+| Последняя строка каждого ответа или `/pdistill stats` | Codex CLI, Gemini CLI, OpenCode, JCode, другие (без настраиваемой строки состояния) |
+
 
 ### Настольные и веб-приложения
 

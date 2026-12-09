@@ -224,7 +224,8 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill auto | manual        # Zwischen automatischem Hintergrundmodus und nur /pdistill wechseln
 /pdistill stats | log          # Gesamte + tägliche/wöchentliche/monatliche Einsparungen oder Verlauf anzeigen
 /pdistill reset               # Statistik und Verlauf löschen (Backup bleibt)
-/pdistill statusline on|off   # Statusleiste in Claude Code ein- oder ausblenden
+/pdistill statusline on|off   # Statusleiste in Claude Code, agy, Qwen CLI ein- oder ausblenden
+/pdistill hook on|off         # Jeden nicht-englischen Prompt automatisch destillieren und zählen (nur Claude Code; neue Sitzung öffnen)
 raw: <prompt>                  # pdistill für eine einzelne Nachricht umgehen
 ```
 
@@ -241,6 +242,12 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update              # Ski
 python3 ~/.claude/skills/pdistill/scripts/distill.py --update --check      # Auf neuere Version prüfen
 python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # Hilfe
 ```
+
+| Wo die Statistik erscheint | CLI |
+|---|---|
+| Statusleiste (`--statusline on`) | Claude Code, Antigravity (agy), Qwen CLI |
+| Letzte Zeile jeder Antwort oder `/pdistill stats` | Codex CLI, Gemini CLI, OpenCode, JCode, weitere (keine benutzerdefinierte Statuszeile) |
+
 
 ### Desktop- und Web-Apps
 

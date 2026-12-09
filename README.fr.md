@@ -224,7 +224,8 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill auto | manual        # Basculer entre le mode auto en arrière-plan et /pdistill seul
 /pdistill stats | log          # Voir les économies totales + par jour/semaine/mois, ou l'historique
 /pdistill reset               # Effacer stats et historique (sauvegarde conservée)
-/pdistill statusline on|off   # Afficher ou masquer la barre d'état dans Claude Code
+/pdistill statusline on|off   # Afficher ou masquer la barre d'état dans Claude Code, agy, Qwen CLI
+/pdistill hook on|off         # Distiller et compter automatiquement chaque prompt non anglais (Claude Code uniquement ; ouvrir une nouvelle session)
 raw: <prompt>                  # Contourner pdistill pour un seul message
 ```
 
@@ -241,6 +242,12 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update              # Mis
 python3 ~/.claude/skills/pdistill/scripts/distill.py --update --check      # Vérifier si une version plus récente existe
 python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # Aide
 ```
+
+| Où voir les statistiques | CLI |
+|---|---|
+| Barre d'état (`--statusline on`) | Claude Code, Antigravity (agy), Qwen CLI |
+| Dernière ligne de chaque réponse ou `/pdistill stats` | Codex CLI, Gemini CLI, OpenCode, JCode, autres (pas de ligne d'état personnalisable) |
+
 
 ### Applications de bureau et web
 

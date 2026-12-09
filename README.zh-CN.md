@@ -224,7 +224,8 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill auto | manual        # 在后台自动模式与仅 /pdistill 之间切换
 /pdistill stats | log          # 查看总体 + 每日/每周/每月节省量或历史记录
 /pdistill reset               # 清除统计和历史（保留备份）
-/pdistill statusline on|off   # 在 Claude Code 中显示或隐藏状态栏
+/pdistill statusline on|off   # 在 Claude Code, agy, Qwen CLI 中显示或隐藏状态栏
+/pdistill hook on|off         # 自动压缩并统计每条非英文提示 (仅 Claude Code；请新开会话)
 raw: <prompt>                  # 单条消息跳过 pdistill
 ```
 
@@ -241,6 +242,12 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update              # 自
 python3 ~/.claude/skills/pdistill/scripts/distill.py --update --check      # 检查是否有新版本
 python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # 帮助
 ```
+
+| 统计显示位置 | CLI |
+|---|---|
+| 状态栏 (`--statusline on`) | Claude Code, Antigravity (agy), Qwen CLI |
+| 每条回复的最后一行，或 `/pdistill stats` | Codex CLI, Gemini CLI, OpenCode, JCode, 其他 (不支持自定义状态栏) |
+
 
 ### 桌面与网页应用
 

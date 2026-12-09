@@ -224,7 +224,8 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill auto | manual        # バックグラウンド自動モードと /pdistill 限定を切り替え
 /pdistill stats | log          # 全体 + 日別/週別/月別の削減量または履歴を表示
 /pdistill reset               # 統計と履歴を消去（バックアップを保存）
-/pdistill statusline on|off   # Claude Code のステータスバーを表示/非表示
+/pdistill statusline on|off   # Claude Code, agy, Qwen CLI のステータスバーを表示/非表示
+/pdistill hook on|off         # 英語以外のプロンプトを自動で圧縮・集計 (Claude Code のみ。新しいセッションを開く)
 raw: <prompt>                  # 1 件のメッセージだけ pdistill を回避
 ```
 
@@ -241,6 +242,12 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update              # ス
 python3 ~/.claude/skills/pdistill/scripts/distill.py --update --check      # 新しいバージョンを確認
 python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # ヘルプ
 ```
+
+| 統計の表示場所 | CLI |
+|---|---|
+| ステータスバー (`--statusline on`) | Claude Code, Antigravity (agy), Qwen CLI |
+| 各返信の最終行、または `/pdistill stats` | Codex CLI, Gemini CLI, OpenCode, JCode, その他 (カスタムステータスライン非対応) |
+
 
 ### デスクトップアプリと Web アプリ
 

@@ -93,6 +93,42 @@ class DistillTests(unittest.TestCase):
         with open(path, encoding="utf-8") as f:
             self.assertIn("statusLine", json.load(f))
 
+    def test_statusline_covers_agy_and_qwen_only_when_installed(self):
+        agy = os.path.expanduser("~/.gemini/antigravity-cli/settings.json")
+        qwen = os.path.expanduser("~/.qwen/settings.json")
+        self.mod.toggle_statusline(True)
+        self.assertFalse(os.path.exists(agy) or os.path.exists(qwen))
+        os.makedirs(os.path.dirname(agy))
+        os.makedirs(os.path.dirname(qwen))
+        with open(qwen, "w", encoding="utf-8") as f:
+            json.dump({"ui": {"theme": "x"}}, f)
+        self.mod.toggle_statusline(True)
+        with open(agy, encoding="utf-8") as f:
+            self.assertIn("distill.py --statusline", json.load(f)["statusLine"]["command"])
+        with open(qwen, encoding="utf-8") as f:
+            ui = json.load(f)["ui"]
+        self.assertEqual(ui["theme"], "x")
+        self.assertIn("distill.py --statusline", ui["statusLine"]["command"])
+        self.mod.toggle_statusline(False)
+        with open(qwen, encoding="utf-8") as f:
+            self.assertEqual(json.load(f), {"ui": {"theme": "x"}})
+
+    def test_hook_on_off_keeps_other_hooks(self):
+        path = os.path.expanduser("~/.claude/settings.json")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        mine = {"hooks": [{"type": "command", "command": "echo mine"}]}
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"hooks": {"UserPromptSubmit": [mine]}}, f)
+        self.mod.toggle_hook(True)
+        self.mod.toggle_hook(True)  # second call must not add a duplicate
+        with open(path, encoding="utf-8") as f:
+            groups = json.load(f)["hooks"]["UserPromptSubmit"]
+        self.assertEqual(len(groups), 2)
+        self.assertIn("prompt_hook.py", groups[1]["hooks"][0]["command"])
+        self.mod.toggle_hook(False)
+        with open(path, encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["hooks"]["UserPromptSubmit"], [mine])
+
     def test_concurrent_record_stats_keeps_every_update(self):
         n = 30
         with ProcessPoolExecutor(max_workers=6) as ex:

@@ -21,7 +21,7 @@ try:
 except ImportError:
     fcntl = None
 
-PDISTILL_VERSION = "1.13.8"
+PDISTILL_VERSION = "1.14.0"
 PDISTILL_DIR = os.path.expanduser("~/.pdistill")
 CONFIG_PATH = os.path.join(PDISTILL_DIR, "config.json")
 STATS_PATH = os.path.join(PDISTILL_DIR, "stats.json")
@@ -648,20 +648,16 @@ def show_statusline():
     if s.get("count", 0) == 0 and s.get("output_count", 0) == 0:
         print("pdistill ready")
         return
-    saved = s.get("total_saved_tokens", 0) + s.get("output_saved_tokens", 0)
-    saved_str = f"{saved / 1000:.1f}k" if saved >= 1000 else str(saved)
     entries = load_history_entries()
     daily, _, _ = aggregate_periods(entries)
-    today_saved = daily.get(datetime.now().strftime("%Y-%m-%d"), {}).get("saved", 0)
+    today_runs = daily.get(datetime.now().strftime("%Y-%m-%d"), {}).get("count", 0)
     raw, out = s.get("total_raw_tokens", 0), s.get("total_distilled_tokens", 0)
+    runs = f"{today_runs} prompt today | {s.get('count', 0)} total"
     if out > raw > 0:
         # the saved counter clamps at 0, so show the real net growth instead of a misleading "0 saved"
-        print(f"pdistill {s.get('count', 0)} runs: {raw}->{out} tokens (+{round((out / raw - 1) * 100)}%)")
+        print(f"pdistill +{round((out / raw - 1) * 100)}% ({raw}->{out} tokens) | {runs}")
         return
-    print(f"pdistill -{s.get('saved_pct', 0)}% ({saved_str} saved | today: {today_saved})")
-
-
-STATUSLINE_CMD = "python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline"
+    print(f"pdistill saved {s.get('saved_pct', 0)}% ({raw}->{out} tokens) | {runs}")
 
 
 def reset_stats():
@@ -679,8 +675,65 @@ def reset_stats():
     print(f"Stats and history cleared (config kept). Backup: {backup}")
 
 
-def toggle_statusline(turn_on):
-    """Add or remove the pdistill status bar in Claude Code's settings.json. Never touches someone else's status line."""
+# (label, settings file, key path, skill dirs). Claude Code is always handled; the others only when their config folder exists.
+STATUSLINE_TARGETS = [
+    ("Claude Code", "~/.claude/settings.json", ("statusLine",), ["~/.claude/skills/pdistill"]),
+    ("agy", "~/.gemini/antigravity-cli/settings.json", ("statusLine",), ["~/.gemini/config/skills/pdistill", "~/.agents/skills/pdistill"]),
+    ("Qwen CLI", "~/.qwen/settings.json", ("ui", "statusLine"), ["~/.qwen/skills/pdistill"]),
+]
+
+
+def _statusline_cmd(skill_dirs):
+    for d in skill_dirs:
+        script = os.path.join(os.path.expanduser(d), "scripts", "distill.py")
+        if os.path.exists(script):
+            return f"python3 {script} --statusline"
+    return f"python3 {os.path.abspath(__file__)} --statusline"
+
+
+def _toggle_statusline_one(label, path, keys, skill_dirs, turn_on):
+    """Add or remove our status line in one tool's settings.json. Never touches someone else's. Returns False on failure."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            settings = json.load(f)
+    except FileNotFoundError:
+        settings = {}
+    except (OSError, ValueError):
+        print(f"{label}: cannot read {path}; fix it first. Nothing changed.", file=sys.stderr)
+        return False
+    parent = settings
+    for k in keys[:-1]:
+        parent = parent.get(k) if isinstance(parent.get(k), dict) else {}
+    current = parent.get(keys[-1])
+    ours = isinstance(current, dict) and "distill.py --statusline" in str(current.get("command", ""))
+    if turn_on and ours:
+        print(f"{label}: status bar is already on.")
+        return True
+    if not turn_on and not current:
+        print(f"{label}: status bar is already off.")
+        return True
+    if current and not ours:
+        print(f"{label}: another status line is set in {path}; pdistill leaves it alone.", file=sys.stderr)
+        return False
+    if os.path.exists(path):
+        shutil.copy2(path, path + ".bak-pdistill")
+    node = settings
+    for k in keys[:-1]:
+        node = node.setdefault(k, {})
+    if turn_on:
+        node[keys[-1]] = {"type": "command", "command": _statusline_cmd(skill_dirs)}
+    else:
+        del node[keys[-1]]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(settings, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    print(f"{label}: status bar {'on' if turn_on else 'off'}. Restart the CLI to see it. Backup: {os.path.basename(path)}.bak-pdistill")
+    return True
+
+
+def toggle_hook(turn_on):
+    """Add or remove the pdistill UserPromptSubmit hook in Claude Code's settings.json; other hooks stay untouched."""
     path = os.path.expanduser("~/.claude/settings.json")
     try:
         with open(path, encoding="utf-8") as f:
@@ -690,28 +743,36 @@ def toggle_statusline(turn_on):
     except (OSError, ValueError):
         print(f"Cannot read {path}; fix it first. Nothing changed.", file=sys.stderr)
         sys.exit(1)
-    current = settings.get("statusLine")
-    ours = isinstance(current, dict) and "distill.py --statusline" in str(current.get("command", ""))
-    if turn_on and ours:
-        print("Status bar is already on.")
+    groups = settings.setdefault("hooks", {}).setdefault("UserPromptSubmit", [])
+    has = lambda g: any("prompt_hook.py" in h.get("command", "") for h in g.get("hooks", []))
+    if turn_on == any(has(g) for g in groups):
+        print("Hook is already " + ("on." if turn_on else "off."))
         return
-    if not turn_on and not current:
-        print("Status bar is already off.")
-        return
-    if current and not ours:
-        print("Another status line is set in settings.json; pdistill leaves it alone.", file=sys.stderr)
-        sys.exit(1)
     if os.path.exists(path):
         shutil.copy2(path, path + ".bak-pdistill")
     if turn_on:
-        settings["statusLine"] = {"type": "command", "command": STATUSLINE_CMD}
+        script = os.path.join(os.path.dirname(_statusline_cmd(STATUSLINE_TARGETS[0][3]).split()[1]), "prompt_hook.py")
+        groups.append({"hooks": [{"type": "command", "command": f"python3 {script}", "timeout": 60}]})
     else:
-        del settings["statusLine"]
+        groups[:] = [g for g in groups if not has(g)]
+        if not groups:
+            del settings["hooks"]["UserPromptSubmit"]
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(settings, f, indent=2, ensure_ascii=False)
         f.write("\n")
-    print("Status bar " + ("on" if turn_on else "off") + ". Restart Claude Code to see it. Backup: settings.json.bak-pdistill")
+    print("Hook " + ("on" if turn_on else "off") + ". Open a new Claude Code session to apply. Backup: settings.json.bak-pdistill")
+
+
+def toggle_statusline(turn_on):
+    ok = True
+    for i, (label, path, keys, dirs) in enumerate(STATUSLINE_TARGETS):
+        path = os.path.expanduser(path)
+        if i and not os.path.isdir(os.path.dirname(path)):
+            continue
+        ok = _toggle_statusline_one(label, path, keys, dirs, turn_on) and ok
+    if not ok:
+        sys.exit(1)
 
 
 def show_help():
@@ -724,7 +785,7 @@ def show_help():
         "  distill.py --output-level <L0|L1|L2|L3>    Set output verbosity independently from input level\n"
         "  distill.py --output-lang <code>            Set output translation target language (auto|th|zh|ja|ko|...)\n"
         "  distill.py --provider <name>               Override backend provider\n"
-        "  distill.py --statusline [on|off]           Print the status bar line, or add/remove it in Claude Code settings\n"
+        "  distill.py --statusline [on|off]           Print the status bar line, or add/remove it in Claude Code, agy and Qwen CLI settings\n"
         "  distill.py --reset                         Clear stats and history (backup kept, config untouched)\n"
         "  distill.py --dry-run                       Print meta prompt without calling any LLM or logging stats\n"
         "  distill.py --force                         Do not skip short English-only prompts\n"
@@ -733,6 +794,7 @@ def show_help():
         "  distill.py -s | --stats [daily|weekly|monthly] [--json]\n"
         "                                             Show cumulative + daily/weekly/monthly savings\n"
         "  distill.py -log | --log                    Show recent distill history\n"
+        "  distill.py --hook [on|off]                 Auto-distill non-English prompts and count stats on every prompt (Claude Code hook)\n"
         "  distill.py --statusline                    Compact 1-line status bar output\n"
         "  distill.py -h | --help                     Show this help message\n"
         f"\nSupported Cloud & Local Providers: claude, agy, gemini-cli, qwen-cli, dsh-cli, vertex, vertexai, cloudflare, workers-ai, {providers}"
@@ -1187,6 +1249,9 @@ def main():
         return
     if args and args[0] == "--reset":
         reset_stats()
+        return
+    if args and args[0] == "--hook" and len(args) > 1 and args[1] in ("on", "off"):
+        toggle_hook(args[1] == "on")
         return
     if args and args[0] == "--statusline" and len(args) > 1 and args[1] in ("on", "off"):
         toggle_statusline(args[1] == "on")

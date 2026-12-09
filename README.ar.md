@@ -278,7 +278,8 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill auto | manual        # التبديل بين الوضع التلقائي في الخلفية ووضع /pdistill فقط
 /pdistill stats | log          # عرض التوفير الإجمالي + اليومي/الأسبوعي/الشهري أو السجل
 /pdistill reset               # مسح الإحصاءات والسجل (تُحفظ نسخة احتياطية)
-/pdistill statusline on|off   # إظهار شريط الحالة في Claude Code أو إخفاؤه
+/pdistill statusline on|off   # إظهار شريط الحالة في Claude Code, agy, Qwen CLI أو إخفاؤه
+/pdistill hook on|off         # اختزال وإحصاء كل موجّه غير إنجليزي تلقائيًا (Claude Code فقط؛ افتح جلسة جديدة)
 raw: <prompt>                  # تجاوز pdistill لرسالة واحدة
 ```
 
@@ -300,6 +301,12 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update              # ت�
 python3 ~/.claude/skills/pdistill/scripts/distill.py --update --check      # التحقق من وجود إصدار أحدث
 python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # المساعدة
 ```
+
+| مكان عرض الإحصاءات | CLI |
+|---|---|
+| شريط الحالة (`--statusline on`) | Claude Code, Antigravity (agy), Qwen CLI |
+| السطر الأخير من كل رد أو `/pdistill stats` | Codex CLI, Gemini CLI, OpenCode, JCode, أخرى (بلا شريط حالة مخصص) |
+
 
 <div dir="rtl">
 

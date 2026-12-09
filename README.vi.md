@@ -224,7 +224,8 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill auto | manual        # Chuyển giữa chế độ auto chạy nền và chỉ chạy khi gọi /pdistill
 /pdistill stats | log          # Xem tổng tiết kiệm + theo ngày/tuần/tháng hoặc lịch sử
 /pdistill reset               # Xóa thống kê và lịch sử (có bản sao lưu)
-/pdistill statusline on|off   # Hiện hoặc ẩn thanh trạng thái trong Claude Code
+/pdistill statusline on|off   # Hiện hoặc ẩn thanh trạng thái trong Claude Code, agy, Qwen CLI
+/pdistill hook on|off         # Tự động rút gọn và đếm mọi prompt không phải tiếng Anh (chỉ Claude Code; mở phiên mới)
 raw: <prompt>                  # Bỏ qua pdistill cho một tin nhắn
 ```
 
@@ -241,6 +242,12 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --update              # T�
 python3 ~/.claude/skills/pdistill/scripts/distill.py --update --check      # Kiểm tra phiên bản mới hơn
 python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # Trợ giúp
 ```
+
+| Nơi xem thống kê | CLI |
+|---|---|
+| Thanh trạng thái (`--statusline on`) | Claude Code, Antigravity (agy), Qwen CLI |
+| Dòng cuối của mỗi câu trả lời hoặc `/pdistill stats` | Codex CLI, Gemini CLI, OpenCode, JCode, khác (không hỗ trợ status line tùy chỉnh) |
+
 
 ### Ứng dụng desktop và web
 
