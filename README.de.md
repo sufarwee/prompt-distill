@@ -182,8 +182,8 @@ Die Antwortlänge wird getrennt von der Eingabestufe eingestellt: `/pdistill out
 | Anbieter | `provider` in der Konfiguration | Standard-Lite-Modell | Authentifizierung / Umgebungsvariable |
 | :--- | :--- | :--- | :--- |
 | **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | Kostenlos über `agy` CLI |
-| **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` or `GOOGLE_API_KEY` |
-| **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` or `VERTEX_API_KEY` |
+| **Google AI Studio** | `google` / `aistudio` | `gemini-3.5-flash-lite` | `GEMINI_API_KEY` or `GOOGLE_API_KEY` |
+| **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-3.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` or `VERTEX_API_KEY` |
 | **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (+ optional `CLOUDFLARE_GATEWAY_ID`) |
 | **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | Keine (`LOCAL_LLM_BASE` optional) |
 | **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen-turbo` | `DASHSCOPE_API_KEY` |

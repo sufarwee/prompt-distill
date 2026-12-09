@@ -182,8 +182,8 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 | 提供商 | `provider` 配置值 | 默认轻量模型 | 认证 / 环境变量 |
 | :--- | :--- | :--- | :--- |
 | **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | 通过 `agy` CLI 免费 |
-| **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` 或 `GOOGLE_API_KEY` |
-| **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` 或 `VERTEX_API_KEY` |
+| **Google AI Studio** | `google` / `aistudio` | `gemini-3.5-flash-lite` | `GEMINI_API_KEY` 或 `GOOGLE_API_KEY` |
+| **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-3.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` 或 `VERTEX_API_KEY` |
 | **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`（+ 可选 `CLOUDFLARE_GATEWAY_ID`） |
 | **Local LLM (Ollama / LM Studio)** | `local` / `ollama` / `lmstudio` | `qwen2.5:7b` | 无（`LOCAL_LLM_BASE` 可选） |
 | **Alibaba Cloud (DashScope CN)** | `alibaba` / `dashscope` | `qwen-turbo` | `DASHSCOPE_API_KEY` |

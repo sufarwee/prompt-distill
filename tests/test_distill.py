@@ -178,6 +178,10 @@ class DistillTests(unittest.TestCase):
         self.assertEqual(res_out.returncode, 0, msg=res_out.stderr)
         self.assertEqual(res_out.stdout.strip(), "Already translated check")
 
+    def test_retired_gemini_model_in_old_config_is_replaced(self):
+        got = self.mod._str_cfg({"google_translate_model": "gemini-2.5-flash-lite"}, "google_translate_model", "")
+        self.assertEqual(got, "gemini-3.5-flash-lite")
+
     def test_agy_sends_prompt_on_stdin_and_reads_result_event(self):
         captured = {}
 
@@ -205,7 +209,7 @@ class DistillTests(unittest.TestCase):
         with patch("subprocess.run", side_effect=fake_run), patch("shutil.which", return_value="/usr/bin/fake"):
             self.mod.invoke_lite_model({"gemini_translate_model": "flash-lite"}, "SECRET_PROMPT", "gemini-cli")
             self.assertIn("-m", captured["cmd"])
-            self.assertIn("gemini-2.5-flash-lite", captured["cmd"])
+            self.assertIn("gemini-3.5-flash-lite", captured["cmd"])
             self.assertNotIn("SECRET_PROMPT", " ".join(captured["cmd"]))
             self.assertEqual(captured["input"], "SECRET_PROMPT")
             self.assertEqual(captured["env"]["PDISTILL_SUBPROCESS"], "1")

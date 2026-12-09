@@ -21,7 +21,7 @@ try:
 except ImportError:
     fcntl = None
 
-PDISTILL_VERSION = "1.13.6"
+PDISTILL_VERSION = "1.13.7"
 PDISTILL_DIR = os.path.expanduser("~/.pdistill")
 CONFIG_PATH = os.path.join(PDISTILL_DIR, "config.json")
 STATS_PATH = os.path.join(PDISTILL_DIR, "stats.json")
@@ -138,14 +138,14 @@ PROVIDER_PRESETS = {
         "api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
         "api_key_env": "GEMINI_API_KEY",
         "model_key": "google_translate_model",
-        "default_model": "gemini-2.5-flash-lite",
+        "default_model": "gemini-3.5-flash-lite",
     },
     "aistudio": {
         "label": "Google AI Studio (Gemini)",
         "api_base": "https://generativelanguage.googleapis.com/v1beta/openai",
         "api_key_env": "GEMINI_API_KEY",
         "model_key": "google_translate_model",
-        "default_model": "gemini-2.5-flash-lite",
+        "default_model": "gemini-3.5-flash-lite",
     },
     "local": {
         "label": "Local LLM (Ollama / LM Studio / vLLM)",
@@ -673,7 +673,9 @@ def show_help():
 
 def _str_cfg(cfg, key, default):
     val = cfg.get(key)
-    return val.strip() if isinstance(val, str) and val.strip() else default
+    val = val.strip() if isinstance(val, str) and val.strip() else default
+    # Google retired 2.5-flash-lite; configs written by earlier installs still name it
+    return val.replace("gemini-2.5-flash-lite", "gemini-3.5-flash-lite")
 
 
 def load_config():
@@ -845,9 +847,9 @@ def invoke_lite_model(cfg, prompt, provider_override=None):
         raise RuntimeError(res.stderr.strip() or f"Failed to invoke agy ({model}).")
 
     if provider == "gemini-cli":
-        model = _str_cfg(cfg, "translate_model", "") or _str_cfg(cfg, "gemini_translate_model", "gemini-2.5-flash-lite")
+        model = _str_cfg(cfg, "translate_model", "") or _str_cfg(cfg, "gemini_translate_model", "gemini-3.5-flash-lite")
         if model == "flash-lite":
-            model = "gemini-2.5-flash-lite"
+            model = "gemini-3.5-flash-lite"
         gem_bin = shutil.which("gemini") or "gemini"
         res = _run_cli([gem_bin, "-m", model, "-p", ""], f"gemini CLI ({model})", stdin_text=prompt)
         if res.returncode == 0 and res.stdout.strip():
@@ -959,7 +961,7 @@ def invoke_lite_model(cfg, prompt, provider_override=None):
         model = (
             os.environ.get("PDISTILL_MODEL")
             or _str_cfg(cfg, "translate_model", "")
-            or _str_cfg(cfg, "vertex_translate_model", "google/gemini-2.5-flash-lite")
+            or _str_cfg(cfg, "vertex_translate_model", "google/gemini-3.5-flash-lite")
         )
         return call_openai_compat(api_base, api_key, model, prompt), model
 
