@@ -206,7 +206,8 @@ svg.mark{display:inline-block;width:.95em;height:1.34em;vertical-align:-.28em;ma
   <svg id="side" viewBox="-260 -170 520 340" role="img" aria-label="Haiku distills the prompt, Opus plans, Sonnet builds"></svg>
   <div>
     <h2>Your cheapest model is sitting idle.</h2>
-    <p>With <code>/model opusplan</code>, Opus plans and Sonnet builds. Haiku is cheap and idle, so pdistill hands it the translating. It runs as a separate process: no <code>/model</code> switch, and your session keeps its prompt cache. Gemini, Qwen and other tools have a small model too, and the idea is the same.</p>
+    <p><code>/model opusplan</code> is the shortcut: Opus plans, Sonnet builds. Haiku sits idle and costs little, so pdistill gives it the translating.</p>
+    <p style="margin-top:14px">For harder work you can pick a model yourself, such as <code>/model Fable</code> or <code>/model Opus</code>. pdistill runs as a separate process, so it never changes your <code>/model</code> and your session keeps its prompt cache. Gemini, Qwen and other tools have a small model too, and the idea is the same.</p>
     <p style="margin-top:14px"><b>Why that matters:</b> a prompt cache belongs to one model. Switch to a cheaper model mid-session and it starts cold, so the whole context is paid for again.</p>
     <p class="note">Cache lifetime, 5 minutes or 1 hour, is set by your tool and plan. pdistill does not change it; a long pause still expires the cache.</p>
   </div>

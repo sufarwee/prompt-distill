@@ -207,7 +207,8 @@ svg.mark{display:inline-block;width:.95em;height:1.34em;vertical-align:-.28em;ma
   <svg id="side" viewBox="-260 -170 520 340" role="img" aria-label="Haiku distills the prompt, Opus plans, Sonnet builds"></svg>
   <div>
     <h2>โมเดลที่ถูกที่สุดกำลังว่างอยู่</h2>
-    <p>เมื่อใช้ <code>/model opusplan</code>Opus เป็นคนคิด Sonnet เป็นคนทำ ส่วน Haiku ว่างและราคาถูก pdistill จึงให้ทำหน้าที่แปล โดยรันเป็นโปรเซสแยก ไม่สลับ <code>/model</code> และ session ยังใช้ prompt cache เดิมได้ Gemini, Qwen และเครื่องมืออื่นก็มีโมเดลเล็กเช่นกัน หลักการเดียวกัน</p>
+    <p><code>/model opusplan</code> คือคำสั่งลัด ให้ Opus เป็นคนคิด Sonnet เป็นคนทำ ส่วน Haiku ว่างและราคาถูก pdistill จึงให้ Haiku ทำหน้าที่แปล</p>
+    <p style="margin-top:14px">ถ้าเป็นงานที่ยากขึ้น เลือกโมเดลเองก็ได้ เช่น <code>/model Fable</code> หรือ <code>/model Opus</code>. pdistill รันเป็นโปรเซสแยก จึงไม่เปลี่ยน <code>/model</code> ของคุณ และ session ยังใช้ prompt cache เดิมได้ Gemini, Qwen และเครื่องมืออื่นก็มีโมเดลเล็กเช่นกัน หลักการเดียวกัน</p>
     <p style="margin-top:14px"><b>ทำไมถึงสำคัญ:</b> prompt cache ผูกกับโมเดลเดียว ถ้าสลับไปโมเดลถูกกว่ากลางคัน cache จะเริ่มใหม่ และต้องจ่ายค่า context ทั้งก้อนอีกครั้ง</p>
     <p class="note">อายุ cache 5 นาทีหรือ 1 ชั่วโมงกำหนดโดยเครื่องมือและแพ็กเกจของคุณ pdistill ไม่ได้เปลี่ยนค่านี้ ถ้าหยุดนาน cache ก็หมดอายุตามปกติ</p>
   </div>
