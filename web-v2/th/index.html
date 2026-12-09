@@ -46,6 +46,8 @@ a:hover{text-decoration-color:var(--y)}
 a,button,.tab,.table tr,.flags li{transition:color .2s ease,background-color .2s ease,border-color .2s ease,text-decoration-color .2s ease,transform .2s ease,box-shadow .2s ease}
 button:hover,.copy:hover{transform:translateY(-1px)}button:active{transform:none}
 .hero>div:first-child{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}.hero svg{animation:rise .9s .1s cubic-bezier(.2,.7,.2,1) both}
+html.js .rv{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}html.js .rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){html.js .rv{opacity:1;transform:none;transition:none}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 @media(prefers-reduced-motion:reduce){.hero>div:first-child,.hero svg{animation:none}}
 
@@ -406,5 +408,6 @@ copy.onclick=async()=>{
   setTimeout(()=>copy.textContent="คัดลอก",1600);
 };
 </script>
+<script>document.documentElement.classList.add("js");(()=>{const o=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");o.unobserve(x.target)}}),{threshold:.12});document.querySelectorAll("section .wrap > *, .shots > *").forEach(e=>{e.classList.add("rv");o.observe(e)})})()</script>
 </body>
 </html>
