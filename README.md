@@ -13,6 +13,7 @@
 
 `pdistill` turns a prompt in Thai, Chinese, Japanese, Arabic, Russian, or long-winded English into a structured technical spec, using a small model on the side.
 
+- **Cuts filler words:** greetings, politeness, and repetition are dropped (level `L1` and up). Requirements, file paths, and error details stay.
 - **Fewer tokens:** about 40–75% shorter prompts and, with output translation on, 45–65% less primary-model output. *These are estimates. In chat auto mode the main model still receives your original message and loads the skill.*
 - **No model switching:** it never runs `/model`, so your prompt cache survives.
 - **Works with:** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Windows), GLM, Kimi, and Trae.
@@ -78,6 +79,12 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 
 ---
 
+## Architecture & Workflow
+
+![PromptDistill Workflow](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-workflow.svg)
+
+![Claude Code opusplan & Alibaba Cloud Examples](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-claude-examples.svg)
+
 ## Screenshots
 
 <table>
@@ -97,12 +104,6 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 <td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp" alt="/pdistill in DeepSeek Harness" width="100%"></a><br><sub>DeepSeek Harness</sub></td>
 </tr>
 </table>
-
-## Architecture & Workflow
-
-![PromptDistill Workflow](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-workflow.svg)
-
-![Claude Code opusplan & Alibaba Cloud Examples](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-claude-examples.svg)
 
 ## Preview (Claude Code & Antigravity `agy` CLI)
 
@@ -281,7 +282,7 @@ Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$
 
 ## ภาษาไทย (สรุป)
 
-พิมพ์ภาษาไทยได้ตามปกติ `pdistill` ใช้โมเดลเล็กแปลและย่อเป็นสเปกภาษาอังกฤษสั้นๆ ให้โมเดลหลัก โดยไม่สลับโมเดลที่คุณใช้อยู่ เลือกระดับการย่อได้ `L0–L3`
+พิมพ์ภาษาไทยได้ตามปกติ `pdistill` ใช้โมเดลเล็กแปลและย่อเป็นสเปกภาษาอังกฤษสั้นๆ ให้โมเดลหลัก โดยไม่สลับโมเดลที่คุณใช้อยู่ เลือกระดับการย่อได้ `L0–L3` ตั้งแต่ `L1` ขึ้นไปจะตัดคำสร้อยและคำฟุ่มเฟือยออก โดยเก็บความต้องการ พาธไฟล์ และรายละเอียด error ไว้
 
 **ติดตั้งด่วน** (เลือกอย่างใดอย่างหนึ่ง)
 

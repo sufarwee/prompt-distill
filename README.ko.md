@@ -75,6 +75,12 @@ npx prompt-distill-skill --provider=agy      # 크로스 브랜드 무료 Gemini
 
 ---
 
+## 아키텍처 & 실전 예시
+
+![PromptDistill Workflow](docs/assets/pdistill-workflow.svg)
+
+![Claude Code opusplan & Alibaba Cloud Examples](docs/assets/pdistill-claude-examples.svg)
+
 ## Screenshots
 
 <table>
@@ -94,12 +100,6 @@ npx prompt-distill-skill --provider=agy      # 크로스 브랜드 무료 Gemini
 <td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp" alt="/pdistill in DeepSeek Harness" width="100%"></a><br><sub>DeepSeek Harness</sub></td>
 </tr>
 </table>
-
-## 아키텍처 & 실전 예시
-
-![PromptDistill Workflow](docs/assets/pdistill-workflow.svg)
-
-![Claude Code opusplan & Alibaba Cloud Examples](docs/assets/pdistill-claude-examples.svg)
 
 ## 미리보기 (Claude Code & Antigravity `agy` CLI)
 

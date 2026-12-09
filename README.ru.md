@@ -75,6 +75,12 @@ npx prompt-distill-skill --provider=agy      # Использовать бесп
 
 ---
 
+## Архитектура и реальные примеры
+
+![PromptDistill Workflow](docs/assets/pdistill-workflow.svg)
+
+![Claude Code opusplan & Alibaba Cloud Examples](docs/assets/pdistill-claude-examples.svg)
+
 ## Screenshots
 
 <table>
@@ -94,12 +100,6 @@ npx prompt-distill-skill --provider=agy      # Использовать бесп
 <td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp" alt="/pdistill in DeepSeek Harness" width="100%"></a><br><sub>DeepSeek Harness</sub></td>
 </tr>
 </table>
-
-## Архитектура и реальные примеры
-
-![PromptDistill Workflow](docs/assets/pdistill-workflow.svg)
-
-![Claude Code opusplan & Alibaba Cloud Examples](docs/assets/pdistill-claude-examples.svg)
 
 ## Предпросмотр (Claude Code и Antigravity `agy` CLI)
 

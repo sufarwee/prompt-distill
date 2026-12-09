@@ -75,6 +75,12 @@ npx prompt-distill-skill --provider=agy      # Kostenloses Gemini flash-lite üb
 
 ---
 
+## Architektur & Praxisbeispiele
+
+![PromptDistill Workflow](docs/assets/pdistill-workflow.svg)
+
+![Claude Code opusplan & Alibaba Cloud Examples](docs/assets/pdistill-claude-examples.svg)
+
 ## Screenshots
 
 <table>
@@ -94,12 +100,6 @@ npx prompt-distill-skill --provider=agy      # Kostenloses Gemini flash-lite üb
 <td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp" alt="/pdistill in DeepSeek Harness" width="100%"></a><br><sub>DeepSeek Harness</sub></td>
 </tr>
 </table>
-
-## Architektur & Praxisbeispiele
-
-![PromptDistill Workflow](docs/assets/pdistill-workflow.svg)
-
-![Claude Code opusplan & Alibaba Cloud Examples](docs/assets/pdistill-claude-examples.svg)
 
 ## Vorschau (Claude Code & Antigravity `agy` CLI)
 
