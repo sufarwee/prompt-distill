@@ -123,7 +123,7 @@ TH = {
     "People, tools, AI": "คน เครื่องมือ AI",
     "Read them again and they are people, tools and AI. None of them lights a fire alone; together they let it grow.": "มองอีกครั้ง สามพลังนั้นคือคน เครื่องมือ และ AI ไม่มีใครจุดไฟได้ลำพัง แต่เมื่อรวมกัน ไฟก็โตขึ้นได้",
     "I made pdistill to back developers all over the world, most of all the ones just starting out, whether in a startup or working alone. If one person, somewhere, gets their work done a little easier, I am glad.": "ผมทำ pdistill เพื่อสนับสนุน dev ทั่วโลก โดยเฉพาะคนที่เพิ่งเริ่มต้น ไม่ว่าจะอยู่ในสตาร์ตอัปหรือทำงานคนเดียว ถ้ามีใครสักคนที่ไหนสักแห่งทำงานได้ง่ายขึ้นนิดหนึ่ง ผมก็ดีใจแล้ว",
-    "Run it, press Enter, then 1, then 1. It asks for your level and your backend; the choices are saved in one file that every tool shares, so it is ready in all of them. Reading the docs once first helps.": "รันคำสั่ง แล้วกด Enter, 1, 1 ระบบจะถามระดับและ backend ค่าที่เลือกถูกเก็บในไฟล์เดียวที่ทุกเครื่องมือใช้ร่วมกัน จึงพร้อมใช้ในทุก tool แนะนำให้อ่านเอกสารทำความเข้าใจก่อนสักรอบ",
+    "Run it, press Enter, 1, 1. One shared settings file, ready in every tool.": "รันคำสั่ง กด Enter, 1, 1 ไฟล์ตั้งค่าไฟล์เดียว ใช้ได้ทุก tool",
     "Read the interview": "อ่านบทสัมภาษณ์",
     "Say it your way. Keep tokens lean.": "พูดแบบที่คุณพูด ให้ token กระชับ",
     "Language": "ภาษา",
