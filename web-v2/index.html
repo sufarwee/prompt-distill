@@ -74,7 +74,7 @@ button:hover{color:var(--ink)}
 .tabs button{padding:14px 22px;font:600 17px var(--mono);border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs button[aria-selected=true]{color:var(--y);border-color:var(--y)}
 .line{display:flex;gap:14px;align-items:center;padding:22px 20px;min-height:92px}
-.line code{flex:1;min-width:0;white-space:nowrap;overflow-x:auto;scrollbar-width:none;font:600 clamp(16px,2vw,21px)/1.5 var(--mono)}.line code.long{font-size:clamp(13px,1.45vw,15.5px)}.line code.xl{white-space:normal;overflow-wrap:anywhere;font-size:13px}.line code::-webkit-scrollbar{display:none}.howto{margin:16px 0 0;font-size:14.5px;line-height:1.6;max-width:600px}
+.line code{flex:1;min-width:0;white-space:nowrap;overflow-x:auto;scrollbar-width:none;font:600 clamp(16px,2vw,21px)/1.5 var(--mono)}.line code.long{font-size:clamp(13px,1.45vw,15.5px)}.line code.xl{white-space:normal;overflow-wrap:anywhere;font-size:13px}.line code::-webkit-scrollbar{display:none}.statusfig{margin:28px 0 0;max-width:900px}.term{background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden}.term .bar{display:flex;gap:7px;padding:12px 14px;border-bottom:1px solid var(--line)}.term .bar i{width:11px;height:11px;border-radius:50%;background:#2a2a2e}.term pre{background:none;border:0;border-radius:0;padding:20px 22px;font-size:clamp(11px,1.5vw,15px);overflow-x:auto;white-space:pre}.term .d{color:var(--dim)}.term .y{color:var(--y)}.term b{color:var(--ink);font-weight:600}.statusfig figcaption{margin-top:10px;font-size:14px;color:var(--dim)}.howto{margin:16px 0 0;font-size:14.5px;line-height:1.6;max-width:600px}
 .line button{flex:none;background:var(--y);color:#000;border-radius:999px;padding:9px 18px;font:700 15px var(--disp)}
 section{padding:96px 0;border-top:1px solid var(--line)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
@@ -233,6 +233,20 @@ svg.mark{display:inline-block;width:.95em;height:1.34em;vertical-align:-.28em;ma
   <ul class="tools"><li>Claude Code CLI</li><li>Antigravity CLI and app</li><li>Gemini CLI</li><li>OpenCode CLI and app</li><li>Codex CLI and app</li><li>JCode CLI</li><li>Qwen CLI</li><li>DeepSeek Harness app and CLI</li><li>GLM CLI</li><li>Kimi CLI</li><li>Trae</li></ul>
 </div></section>
 
+<section id="status"><div class="wrap">
+  <h2>Your savings, always on screen</h2>
+  <p>The status line shows what pdistill has saved, under every prompt. It costs no tokens: it only reads a small local stats file.</p>
+  <figure class="statusfig"><div class="term" role="img" aria-label="A black terminal. The status line reads: pdistill saved 52 percent, 1589 to 758 tokens, 20 prompts today, 137 total."><div class="bar"><i></i><i></i><i></i></div><pre><span class="d">&gt; fix the promo code on checkout</span>
+<span class="y">⚡ pdistill [L1] █████░░░░░ 52% saved this prompt (~1589→758 tokens)</span>
+
+<span class="d">─────────────────────────────────────────────────────────</span>
+<b>pdistill saved 52% (1589→758 tokens) | 20 prompt today | 137 total</b></pre></div><figcaption>Example. The numbers are illustrative.</figcaption></figure>
+  <ul class="apps">
+    <li><b>Status line</b> Claude Code, Antigravity (agy) and Qwen CLI. Turn it on with <code>/pdistill statusline on</code>.</li>
+    <li><b>Last line of the reply</b> Codex, Gemini CLI, OpenCode, JCode and the rest, which have no custom status line. <code>/pdistill stats</code> shows the totals anywhere.</li>
+  </ul>
+</div></section>
+
 <section id="apps" class="joined"><div class="wrap">
   <h2>No terminal? Use it in the app</h2>
   <ul class="apps">
@@ -275,6 +289,7 @@ svg.mark{display:inline-block;width:.95em;height:1.34em;vertical-align:-.28em;ma
     <pre style="margin-top:22px">export DASHSCOPE_API_KEY="sk-..."
 /pdistill provider alibaba</pre>
     <p class="note">Keys stay in environment variables. They are not written to the config file.</p>
+    <p class="note">Where your prompt goes: to the one small model you choose, and nowhere else. With Ollama or LM Studio it never leaves your computer. Stats and a 60-character preview of each prompt stay in <code>~/.pdistill</code>.</p>
     <p class="note">Smallest default models: <code>qwen3.8-flash</code> on Alibaba, <code>glm-4.7-flash</code> on Zhipu. You can set any other model ID.</p>
   </div>
   <div class="table"><table>
@@ -290,19 +305,6 @@ svg.mark{display:inline-block;width:.95em;height:1.34em;vertical-align:-.28em;ma
       <tr><td>Any OpenAI-compatible endpoint</td><td><code>openai-compat</code></td></tr>
     </tbody>
   </table></div>
-</div></section>
-
-<section id="privacy"><div class="wrap split">
-  <div>
-    <h2>Where your prompt goes</h2>
-    <p>pdistill sends your prompt to one small model, the one you choose, and nowhere else. It runs on your machine as a short Python script with no packages to install.</p>
-  </div>
-  <ul class="apps">
-    <li><b>Your CLI's own model</b> The prompt goes to the same company that already sees your session.</li>
-    <li><b>An API provider</b> It goes to that provider only. Keys stay in environment variables, never in the config file.</li>
-    <li><b>A local model</b> With Ollama or LM Studio it never leaves your computer.</li>
-    <li><b>History on your machine</b> Stats and a short preview of each prompt, about 60 characters, are kept in <code>~/.pdistill</code>.</li>
-  </ul>
 </div></section>
 
 <section><div class="wrap split">
