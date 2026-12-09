@@ -70,7 +70,7 @@ pip install prompt-distill && pdistill-install
 ```bash
 npx prompt-distill-skill --manual                                            # /pdistill 指定時のみ実行
 npx prompt-distill-skill --output-translate                                  # Add-on: カスタム出力翻訳を有効化
-npx prompt-distill-skill --provider=agy                                      # Add-on: 他社の無料 Gemini flash-lite を使用 (agy CLI)
+npx prompt-distill-skill --provider=agy                                      # Add-on: 他社の無料 Gemini 4 Hydrogen を使用 (agy CLI)
 npx prompt-distill-skill --installed-only                                    # 検出された CLI/アプリにのみインストール
 npx prompt-distill-skill --doctor                                            # インストール状態・権限・競合を確認
 npx prompt-distill-skill --uninstall [--purge]                               # スキルと自動ルールをきれいに削除
@@ -110,7 +110,7 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 ### Claude Code (`/model opusplan` + `haiku` sub-process)
 ![Claude Code pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/claude-code-preview.webp)
 
-### Antigravity (`agy` CLI + `flash-lite` & `-s` stats)
+### Antigravity (`agy` CLI + `gemini-4-hydrogen-low` & `-s` stats)
 ![Antigravity agy CLI pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/agy-cli-preview.webp)
 
 ---
@@ -147,10 +147,10 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 | 使用ツール | 小型モデル |
 | :--- | :--- |
 | Claude Code | `haiku` (`claude -p --model haiku`) |
-| Antigravity | `flash-lite`（フォールバックは `flash`） |
+| Antigravity | `gemini-4-hydrogen-low`（フォールバックは `gemini-4-hydrogen-medium`） |
 | OpenCode, Codex, Qwen, DeepSeek Harness, Trae, Kimi, Gemini CLI, JCode, GLM | `auto-lite` またはお使いのクラウドプロバイダー |
 
-Haiku のクォータを節約するには、初回インストール時、`--provider=agy`、または `/pdistill provider agy` で、`agy` CLI 経由の Gemini `flash-lite` を選択します。
+Haiku のクォータを節約するには、初回インストール時、`--provider=agy`、または `/pdistill provider agy` で、`agy` CLI 経由の Gemini 4 Hydrogen を選択します。
 
 実行のたびに削減量が表示されます。
 
@@ -181,7 +181,7 @@ Haiku のクォータを節約するには、初回インストール時、`--pr
 
 | プロバイダー | `provider` 設定値 | デフォルト軽量モデル | 認証 / 環境変数 |
 | :--- | :--- | :--- | :--- |
-| **Antigravity (`agy` CLI)** | `agy` | `flash-lite` | `agy` CLI 経由で無料 |
+| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | `agy` CLI 経由で無料 |
 | **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` または `GOOGLE_API_KEY` |
 | **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` または `VERTEX_API_KEY` |
 | **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`（+ 任意で `CLOUDFLARE_GATEWAY_ID`） |

@@ -70,7 +70,7 @@ pip install prompt-distill && pdistill-install
 ```bash
 npx prompt-distill-skill --manual                                            # Запуск только по /pdistill
 npx prompt-distill-skill --output-translate                                  # Дополнение: включить настраиваемый перевод ответов
-npx prompt-distill-skill --provider=agy                                      # Дополнение: бесплатный Gemini flash-lite другого вендора (agy CLI)
+npx prompt-distill-skill --provider=agy                                      # Дополнение: бесплатный Gemini 4 Hydrogen другого вендора (agy CLI)
 npx prompt-distill-skill --installed-only                                    # Установить только для обнаруженных CLI/приложений
 npx prompt-distill-skill --doctor                                            # Проверить установку, права и конфликты
 npx prompt-distill-skill --uninstall [--purge]                               # Чисто удалить навыки и авто-правила
@@ -110,7 +110,7 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 ### Claude Code (`/model opusplan` + подпроцесс `haiku`)
 ![Claude Code pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/claude-code-preview.webp)
 
-### Antigravity (`agy` CLI + `flash-lite` и статистика `-s`)
+### Antigravity (`agy` CLI + `gemini-4-hydrogen-low` и статистика `-s`)
 ![Antigravity agy CLI pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/agy-cli-preview.webp)
 
 ---
@@ -147,10 +147,10 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 | Что вы используете | Малая модель |
 | :--- | :--- |
 | Claude Code | `haiku` (`claude -p --model haiku`) |
-| Antigravity | `flash-lite`, резервный вариант — `flash` |
+| Antigravity | `gemini-4-hydrogen-low`, резервный вариант — `gemini-4-hydrogen-medium` |
 | OpenCode, Codex, Qwen, DeepSeek Harness, Trae, Kimi, Gemini CLI, JCode, GLM | `auto-lite` или ваш облачный провайдер |
 
-Чтобы сберечь квоту Haiku, выберите Gemini `flash-lite` через `agy` CLI при первой установке, с помощью `--provider=agy` или `/pdistill provider agy`.
+Чтобы сберечь квоту Haiku, выберите Gemini 4 Hydrogen через `agy` CLI при первой установке, с помощью `--provider=agy` или `/pdistill provider agy`.
 
 Каждый запуск показывает, сколько удалось сэкономить:
 
@@ -181,7 +181,7 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 
 | Провайдер | `provider` в конфиге | Lite-модель по умолчанию | Авторизация / переменная окружения |
 | :--- | :--- | :--- | :--- |
-| **Antigravity (`agy` CLI)** | `agy` | `flash-lite` | Бесплатно через `agy` CLI |
+| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | Бесплатно через `agy` CLI |
 | **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` или `GOOGLE_API_KEY` |
 | **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` или `VERTEX_API_KEY` |
 | **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (+ необязательно `CLOUDFLARE_GATEWAY_ID`) |

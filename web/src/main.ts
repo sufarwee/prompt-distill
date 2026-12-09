@@ -45,7 +45,7 @@ const I18N_COPY: Record<LangKey, Record<string, string>> = {
     flowTitle1: 'Cache-safe sub-process',
     flowTitle2: 'for /model opusplan & agy',
     flowLead:
-      'Switching models mid-session invalidates Prompt Cache. pdistill delegates translation to haiku (or flash-lite) in an isolated sub-process so Opus and Sonnet stay untouched.',
+      'Switching models mid-session invalidates Prompt Cache. pdistill delegates translation to haiku (or gemini-4-hydrogen-low) in an isolated sub-process so Opus and Sonnet stay untouched.',
     hubTitle1: 'One config across CLIs',
     hubTitle2: 'and Mac / PC chat apps',
     hubLead:
@@ -62,7 +62,7 @@ const I18N_COPY: Record<LangKey, Record<string, string>> = {
     flowTitle1: 'แปลผ่าน Sub-Process แยกต่างหาก',
     flowTitle2: 'คง /model opusplan และ Cache ไว้ครบ',
     flowLead:
-      'การสลับโมเดลใน session จะทำให้ Prompt Cache หลุด pdistill จึงเรียก haiku (หรือ flash-lite) มาแปลให้ก่อน แล้วส่งต่อให้ Opus วางแผนและ Sonnet เขียนโค้ดตามเดิม',
+      'การสลับโมเดลใน session จะทำให้ Prompt Cache หลุด pdistill จึงเรียก haiku (หรือ gemini-4-hydrogen-low) มาแปลให้ก่อน แล้วส่งต่อให้ Opus วางแผนและ Sonnet เขียนโค้ดตามเดิม',
     hubTitle1: 'ตั้งค่าเดียวเชื่อมต่อครบทุก CLI',
     hubTitle2: 'และแอปบน Mac / PC / Web',
     hubLead:
@@ -75,10 +75,10 @@ const I18N_COPY: Record<LangKey, Record<string, string>> = {
     heroTitle1: 'وفّر التوكن في كل أمر برمجي',
     heroTitle2: 'دون تبديل النموذج الرئيسي',
     heroSubtitle:
-      'ترجمة وضغط الأوامر غير الإنجليزية تلقائياً إلى إنجليزية تقنية عبر عملية فرعية خفيفة (haiku / flash-lite) مع الحفاظ على Prompt Cache.',
+      'ترجمة وضغط الأوامر غير الإنجليزية تلقائياً إلى إنجليزية تقنية عبر عملية فرعية خفيفة (haiku / gemini-4-hydrogen-low) مع الحفاظ على Prompt Cache.',
     flowTitle1: 'عملية فرعية معزولة',
     flowTitle2: 'للحفاظ على /model opusplan',
-    flowLead: 'تتم الترجمة عبر haiku أو flash-lite دون المساس بجلسة Opus و Sonnet الأساسية.',
+    flowLead: 'تتم الترجمة عبر haiku أو gemini-4-hydrogen-low دون المساس بجلسة Opus و Sonnet الأساسية.',
     hubTitle1: 'إعداد واحد لجميع أدوات CLI',
     hubTitle2: 'وتطبيقات Mac و PC',
     hubLead: 'يعمل مع Claude Code و agy CLI و OpenCode وتطبيقات Gemini و Claude و ChatGPT.',
@@ -90,10 +90,10 @@ const I18N_COPY: Record<LangKey, Record<string, string>> = {
     heroTitle1: 'Her istemde token tasarrufu',
     heroTitle2: 'ana modeli değiştirmeden',
     heroSubtitle:
-      'İngilizce dışındaki istemleri izole haiku veya flash-lite alt süreciyle otomatik olarak teknik İngilizceye çevirip sıkıştırır.',
+      'İngilizce dışındaki istemleri izole haiku veya gemini-4-hydrogen-low alt süreciyle otomatik olarak teknik İngilizceye çevirip sıkıştırır.',
     flowTitle1: 'Cache dostu alt süreç',
     flowTitle2: '/model opusplan ve agy için',
-    flowLead: 'Çeviri haiku veya flash-lite alt sürecinde yapılır; Opus ve Sonnet oturumu korunur.',
+    flowLead: 'Çeviri haiku veya gemini-4-hydrogen-low alt sürecinde yapılır; Opus ve Sonnet oturumu korunur.',
     hubTitle1: 'Tek yapılandırma ile tüm CLI',
     hubTitle2: 've Mac / PC uygulamaları',
     hubLead: 'Claude Code, agy CLI, OpenCode, Codex, Qwen ve Gemini, Claude, ChatGPT uygulamalarıyla çalışır.',
@@ -105,10 +105,10 @@ const I18N_COPY: Record<LangKey, Record<string, string>> = {
     heroTitle1: 'Экономьте токены в каждом запросе',
     heroTitle2: 'не переключая основную модель',
     heroSubtitle:
-      'Автоматический перевод и сжатие промптов на технический английский через изолированный подпроцесс (haiku / flash-lite).',
+      'Автоматический перевод и сжатие промптов на технический английский через изолированный подпроцесс (haiku / gemini-4-hydrogen-low).',
     flowTitle1: 'Изолированный подпроцесс',
     flowTitle2: 'для /model opusplan и agy',
-    flowLead: 'Перевод выполняется в haiku или flash-lite без сброса кэша основной сессии Opus и Sonnet.',
+    flowLead: 'Перевод выполняется в haiku или gemini-4-hydrogen-low без сброса кэша основной сессии Opus и Sonnet.',
     hubTitle1: 'Единый конфиг для CLI',
     hubTitle2: 'и приложений Mac / PC',
     hubLead: 'Работает с Claude Code, agy CLI, OpenCode, Codex, Qwen и Gemini, Claude, ChatGPT.',
@@ -120,10 +120,10 @@ const I18N_COPY: Record<LangKey, Record<string, string>> = {
     heroTitle1: 'Tokens bei jedem Prompt sparen',
     heroTitle2: 'ohne Modellwechsel',
     heroSubtitle:
-      'Übersetzt und komprimiert nicht-englische Prompts automatisch über einen isolierten Subprozess (haiku / flash-lite).',
+      'Übersetzt und komprimiert nicht-englische Prompts automatisch über einen isolierten Subprozess (haiku / gemini-4-hydrogen-low).',
     flowTitle1: 'Cache-sicherer Subprozess',
     flowTitle2: 'für /model opusplan & agy',
-    flowLead: 'Übersetzung läuft isoliert in haiku oder flash-lite; Opus und Sonnet bleiben unberührt.',
+    flowLead: 'Übersetzung läuft isoliert in haiku oder gemini-4-hydrogen-low; Opus und Sonnet bleiben unberührt.',
     hubTitle1: 'Eine Konfiguration für CLIs',
     hubTitle2: 'und Mac / PC Desktop-Apps',
     hubLead: 'Verbindet Claude Code, agy CLI, OpenCode, Codex, Qwen sowie Gemini, Claude und ChatGPT.',
@@ -135,10 +135,10 @@ const I18N_COPY: Record<LangKey, Record<string, string>> = {
     heroTitle1: 'Économisez des tokens à chaque prompt',
     heroTitle2: 'sans changer de modèle',
     heroSubtitle:
-      'Traduit et compresse automatiquement vos prompts en anglais technique via un sous-processus isolé (haiku / flash-lite).',
+      'Traduit et compresse automatiquement vos prompts en anglais technique via un sous-processus isolé (haiku / gemini-4-hydrogen-low).',
     flowTitle1: 'Sous-processus isolé',
     flowTitle2: 'pour /model opusplan et agy',
-    flowLead: 'La traduction passe par haiku ou flash-lite sans invalider le cache Opus et Sonnet.',
+    flowLead: 'La traduction passe par haiku ou gemini-4-hydrogen-low sans invalider le cache Opus et Sonnet.',
     hubTitle1: 'Une config pour tous les CLI',
     hubTitle2: 'et apps Mac / PC',
     hubLead: 'Compatible avec Claude Code, agy CLI, OpenCode, Codex, Qwen, Gemini, Claude et ChatGPT.',
@@ -150,10 +150,10 @@ const I18N_COPY: Record<LangKey, Record<string, string>> = {
     heroTitle1: 'Tiết kiệm token trên mọi prompt',
     heroTitle2: 'không cần đổi model chính',
     heroSubtitle:
-      'Tự động dịch và nén prompt sang tiếng Anh kỹ thuật qua tiến trình phụ (haiku / flash-lite), giữ nguyên Prompt Cache.',
+      'Tự động dịch và nén prompt sang tiếng Anh kỹ thuật qua tiến trình phụ (haiku / gemini-4-hydrogen-low), giữ nguyên Prompt Cache.',
     flowTitle1: 'Tiến trình phụ tách biệt',
     flowTitle2: 'cho /model opusplan & agy',
-    flowLead: 'Dịch qua haiku hoặc flash-lite mà không làm mất cache của phiên Opus và Sonnet.',
+    flowLead: 'Dịch qua haiku hoặc gemini-4-hydrogen-low mà không làm mất cache của phiên Opus và Sonnet.',
     hubTitle1: 'Một cấu hình cho các CLI',
     hubTitle2: 'và ứng dụng Mac / PC',
     hubLead: 'Kết nối Claude Code, agy CLI, OpenCode, Codex, Qwen cùng Gemini, Claude và ChatGPT.',
@@ -165,10 +165,10 @@ const I18N_COPY: Record<LangKey, Record<string, string>> = {
     heroTitle1: '每次提示词都节省 Token',
     heroTitle2: '无需切换主模型',
     heroSubtitle:
-      '通过隔离的轻量子进程（haiku / flash-lite）自动将非英语提示词翻译并压缩为技术英语，完整保留 Prompt Cache。',
+      '通过隔离的轻量子进程（haiku / gemini-4-hydrogen-low）自动将非英语提示词翻译并压缩为技术英语，完整保留 Prompt Cache。',
     flowTitle1: '隔离轻量子进程',
     flowTitle2: '保护 /model opusplan 缓存',
-    flowLead: '由 haiku 或 flash-lite 独立完成翻译压缩，不影响 Opus 与 Sonnet 主会话缓存。',
+    flowLead: '由 haiku 或 gemini-4-hydrogen-low 独立完成翻译压缩，不影响 Opus 与 Sonnet 主会话缓存。',
     hubTitle1: '一套配置连接终端 CLI',
     hubTitle2: '与 Mac / PC 桌面应用',
     hubLead: '支持 Claude Code、agy CLI、OpenCode、Codex、Qwen 以及 Gemini、Claude、ChatGPT 应用。',
@@ -180,10 +180,10 @@ const I18N_COPY: Record<LangKey, Record<string, string>> = {
     heroTitle1: 'Jimat token pada setiap prompt',
     heroTitle2: 'tanpa menukar model',
     heroSubtitle:
-      'Terjemah dan mampatkan prompt bukan bahasa Inggeris secara automatik melalui sub-proses ringan (haiku / flash-lite).',
+      'Terjemah dan mampatkan prompt bukan bahasa Inggeris secara automatik melalui sub-proses ringan (haiku / gemini-4-hydrogen-low).',
     flowTitle1: 'Sub-proses kalis cache',
     flowTitle2: 'untuk /model opusplan & agy',
-    flowLead: 'Terjemahan dijalankan dalam haiku atau flash-lite tanpa mengganggu sesi Opus dan Sonnet.',
+    flowLead: 'Terjemahan dijalankan dalam haiku atau gemini-4-hydrogen-low tanpa mengganggu sesi Opus dan Sonnet.',
     hubTitle1: 'Satu konfigurasi untuk CLI',
     hubTitle2: 'dan aplikasi Mac / PC',
     hubLead: 'Menyokong Claude Code, agy CLI, OpenCode, Codex, Qwen serta aplikasi Gemini, Claude dan ChatGPT.',
@@ -201,8 +201,8 @@ const TERMINAL_PREVIEWS = {
   },
   agy: {
     src: './assets/agy-cli-preview.png',
-    alt: 'Antigravity agy CLI terminal running pdistill with flash-lite and -s cumulative token savings stats',
-    caption: 'Real session: Antigravity (agy CLI) using flash-lite & distill.py -s stats',
+    alt: 'Antigravity agy CLI terminal running pdistill with gemini-4-hydrogen-low and -s cumulative token savings stats',
+    caption: 'Real session: Antigravity (agy CLI) using gemini-4-hydrogen-low & distill.py -s stats',
   },
 };
 

@@ -21,7 +21,7 @@ try:
 except ImportError:
     fcntl = None
 
-PDISTILL_VERSION = "1.13.5"
+PDISTILL_VERSION = "1.13.6"
 PDISTILL_DIR = os.path.expanduser("~/.pdistill")
 CONFIG_PATH = os.path.join(PDISTILL_DIR, "config.json")
 STATS_PATH = os.path.join(PDISTILL_DIR, "stats.json")
@@ -804,28 +804,44 @@ def _run_cli(cmd, label, stdin_text=None):
     return res
 
 
+# agy 1.5 dropped these short names; existing configs still use them
+AGY_MODEL_ALIASES = {"flash-lite": "gemini-4-hydrogen-low", "flash": "gemini-4-hydrogen-medium"}
+
+
+def _run_agy(agy_bin, model, prompt):
+    """Return (process, reply). stream-json keeps the prompt on stdin; `agy -p` only takes it as an argument."""
+    res = _run_cli(
+        [agy_bin, "--model", AGY_MODEL_ALIASES.get(model, model), "--disable-slash-commands",
+         "--input-format", "stream-json", "--output-format", "stream-json"],
+        f"agy ({model})",
+        stdin_text=json.dumps({"event": "user", "message": {"role": "user", "content": prompt}}) + "\n",
+    )
+    for line in res.stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event, dict) and event.get("event") == "result":
+            result = event.get("result") or {}
+            if result.get("status") == "SUCCESS":
+                return res, (result.get("response") or "").strip()
+    return res, ""
+
+
 def invoke_lite_model(cfg, prompt, provider_override=None):
     provider = resolve_backend(cfg, provider_override)
 
     if provider == "agy":
-        model = _str_cfg(cfg, "translate_model", "") or _str_cfg(cfg, "agy_translate_model", "flash-lite")
+        model = _str_cfg(cfg, "translate_model", "") or _str_cfg(cfg, "agy_translate_model", "gemini-4-hydrogen-low")
         agy_bin = shutil.which("agy") or "agy"
-        res = _run_cli(
-            [agy_bin, "-p", "--model", model, "--disable-slash-commands"],
-            f"agy ({model})",
-            stdin_text=prompt,
-        )
-        if res.returncode == 0 and res.stdout.strip():
-            return res.stdout.strip(), f"agy/{model}"
-        fallback = _str_cfg(cfg, "agy_fallback_model", "flash")
+        res, text = _run_agy(agy_bin, model, prompt)
+        if text:
+            return text, f"agy/{model}"
+        fallback = _str_cfg(cfg, "agy_fallback_model", "gemini-4-hydrogen-medium")
         if fallback and fallback != model:
-            res_fb = _run_cli(
-                [agy_bin, "-p", "--model", fallback, "--disable-slash-commands"],
-                f"agy ({fallback})",
-                stdin_text=prompt,
-            )
-            if res_fb.returncode == 0 and res_fb.stdout.strip():
-                return res_fb.stdout.strip(), f"agy/{fallback}"
+            res_fb, text = _run_agy(agy_bin, fallback, prompt)
+            if text:
+                return text, f"agy/{fallback}"
         raise RuntimeError(res.stderr.strip() or f"Failed to invoke agy ({model}).")
 
     if provider == "gemini-cli":

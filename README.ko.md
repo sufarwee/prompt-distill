@@ -70,7 +70,7 @@ pip install prompt-distill && pdistill-install
 ```bash
 npx prompt-distill-skill --manual                                            # /pdistill 입력 시에만 실행
 npx prompt-distill-skill --output-translate                                  # 추가 기능: 맞춤 출력 번역 활성화
-npx prompt-distill-skill --provider=agy                                      # 추가 기능: 타사 무료 Gemini flash-lite (agy CLI)
+npx prompt-distill-skill --provider=agy                                      # 추가 기능: 타사 무료 Gemini 4 Hydrogen (agy CLI)
 npx prompt-distill-skill --installed-only                                    # 감지된 CLI/앱에만 설치
 npx prompt-distill-skill --doctor                                            # 설치, 권한, 충돌 점검
 npx prompt-distill-skill --uninstall [--purge]                               # 스킬과 자동 규칙을 깔끔하게 제거
@@ -110,7 +110,7 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 ### Claude Code (`/model opusplan` + `haiku` 서브프로세스)
 ![Claude Code pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/claude-code-preview.webp)
 
-### Antigravity (`agy` CLI + `flash-lite` 및 `-s` 통계)
+### Antigravity (`agy` CLI + `gemini-4-hydrogen-low` 및 `-s` 통계)
 ![Antigravity agy CLI pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/agy-cli-preview.webp)
 
 ---
@@ -147,10 +147,10 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 | 사용 도구 | 소형 모델 |
 | :--- | :--- |
 | Claude Code | `haiku` (`claude -p --model haiku`) |
-| Antigravity | `flash-lite`, 실패 시 `flash`로 대체 |
+| Antigravity | `gemini-4-hydrogen-low`, 실패 시 `gemini-4-hydrogen-medium`로 대체 |
 | OpenCode, Codex, Qwen, DeepSeek Harness, Trae, Kimi, Gemini CLI, JCode, GLM | `auto-lite` 또는 사용 중인 클라우드 프로바이더 |
 
-Haiku 할당량을 아끼려면 `agy` CLI를 통한 Gemini `flash-lite`를 선택하세요. 최초 설치 때, `--provider=agy` 옵션으로, 또는 `/pdistill provider agy`로 지정할 수 있습니다.
+Haiku 할당량을 아끼려면 `agy` CLI를 통한 Gemini 4 Hydrogen를 선택하세요. 최초 설치 때, `--provider=agy` 옵션으로, 또는 `/pdistill provider agy`로 지정할 수 있습니다.
 
 실행할 때마다 절감량이 표시됩니다.
 
@@ -181,7 +181,7 @@ Haiku 할당량을 아끼려면 `agy` CLI를 통한 Gemini `flash-lite`를 선�
 
 | 프로바이더 | 설정 `provider` | 기본 경량 모델 | 인증 / 환경 변수 |
 | :--- | :--- | :--- | :--- |
-| **Antigravity (`agy` CLI)** | `agy` | `flash-lite` | `agy` CLI로 무료 |
+| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | `agy` CLI로 무료 |
 | **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` 또는 `GOOGLE_API_KEY` |
 | **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` 또는 `VERTEX_API_KEY` |
 | **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (+ 선택 사항 `CLOUDFLARE_GATEWAY_ID`) |

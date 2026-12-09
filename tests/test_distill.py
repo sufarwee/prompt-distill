@@ -178,6 +178,21 @@ class DistillTests(unittest.TestCase):
         self.assertEqual(res_out.returncode, 0, msg=res_out.stderr)
         self.assertEqual(res_out.stdout.strip(), "Already translated check")
 
+    def test_agy_sends_prompt_on_stdin_and_reads_result_event(self):
+        captured = {}
+
+        def fake_run(cmd, input=None, **kwargs):
+            captured.update(cmd=cmd, input=input)
+            out = '{"event":"init"}\n{"event":"result","result":{"status":"SUCCESS","response":"done\\n"}}\n'
+            return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr="")
+
+        with patch("subprocess.run", side_effect=fake_run), patch("shutil.which", return_value="/usr/bin/fake"):
+            text, label = self.mod.invoke_lite_model({}, "SECRET_PROMPT", "agy")
+        self.assertEqual((text, label), ("done", "agy/gemini-4-hydrogen-low"))
+        self.assertIn("gemini-4-hydrogen-low", captured["cmd"])
+        self.assertNotIn("SECRET_PROMPT", " ".join(captured["cmd"]))
+        self.assertIn("SECRET_PROMPT", captured["input"])
+
     def test_cli_backends_pass_prompt_via_stdin_and_model_flag(self):
         captured = {}
 
@@ -196,11 +211,6 @@ class DistillTests(unittest.TestCase):
             self.assertEqual(captured["env"]["PDISTILL_SUBPROCESS"], "1")
 
             self.mod.invoke_lite_model({}, "SECRET_PROMPT", "claude")
-            self.assertIn("--disable-slash-commands", captured["cmd"])
-            self.assertNotIn("SECRET_PROMPT", " ".join(captured["cmd"]))
-            self.assertEqual(captured["input"], "SECRET_PROMPT")
-
-            self.mod.invoke_lite_model({}, "SECRET_PROMPT", "agy")
             self.assertIn("--disable-slash-commands", captured["cmd"])
             self.assertNotIn("SECRET_PROMPT", " ".join(captured["cmd"]))
             self.assertEqual(captured["input"], "SECRET_PROMPT")

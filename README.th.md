@@ -70,7 +70,7 @@ pip install prompt-distill && pdistill-install
 ```bash
 npx prompt-distill-skill --manual                                            # ทำงานเฉพาะเมื่อพิมพ์ /pdistill
 npx prompt-distill-skill --output-translate                                  # Add-on: เปิดการแปลคำตอบแบบกำหนดเอง
-npx prompt-distill-skill --provider=agy                                      # Add-on: ใช้ Gemini flash-lite ฟรีข้ามค่าย (agy CLI)
+npx prompt-distill-skill --provider=agy                                      # Add-on: ใช้ Gemini 4 Hydrogen ฟรีข้ามค่าย (agy CLI)
 npx prompt-distill-skill --installed-only                                    # ติดตั้งเฉพาะ CLI/แอปที่ตรวจพบ
 npx prompt-distill-skill --doctor                                            # ตรวจการติดตั้ง สิทธิ์ไฟล์ และการชนกัน
 npx prompt-distill-skill --uninstall [--purge]                               # ถอน skill และกฎ auto อย่างสะอาด
@@ -110,7 +110,7 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 ### Claude Code (`/model opusplan` + `haiku` sub-process)
 ![Claude Code pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/claude-code-preview.webp)
 
-### Antigravity (`agy` CLI + `flash-lite` & `-s` stats)
+### Antigravity (`agy` CLI + `gemini-4-hydrogen-low` & `-s` stats)
 ![Antigravity agy CLI pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/agy-cli-preview.webp)
 
 ---
@@ -147,10 +147,10 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 | คุณใช้ | โมเดลเล็ก |
 | :--- | :--- |
 | Claude Code | `haiku` (`claude -p --model haiku`) |
-| Antigravity | `flash-lite` และสำรองด้วย `flash` |
+| Antigravity | `gemini-4-hydrogen-low` และสำรองด้วย `gemini-4-hydrogen-medium` |
 | OpenCode, Codex, Qwen, DeepSeek Harness, Trae, Kimi, Gemini CLI, JCode, GLM | `auto-lite` หรือผู้ให้บริการ cloud ของคุณ |
 
-หากต้องการประหยัดโควตา Haiku ให้เลือก Gemini `flash-lite` ผ่าน `agy` CLI ตอนติดตั้งครั้งแรก ด้วย `--provider=agy` หรือด้วย `/pdistill provider agy`
+หากต้องการประหยัดโควตา Haiku ให้เลือก Gemini 4 Hydrogen ผ่าน `agy` CLI ตอนติดตั้งครั้งแรก ด้วย `--provider=agy` หรือด้วย `/pdistill provider agy`
 
 ทุกครั้งที่รันจะแสดงยอดที่ประหยัดได้:
 
@@ -181,7 +181,7 @@ output token ของโมเดลเรือธงแพงกว่า inp
 
 | ผู้ให้บริการ | ค่า `provider` | โมเดลเล็กเริ่มต้น | การยืนยันตัวตน / Env Var |
 | :--- | :--- | :--- | :--- |
-| **Antigravity (`agy` CLI)** | `agy` | `flash-lite` | ฟรีผ่าน `agy` CLI |
+| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | ฟรีผ่าน `agy` CLI |
 | **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` หรือ `GOOGLE_API_KEY` |
 | **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` หรือ `VERTEX_API_KEY` |
 | **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (+ `CLOUDFLARE_GATEWAY_ID` ไม่บังคับ) |

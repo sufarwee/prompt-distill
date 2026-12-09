@@ -83,7 +83,7 @@ const FLOW_SLIDES: FlowSlide[] = [
   {
     id: 'agy',
     tabLabel: 'Antigravity (agy CLI)',
-    subModel: 'flash-lite (flash fallback)',
+    subModel: 'gemini-4-hydrogen-low (medium fallback)',
     subDetail: 'Translates & compresses to EN',
     sessionTitle: 'Antigravity Main Session',
     cacheLabel: 'Session Context Intact',

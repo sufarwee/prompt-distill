@@ -70,7 +70,7 @@ pip install prompt-distill && pdistill-install
 ```bash
 npx prompt-distill-skill --manual                                            # Chỉ chạy khi gọi /pdistill
 npx prompt-distill-skill --output-translate                                  # Add-on: bật dịch đầu ra tùy chỉnh
-npx prompt-distill-skill --provider=agy                                      # Add-on: Gemini flash-lite miễn phí khác hãng (agy CLI)
+npx prompt-distill-skill --provider=agy                                      # Add-on: Gemini 4 Hydrogen miễn phí khác hãng (agy CLI)
 npx prompt-distill-skill --installed-only                                    # Chỉ cài cho CLI/Ứng dụng được phát hiện
 npx prompt-distill-skill --doctor                                            # Kiểm tra cài đặt, quyền và xung đột
 npx prompt-distill-skill --uninstall [--purge]                               # Gỡ sạch skill và auto-rule
@@ -110,7 +110,7 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 ### Claude Code (`/model opusplan` + sub-process `haiku`)
 ![Claude Code pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/claude-code-preview.webp)
 
-### Antigravity (`agy` CLI + `flash-lite` & thống kê `-s`)
+### Antigravity (`agy` CLI + `gemini-4-hydrogen-low` & thống kê `-s`)
 ![Antigravity agy CLI pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/agy-cli-preview.webp)
 
 ---
@@ -147,10 +147,10 @@ Văn bản tiếng Thái và CJK có thể tốn token gấp 2–3× so với ti
 | Bạn dùng | Model nhỏ |
 | :--- | :--- |
 | Claude Code | `haiku` (`claude -p --model haiku`) |
-| Antigravity | `flash-lite`, dự phòng sang `flash` |
+| Antigravity | `gemini-4-hydrogen-low`, dự phòng sang `gemini-4-hydrogen-medium` |
 | OpenCode, Codex, Qwen, DeepSeek Harness, Trae, Kimi, Gemini CLI, JCode, GLM | `auto-lite` hoặc nhà cung cấp cloud của bạn |
 
-Để tiết kiệm hạn mức Haiku, hãy chọn Gemini `flash-lite` qua `agy` CLI khi cài lần đầu, bằng `--provider=agy`, hoặc bằng `/pdistill provider agy`.
+Để tiết kiệm hạn mức Haiku, hãy chọn Gemini 4 Hydrogen qua `agy` CLI khi cài lần đầu, bằng `--provider=agy`, hoặc bằng `/pdistill provider agy`.
 
 Mỗi lần chạy đều hiển thị lượng đã tiết kiệm:
 
@@ -181,7 +181,7 @@ Khi tắt (mặc định), model chính trả lời bằng ngôn ngữ của b�
 
 | Nhà cung cấp | `provider` trong cấu hình | Model lite mặc định | Xác thực / Biến môi trường |
 | :--- | :--- | :--- | :--- |
-| **Antigravity (`agy` CLI)** | `agy` | `flash-lite` | Miễn phí qua `agy` CLI |
+| **Antigravity (`agy` CLI)** | `agy` | `gemini-4-hydrogen-low` | Miễn phí qua `agy` CLI |
 | **Google AI Studio** | `google` / `aistudio` | `gemini-2.5-flash-lite` | `GEMINI_API_KEY` hoặc `GOOGLE_API_KEY` |
 | **Google Cloud Vertex AI** | `vertex` / `vertexai` | `google/gemini-2.5-flash-lite` | `GOOGLE_CLOUD_PROJECT` + `gcloud auth` hoặc `VERTEX_API_KEY` |
 | **Cloudflare Workers AI** | `cloudflare` / `workers-ai` | `@cf/meta/llama-3.1-8b-instruct` | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (+ `CLOUDFLARE_GATEWAY_ID` tùy chọn) |
