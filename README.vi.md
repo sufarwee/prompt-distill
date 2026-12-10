@@ -18,7 +18,7 @@
 - **Không đổi model:** không bao giờ chạy `/model`, nên prompt cache của bạn vẫn còn.
 - **Hoạt động với:** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Windows), GLM, Kimi và Trae.
 
-**Tác giả:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee  
+**Tác giả:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com  
 **Repo:** https://github.com/sufarwee/prompt-distill • **Giấy phép:** Apache-2.0
 
 ---
@@ -220,12 +220,18 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill set L0|L1|L2|L3      # Đặt mức mặc định trong ~/.pdistill/config.json
 /pdistill target en|same       # en = dịch sang EN + nén (mặc định) | same = chỉ nén
 /pdistill output on|off        # Bật/tắt add-on dịch đầu ra
+/pdistill show on|off          # Hiện bản tiếng Anh của prompt, để kiểm tra hoặc học tiếng Anh (mặc định tắt). Claude Code: hook hiển thị từ mô hình nhỏ, không tốn thêm. CLI khác: mô hình chính in ra, tốn thêm token OUTPUT theo giá output của mô hình (khác nhau theo nhà cung cấp và mô hình)
+/pdistill trigger list|add|rm  # Từ kích hoạt: list | add <từ> | rm <từ> (tác vụ tệp và web không tốn token, xem Word-trigger)
 /pdistill output level L0|L1|L2|L3  # Đặt độ dài câu trả lời độc lập với mức đầu vào
 /pdistill output lang <code>   # Đặt ngôn ngữ đích để dịch đầu ra (auto|th|zh|ja|ko|...)
 /pdistill provider <name>      # Đặt nhà cung cấp backend (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # Chuyển giữa chế độ auto chạy nền và chỉ chạy khi gọi /pdistill
-/pdistill stats | log          # Xem tổng tiết kiệm + theo ngày/tuần/tháng hoặc lịch sử
-/pdistill status [usage|config|stats]  # Trạng thái trong một màn hình: cài đặt + token đã tiết kiệm (tab trong Terminal)
+/pdistill log                  # Lịch sử gần đây
+/pdistill stats daily|weekly|monthly  # Tiết kiệm theo ngày / tuần / tháng
+/pdistill status               # Cài đặt: nhà cung cấp, mô hình nhẹ, thanh trạng thái, hook
+/pdistill usage                # Token đã tiết kiệm hôm nay / hôm qua / tuần / tháng / 7 ngày gần nhất
+/pdistill stats                # Hoạt động: chuỗi ngày, ngày dùng nhiều nhất
+/pdistill config               # Mức, ngôn ngữ, dịch đầu ra
 /pdistill tools                # Token tiết kiệm theo công cụ (Claude Code, agy ...)
 /pdistill stats today|yesterday  # Token tiết kiệm hôm nay / hôm qua
 /pdistill help                 # Danh sách tất cả lệnh
@@ -290,4 +296,8 @@ Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$
 
 ---
 
-**Tác giả & Người duy trì:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
+**Tác giả & Người duy trì:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com
+
+## Word-trigger: tác vụ không tốn token
+
+Thêm từ kích hoạt (mặc định `in folder` / `ในโฟลเดอร์`) vào prompt, tác vụ tệp và web sẽ do Python thuần xử lý, không gọi mô hình chính (0 token, prompt cache không bị đụng tới). Việc code không nhận ra sẽ chuyển cho mô hình nhỏ nhất, chỉ đọc. Ví dụ: `find class LoginForm in folder`, `zip src in folder`. Quản lý: `/pdistill trigger list|add|rm`. Bảng đầy đủ: [README.md](README.md#word-trigger-file-and-web-dev-chores-that-cost-no-tokens)

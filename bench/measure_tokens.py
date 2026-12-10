@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
+# Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com
 """Measure real prompt tokens before/after distillation.
 
 Distills with agy; counts with Gemini countTokens (free, needs GEMINI_API_KEY).

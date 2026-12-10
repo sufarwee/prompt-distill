@@ -1,4 +1,4 @@
-# Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
+# Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com
 import json, subprocess, os, re
 from concurrent.futures import ThreadPoolExecutor
 r = json.load(open("res.json")); IDX = [2, 3]   # prompts 3 and 4 (0-based)

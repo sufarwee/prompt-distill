@@ -35,5 +35,8 @@
   "cloudflare_translate_model": "@cf/meta/llama-3.1-8b-instruct",
   "local_translate_model": "qwen2.5:7b",
   "preserve_images": true,
-  "split_clauses": true
+  "split_clauses": true,
+  "show_distilled": false,
+  "word_triggers": ["ในโฟลเดอร์", "in folder"],
+  "word_trigger_model": "haiku"
 }

@@ -45,10 +45,22 @@ class DistillTests(unittest.TestCase):
     def test_status_screen_is_one_screen_and_needs_no_stats(self):
         r = self._run_cli(["--status"], cfg={"level": "L2", "provider": "agy"})
         self.assertEqual(r.returncode, 0)
-        for word in ("details: status config", "Provider", "Yesterday", "All time"):
+        for word in ("Provider", "Status bar", "/pdistill usage"):
             self.assertIn(word, r.stdout)
+        for word in ("Yesterday", "All time", "Active days"):  # each screen has one job: no usage or stats rows here
+            self.assertNotIn(word, r.stdout)
         self.assertLessEqual(len(r.stdout.splitlines()), 15)
+        usage = self._run_cli(["--status", "usage"]).stdout
+        for word in ("Yesterday", "All time", "Last 7 days"):
+            self.assertIn(word, usage)
+        self.assertNotIn("Provider", usage)
         self.assertIn("Input level:      L2", self._run_cli(["--status", "config"]).stdout)
+
+    def test_show_english_switch_is_saved_and_off_by_default(self):
+        self.assertIn("off", self._run_cli(["--status", "config"]).stdout.split("Show English:")[1].splitlines()[0])
+        self.assertIn("ON", self._run_cli(["--show", "on"]).stdout)
+        self.assertIn("extra output tokens", self._run_cli(["--status", "config"]).stdout)
+        self.assertIn("OFF", self._run_cli(["--show", "off"]).stdout)
 
     def test_commands_list_shows_daily_commands_first(self):
         out = self._run_cli(["--commands"]).stdout

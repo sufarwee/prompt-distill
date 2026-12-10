@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the Thai pages (from index.html and ../README.th.md), the SEO head of all pages and sitemap.xml.
 
-Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
+Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com
 Usage: python3 web-v2/build.py   (needs the GitHub CLI for markdown rendering)
 """
 import json

@@ -18,7 +18,7 @@
 - **Nessun cambio di modello:** non esegue mai `/model`, quindi la prompt cache resta intatta.
 - **Funziona con:** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Windows), GLM, Kimi e Trae.
 
-**Autore:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee  
+**Autore:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com  
 **Repo:** https://github.com/sufarwee/prompt-distill • **Licenza:** Apache-2.0
 
 ---
@@ -220,12 +220,18 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill set L0|L1|L2|L3      # Imposta il livello predefinito in ~/.pdistill/config.json
 /pdistill target en|same       # en = traduce in EN + comprime (predefinito) | same = solo compressione
 /pdistill output on|off        # Attiva/disattiva l'add-on di traduzione dell'output
+/pdistill show on|off          # Mostra la versione inglese del prompt, per controllarla o imparare l'inglese (disattivato di default). Claude Code: la mostra l'hook con il modello piccolo, senza costi extra. Altri CLI: la stampa il modello principale, con token di OUTPUT aggiuntivi al prezzo di output del modello (varia per provider e modello)
+/pdistill trigger list|add|rm  # Parole trigger: list | add <parola> | rm <parola> (attività su file e web senza token, vedi Word-trigger)
 /pdistill output level L0|L1|L2|L3  # Imposta la verbosità delle risposte indipendentemente dal livello di input
 /pdistill output lang <code>   # Imposta la lingua di destinazione della traduzione dell'output (auto|th|zh|ja|ko|...)
 /pdistill provider <name>      # Imposta il provider di backend (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # Passa tra modalità automatica in background e solo /pdistill
-/pdistill stats | log          # Mostra i risparmi totali + giornalieri/settimanali/mensili o la cronologia
-/pdistill status [usage|config|stats]  # Stato in una schermata: impostazioni + token risparmiati (schede nel Terminale)
+/pdistill log                  # Cronologia recente
+/pdistill stats daily|weekly|monthly  # Risparmio per giorno / settimana / mese
+/pdistill status               # Impostazioni: provider, modelli leggeri, barra di stato, hook
+/pdistill usage                # Token risparmiati oggi / ieri / settimana / mese / ultimi 7 giorni
+/pdistill stats                # Attività: serie, giorno più attivo
+/pdistill config               # Livelli, lingua, traduzione dell'output
 /pdistill tools                # Token risparmiati per strumento (Claude Code, agy ...)
 /pdistill stats today|yesterday  # Token risparmiati oggi / ieri
 /pdistill help                 # Elenco di tutti i comandi
@@ -290,4 +296,8 @@ Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$
 
 ---
 
-**Autore e manutentore:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
+**Autore e manutentore:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com
+
+## Word-trigger: attività senza token
+
+Con una parola trigger (default `in folder` / `ในโฟลเดอร์`) nel prompt, le attività su file e web sono risolte da Python puro senza chiamare il modello principale (0 token, cache del prompt intatta). Ciò che il codice non riconosce va al modello più piccolo, sola lettura. Esempi: `find class LoginForm in folder`, `zip src in folder`. Gestione: `/pdistill trigger list|add|rm`. Tabella completa: [README.md](README.md#word-trigger-file-and-web-dev-chores-that-cost-no-tokens)

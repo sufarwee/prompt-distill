@@ -18,7 +18,7 @@
 - **Без переключения модели:** `/model` никогда не запускается, поэтому кэш промптов сохраняется.
 - **Работает с:** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Windows), GLM, Kimi и Trae.
 
-**Автор:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee  
+**Автор:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com  
 **Репозиторий:** https://github.com/sufarwee/prompt-distill • **Лицензия:** Apache-2.0
 
 ---
@@ -220,12 +220,18 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill set L0|L1|L2|L3      # Задать уровень по умолчанию в ~/.pdistill/config.json
 /pdistill target en|same       # en = перевод на EN + сжатие (по умолчанию) | same = только сжатие
 /pdistill output on|off        # Вкл/выкл дополнение для перевода вывода
+/pdistill show on|off          # Показать английскую версию промпта, чтобы проверить её или учить английский (по умолчанию выключено). Claude Code: показывает hook от малой модели, без доп. затрат. Другие CLI: печатает основная модель, это стоит дополнительных OUTPUT-токенов по выходной цене модели (зависит от провайдера и модели)
+/pdistill trigger list|add|rm  # Слова-триггеры: list | add <слово> | rm <слово> (файловые и веб-задачи без токенов, см. Word-trigger)
 /pdistill output level L0|L1|L2|L3  # Задать подробность ответа независимо от уровня ввода
 /pdistill output lang <code>   # Задать язык перевода вывода (auto|th|zh|ja|ko|...)
 /pdistill provider <name>      # Задать бэкенд-провайдера (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # Переключить между фоновым авторежимом и запуском только по /pdistill
-/pdistill stats | log          # Общая экономия + по дням/неделям/месяцам или история
-/pdistill status [usage|config|stats]  # Статус на одном экране: настройки + сэкономленные токены (вкладки в Terminal)
+/pdistill log                  # Недавняя история
+/pdistill stats daily|weekly|monthly  # Экономия по дням / неделям / месяцам
+/pdistill status               # Настройки: провайдер, лёгкие модели, строка состояния, hook
+/pdistill usage                # Сэкономлено токенов сегодня / вчера / неделя / месяц / последние 7 дней
+/pdistill stats                # Активность: серии, самый активный день
+/pdistill config               # Уровни, язык, перевод вывода
 /pdistill tools                # Сэкономленные токены по инструментам (Claude Code, agy ...)
 /pdistill stats today|yesterday  # Сэкономленные токены сегодня / вчера
 /pdistill help                 # Список всех команд
@@ -290,4 +296,8 @@ Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$
 
 ---
 
-**Автор и сопровождающий:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
+**Автор и сопровождающий:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com
+
+## Word-trigger: задачи без токенов
+
+Добавьте слово-триггер (по умолчанию `in folder` / `ในโฟลเดอร์`) в промпт, и файловые и веб-задачи выполнит чистый Python без вызова основной модели (0 токенов, кэш промпта не затрагивается). Что код не распознал, уходит самой маленькой модели, только чтение. Примеры: `find class LoginForm in folder`, `zip src in folder`. Управление: `/pdistill trigger list|add|rm`. Полная таблица: [README.md](README.md#word-trigger-file-and-web-dev-chores-that-cost-no-tokens)

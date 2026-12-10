@@ -18,7 +18,7 @@
 - **Tanpa ganti model:** tidak pernah menjalankan `/model`, sehingga prompt cache Anda tetap ada.
 - **Berfungsi dengan:** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Windows), GLM, Kimi, dan Trae.
 
-**Penulis:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee  
+**Penulis:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com  
 **Repo:** https://github.com/sufarwee/prompt-distill • **Lisensi:** Apache-2.0
 
 ---
@@ -220,12 +220,18 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill set L0|L1|L2|L3      # Atur level default di ~/.pdistill/config.json
 /pdistill target en|same       # en = terjemahkan ke EN + kompres (default) | same = kompres saja
 /pdistill output on|off        # Aktif/nonaktifkan add-on terjemahan output
+/pdistill show on|off          # Tampilkan versi Inggris dari prompt Anda, untuk memeriksa atau belajar bahasa Inggris (nonaktif secara default). Claude Code: hook menampilkannya dari model kecil, tanpa biaya tambahan. CLI lain: model utama yang mencetaknya, sehingga menambah token OUTPUT dengan harga output model (berbeda per penyedia dan model)
+/pdistill trigger list|add|rm  # Kata pemicu: list | add <kata> | rm <kata> (tugas file dan web tanpa token, lihat Word-trigger)
 /pdistill output level L0|L1|L2|L3  # Atur panjang balasan terpisah dari level input
 /pdistill output lang <code>   # Atur bahasa target terjemahan output (auto|th|zh|ja|ko|...)
 /pdistill provider <name>      # Atur penyedia backend (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # Beralih antara mode auto di latar belakang dan hanya /pdistill
-/pdistill stats | log          # Lihat penghematan total + harian/mingguan/bulanan atau riwayat
-/pdistill status [usage|config|stats]  # Status satu layar: pengaturan + token yang dihemat (tab di Terminal)
+/pdistill log                  # Riwayat terbaru
+/pdistill stats daily|weekly|monthly  # Penghematan per hari / minggu / bulan
+/pdistill status               # Pengaturan: provider, model ringan, bilah status, hook
+/pdistill usage                # Token dihemat hari ini / kemarin / minggu / bulan / 7 hari terakhir
+/pdistill stats                # Aktivitas: streak, hari paling aktif
+/pdistill config               # Level, bahasa, terjemahan output
 /pdistill tools                # Token yang dihemat per alat (Claude Code, agy ...)
 /pdistill stats today|yesterday  # Token yang dihemat hari ini / kemarin
 /pdistill help                 # Daftar semua perintah
@@ -290,4 +296,8 @@ Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$
 
 ---
 
-**Penulis & Pengelola:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
+**Penulis & Pengelola:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com
+
+## Word-trigger: tugas tanpa token
+
+Tambahkan kata pemicu (default `in folder` / `ในโฟลเดอร์`) di prompt, maka tugas file dan web dikerjakan Python biasa tanpa memanggil model utama (0 token, prompt cache tidak tersentuh). Yang tidak dikenali kode diserahkan ke model terkecil, hanya baca. Contoh: `find class LoginForm in folder`, `zip src in folder`. Kelola: `/pdistill trigger list|add|rm`. Tabel lengkap: [README.md](README.md#word-trigger-file-and-web-dev-chores-that-cost-no-tokens)

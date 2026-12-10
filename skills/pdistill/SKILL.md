@@ -28,15 +28,23 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
   - `/pdistill auto` | `/pdistill manual` -> Switch `trigger_mode` between automatic non-English trigger and `/pdistill`-only mode.
   - `/pdistill lang auto|th` -> Update `source_lang` in `~/.pdistill/config.json` and confirm in 1 line.
   - `/pdistill target en|same` -> Update `target_lang` in `~/.pdistill/config.json` (`en` = translate to EN + compress [default]; `same` = compress in original language without translating to EN).
+  - `/pdistill show on|off` -> Run `python3 <skill_dir>/scripts/distill.py --show on|off`: `show_distilled` (default `false`). Off: the reply does not repeat the English version, only the status bar shows. On: show the English version of the prompt, to check the translation or learn English. In Claude Code the hook shows it (`systemMessage`, text from the small model) at no cost to the main model. In other CLIs the main model prints it above its answer, which costs extra OUTPUT tokens at that model's output price (it differs by provider and model, often several times the input price). When the user turns it on, tell them this in one line and that it is best kept off unless they use a large model or want to check.
   - `/pdistill output on|off` -> Toggle `output_translate` in `~/.pdistill/config.json` and confirm in 1 line.
   - `/pdistill output level L0|L1|L2|L3` -> Set `output_level` independently from input `level` (`L0`=detailed, `L1`=concise, `L2`=bullets, `L3`=code-only).
   - `/pdistill output lang <auto|th|zh|ja|ko>` -> Update `output_lang` in `~/.pdistill/config.json` and confirm in 1 line.
   - `/pdistill provider <name>` -> Update `provider` in `~/.pdistill/config.json` (`auto`, `claude`, `agy`, `gemini-cli`, `alibaba`, `deepseek`, `zhipu`, `moonshot`, `volcengine`, `minimax`, `siliconflow`, `openai-compat`, `qwen-cli`).
-  - `/pdistill status` -> Run `python3 <skill_dir>/scripts/distill.py --status` and print its output exactly as-is (one-screen summary of settings and token savings; append `config`, `usage` or `stats` for the detailed tab). Do NOT read config.json yourself. IMPORTANT: the tool result is collapsed in the UI, so paste the full output verbatim inside a code block in your reply, with no summary and no extra text. Aliases: `/pdistill stat` = stats, `/pdistill setting` = `status config`, `/pdistill tools` (or `sources`) = `status tools` (savings per CLI: Claude Code, agy, Qwen...).
+  - Screens (each has its own command; no information is repeated between them). Run `python3 <skill_dir>/scripts/distill.py --status <screen>` and paste the output verbatim in a code block (tool results are collapsed in the UI), no summary, no extra text. Always use a screen name (never a bare `--status`: a pseudo-terminal opens an interactive screen and the command fails):
+    - `/pdistill status` -> `--status --plain`: settings only (provider, lite models, status bar, hook).
+    - `/pdistill usage` -> `--status usage`: tokens saved today, yesterday, week, month, all time, last 7 days, by lite model.
+    - `/pdistill stats` (alias `stat`) -> `--status stats`: activity (streaks, busiest day, totals).
+    - `/pdistill tools` (alias `sources`) -> `--status tools`: tokens saved per CLI.
+    - `/pdistill config` (alias `setting`) -> `--status config`: levels, language, output translate.
+    - In a real Terminal, `distill.py --status` (no screen) opens all of them as tabs (Tab/Shift+Tab, q).
   - `/pdistill stats today|yesterday` -> Run `python3 <skill_dir>/scripts/distill.py -s today` (or `yesterday`) and paste its 2-line output verbatim in a code block (tool results are collapsed in the UI).
   - `/pdistill stats` or `/pdistill stats all` (`-s`) -> Run `python3 <skill_dir>/scripts/distill.py -s` and paste its full output verbatim in a code block (tool results are collapsed in the UI); overall + daily/weekly/monthly savings. One tool call, no extra commentary.
   - `/pdistill reset` (`--reset`) -> Run `python3 <skill_dir>/scripts/distill.py --reset` to clear stats and history (a backup is kept in `~/.pdistill/backup-*`; config untouched).
   - `/pdistill statusline on|off` -> Run `python3 <skill_dir>/scripts/distill.py --statusline on|off` to add or remove the pdistill status bar in Claude Code, agy and Qwen CLI settings (never touches another status line).
+  - `/pdistill trigger list|add <word>|rm <word>` -> Run `python3 <skill_dir>/scripts/distill.py --trigger ...`. A prompt containing a trigger word (default "in folder", "ในโฟลเดอร์") is answered by the hook without the main model: zero-token find file/class/word/css class/id/component/function/route/env/import/event/TODO, list/recent/largest/old files, zip, unzip; anything else goes to the smallest model, read-only. `raw:` skips it. Needs the hook on. See the README.
   - `/pdistill hook on|off` -> Run `python3 <skill_dir>/scripts/distill.py --hook on|off` to add or remove the Claude Code hook that distills every non-English prompt and counts stats automatically (other hooks untouched). Open a new session to apply.
   - `/pdistill line` -> Run `python3 <skill_dir>/scripts/distill.py --statusline` and show its one line. Use it in CLIs without a status bar (Codex, Gemini CLI, OpenCode...).
   - `/pdistill log` (`-log`) -> Run `python3 <skill_dir>/scripts/distill.py -log` to show recent distill history.
@@ -80,8 +88,9 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
 3. **Default Safety Footer:** Always enforce: `Constraints: Do not run git commands; preserve existing UI/colors/styles unless explicitly instructed.`
 
 ## 6. Execution Output
-- Display the concise `Distilled (EN)` block briefly (2–6 lines), followed, only in a CLI without a pdistill status bar, by a 1-line token-savings bar (the status bar already shows it, so do not repeat it there):
+- Show the `Distilled (EN)` block (2–6 lines) ONLY when `distill.py` printed `Reply note: print the English version above your answer.` (config `show_distilled`, default off). When it printed `Reply note: do not repeat the English version in your reply.`, do not print the block or the note. When shown, it is followed, only in a CLI without a pdistill status bar, by a 1-line token-savings bar (the status bar already shows it, so do not repeat it there):
   `⚡ pdistill [<level>] ███████░░░ <pct>% saved this prompt (~<raw_tokens>→<distilled_tokens> tokens) • <lite_model> (cache intact)`
+  (`<lite_model>` is the real model id: `claude_translate_model` or `agy_translate_model` from `~/.pdistill/config.json`, e.g. `haiku` or `gemini-4-hydrogen-low`; never a nickname like flash-lite.)
   *(Estimate Thai & CJK at ~0.6 tokens/char and English at ~0.25 tokens/char).*
 - Footer fallback: in a CLI without a status bar, end the reply with the one line printed by `python3 <skill_dir>/scripts/distill.py --statusline`.
 - Immediately execute the requested task with the primary session model without verbose preamble.

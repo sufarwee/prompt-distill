@@ -15,13 +15,14 @@ import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 
 try:
     import fcntl
 except ImportError:
     fcntl = None
 
-PDISTILL_VERSION = "1.15.0"
+PDISTILL_VERSION = "1.16.0"
 PDISTILL_DIR = os.path.expanduser("~/.pdistill")
 CONFIG_PATH = os.path.join(PDISTILL_DIR, "config.json")
 STATS_PATH = os.path.join(PDISTILL_DIR, "stats.json")
@@ -569,7 +570,7 @@ def aggregate_periods(entries):
             if e.get("type", "input") == "input":
                 bucket[key]["raw"] += raw_tok
                 bucket[key]["distilled"] += dist_tok
-            bucket[key]["saved"] += saved_tok
+                bucket[key]["saved"] += raw_tok - dist_tok  # net, like the status bar: a prompt that grew counts against the total
 
     return daily, weekly, monthly
 
@@ -611,7 +612,7 @@ def show_stats(scope="all", as_json=False):
     print(
         f"Prompts: {s.get('count', 0)} | Raw: ~{s.get('total_raw_tokens', 0):,} → "
         f"Distilled: ~{s.get('total_distilled_tokens', 0):,} | "
-        f"Saved: ~{s.get('total_saved_tokens', 0):,} tokens"
+        f"Saved: ~{s.get('total_raw_tokens', 0) - s.get('total_distilled_tokens', 0):,} tokens"
     )
     if s.get("output_count", 0) > 0:
         print(
@@ -647,11 +648,20 @@ def show_stats(scope="all", as_json=False):
 COMMANDS = """⚡ pdistill commands: cut tokens (type /pdistill <command>)
 
 Daily
-  status [usage|config|stats]   One-screen status. In a Terminal: tabs (Tab/Shift+Tab, q)
-  stats [today|yesterday|all]   Tokens saved: today, yesterday, or all time
+  status                        Settings: provider, lite models, status bar, hook
+  usage                         Tokens saved: today, yesterday, week, month, last 7 days
+  stats                         Activity: streaks, busiest day, totals (alias: stat)
+  tools                         Tokens saved per CLI (Claude Code, agy, Qwen)
+  config                        Levels, language, output translate (alias: setting)
+  stats today|yesterday         Only that day
   log                           Recent distilled prompts
   set L0|L1|L2|L3               Input compression level
   output on|off                 Answer in English, translate back
+  show on|off                   Show the English version of your prompt (to check it or learn English). Default off.
+                                Claude Code: shown by the hook from the small model, no extra cost. Other CLIs: the main
+                                model prints it, which costs extra OUTPUT tokens at that model's output price (it differs
+                                by provider and model, often several times the input price): keep off unless you use a
+                                large model or want to check
   output level L0-L3            Reply length (L0 detailed ... L3 code-only)
   auto | manual                 Auto-run on non-English | only on /pdistill
   <prompt>  |  L0|L2|L3 <prompt>   Distill one prompt now (optionally at a level)
@@ -728,7 +738,7 @@ def _status_tui():
     import curses
     import io
 
-    tabs = [("Overview", "all"), ("Config", "config"), ("Usage", "usage"), ("Tools", "tools"), ("Stats", "stats")]
+    tabs = [("Status", "status"), ("Config", "config"), ("Usage", "usage"), ("Tools", "tools"), ("Stats", "stats")]
     pages = []
     for _, name in tabs:
         buf = io.StringIO()
@@ -809,14 +819,15 @@ def show_status(tab="all"):
         ("Output level", cfg.get("output_level", "L1")),
         ("Language", f"{cfg.get('source_lang', 'auto')} → {cfg.get('target_lang', 'en')}"),
         ("Output translate", f"{'on' if cfg.get('output_translate') else 'off'} (lang {cfg.get('output_lang', 'auto')})"),
+        ("Show English", "on (other CLIs: extra output tokens)" if cfg.get("show_distilled") else "off (recommended)"),
         ("Keep images", cfg.get("preserve_images", True)),
         ("Split clauses", cfg.get("split_clauses", True)),
     ])
     def row(label, b):
         p = round(b["saved"] * 100 / b["raw"]) if b["raw"] else 0
-        return f"  {label:<11}{b['count']:>8}   {'~{:,} of ~{:,}'.format(b['saved'], b['raw']):<20}{p:>3}% {make_bar(p)}"
+        return f"  {label:<11}{b['count']:>8}   {'~{:,} of ~{:,}'.format(b['saved'], b['raw']):<20}{p:>3}% {make_bar(max(0, p))}"
     yday = (now.date() - timedelta(days=1)).strftime("%Y-%m-%d")
-    allt = {"count": s.get("count", 0), "raw": s.get("total_raw_tokens", 0), "saved": s.get("total_saved_tokens", 0)}
+    allt = {"count": s.get("count", 0), "raw": s.get("total_raw_tokens", 0), "saved": s.get("total_raw_tokens", 0) - s.get("total_distilled_tokens", 0)}
     head = f"  {'Period':<11}{'Prompts':>8}   {'Tokens saved':<20}{'Fewer tokens'}"
     table = [head] + [row(l, b) for l, b in (("Today", daily.get(now.strftime("%Y-%m-%d"), zero)), ("Yesterday", daily.get(yday, zero)), ("This week", weekly.get(f"{iy}-W{iw:02d}", zero)), ("This month", monthly.get(now.strftime("%Y-%m"), zero)), ("All time", allt))]
     sections["usage"] = "\n".join(table)
@@ -825,13 +836,13 @@ def show_status(tab="all"):
     for e in entries:
         m = by[e.get("model") or "?"]
         m[0] += 1
-        m[1] += e.get("saved_tokens") or max(0, e.get("raw_tokens", 0) - e.get("distilled_tokens", 0))
+        m[1] += (e.get("raw_tokens", 0) - e.get("distilled_tokens", 0)) if e.get("type", "input") == "input" else 0
     bt = defaultdict(lambda: [0, 0])
     for e in entries:
         t = bt[e.get("src") or "before tracking (unknown)"]
         t[0] += 1
-        t[1] += e.get("saved_tokens") or max(0, e.get("raw_tokens", 0) - e.get("distilled_tokens", 0))
-    tot_saved = sum(v[1] for v in bt.values()) or 1
+        t[1] += (e.get("raw_tokens", 0) - e.get("distilled_tokens", 0)) if e.get("type", "input") == "input" else 0
+    tot_saved = sum(v[1] for v in bt.values()) or 1  # shares are of the net total
     sections["tools"] = "  Tool                          Prompts   Tokens saved   Share\n" + "\n".join(
         f"  {k:<30}{n:>7}   {'~{:,}'.format(t):<13}{round(t * 100 / tot_saved):>4}%" for k, (n, t) in sorted(bt.items(), key=lambda kv: -kv[1][1])
     ) + "\n  Source = the CLI that ran pdistill (best effort; older entries were not tagged)."
@@ -843,36 +854,19 @@ def show_status(tab="all"):
         lv[e.get("level", "L1")] += 1
     fav = max(lv, key=lv.get) if lv else "-"
     sections["stats"] = (_heatmap(daily) + "\n\n" if len(daily) >= 14 else "") + _kv([
-        ("Prompts", s.get("count", 0)),
         ("Active days", len(daily)),
         ("Most active day", top_day),
         ("Longest streak", f"{best} days"),
         ("Current streak", f"{cur} days"),
         ("Favorite level", fav),
-        ("Tokens", f"raw {s.get('total_raw_tokens', 0):,} → distilled {s.get('total_distilled_tokens', 0):,}"),
     ])
     names = ("status", "config", "usage", "tools", "stats")
     tab = {"stat": "stats", "setting": "config", "settings": "config", "sources": "tools", "source": "tools"}.get(tab, tab)
     tab = tab if tab in names else "all"
-    if tab == "all":  # one-screen summary; details: status config | usage | tools | stats
-        key = lambda b: (b["count"], b["raw"], b["saved"])
-        wk, mo = weekly.get(f"{iy}-W{iw:02d}", zero), monthly.get(now.strftime("%Y-%m"), zero)
-        rows = [("Today", daily.get(now.strftime("%Y-%m-%d"), zero)), ("Yesterday", daily.get(yday, zero)), ("This week", wk)]
-        if key(mo) not in (key(wk), key(allt)):
-            rows.append(("This month", mo))
-        rows.append(("All time", allt))
-        on = lambda path: _onoff(path, "distill.py --statusline")
-        print(f"⚡ pdistill v{PDISTILL_VERSION} · cuts tokens          details: status config | usage | tools | stats")
-        print(f"  Provider {cfg.get('provider', 'auto')} · lite {models or '-'} · trigger {cfg.get('trigger_mode', 'auto')} · level in {cfg.get('level', 'L1')} / out {cfg.get('output_level', 'L1')}")
-        print(f"  Status bar: Claude {on('~/.claude/settings.json')} · agy {on('~/.gemini/antigravity-cli/settings.json')} · Qwen {on('~/.qwen/settings.json')}   Hook: {_onoff('~/.claude/settings.json', 'prompt_hook.py')}   Output translate: {'on' if cfg.get('output_translate') else 'off'}")
-        print()
-        print(head)
-        print("\n".join(row(l, b) for l, b in rows))
-        best, cur = _streaks(daily)
-        print(f"\n  {s.get('count', 0)} prompts · {len(daily)} active days · streak {cur} (best {best}) · tokens raw {s.get('total_raw_tokens', 0):,} → {s.get('total_distilled_tokens', 0):,}" + " · by tool: " + ", ".join(f"{k.split(' (')[0]} {n}" for k, (n, _) in sorted(bt.items(), key=lambda kv: -kv[1][0])))
-        return
-    print("⚡ pdistill (cuts tokens)   " + "  ".join(f"[{n.title()}]" if n == tab else n.title() for n in names) + ("   (all shown; one only: status usage)" if tab == "all" else ""))
-    shown = {"all": ("status", "config", "usage", "models", "stats"), "usage": ("usage", "days", "models")}.get(tab, (tab,))
+    if tab == "all":  # a bare status shows settings only: usage, stats and tools each have their own command
+        tab = "status"
+    print("⚡ pdistill (cuts tokens)   " + "  ".join(f"[{n.title()}]" if n == tab else n.title() for n in names) + "")
+    shown = {"usage": ("usage", "days", "models")}.get(tab, (tab,))
     for n in shown:
         if n in ("days", "models") and not sections[n]:
             continue
@@ -881,6 +875,8 @@ def show_status(tab="all"):
         elif n == "days":
             print()
         print(sections[n])
+    if tab == "status":
+        print("\n  Other screens: /pdistill usage · stats · tools · config")
 
 
 def show_day(which):
@@ -1021,7 +1017,7 @@ def toggle_hook(turn_on):
         shutil.copy2(path, path + ".bak-pdistill")
     if turn_on:
         script = os.path.join(os.path.dirname(_statusline_cmd(STATUSLINE_TARGETS[0][3]).split()[1]), "prompt_hook.py")
-        groups.append({"hooks": [{"type": "command", "command": f"python3 {script}", "timeout": 60}]})
+        groups.append({"hooks": [{"type": "command", "command": f"python3 {script}", "timeout": 120}]})
     else:
         groups[:] = [g for g in groups if not has(g)]
         if not groups:
@@ -1051,6 +1047,7 @@ def show_help():
         "  distill.py [--level L0|L1|L2|L3] '<prompt>' Distill & translate prompt (Phase 1)\n"
         "  distill.py --translate-out [--lang th]     Literal unsummarized output translation (Phase 2)\n"
         "  distill.py --output on|off                 Toggle output translation add-on in config.json\n"
+        "  distill.py --show on|off                   Show the English version of the prompt (default off; Claude Code: free via hook; other CLIs: extra output tokens)\n"
         "  distill.py --output-level <L0|L1|L2|L3>    Set output verbosity independently from input level\n"
         "  distill.py --output-lang <code>            Set output translation target language (auto|th|zh|ja|ko|...)\n"
         "  distill.py --provider <name>               Override backend provider\n"
@@ -1066,6 +1063,7 @@ def show_help():
         "  distill.py --status                        Status screen. In a real terminal: interactive tabs (Tab/Shift+Tab, arrows, q); piped: summary. --status config|usage|stats|--plain\n"
         "  distill.py -log | --log                    Show recent distill history\n"
         "  distill.py --hook [on|off]                 Auto-distill non-English prompts and count stats on every prompt (Claude Code hook)\n"
+        "  distill.py --trigger [list|add <word>|rm <word>]  Words that send a file chore to the lite model and skip the main model\n"
         "  distill.py --statusline                    Compact 1-line status bar output\n"
         "  distill.py -h | --help                     Show this help message\n"
         f"\nSupported Cloud & Local Providers: claude, agy, gemini-cli, qwen-cli, dsh-cli, vertex, vertexai, cloudflare, workers-ai, {providers}"
@@ -1188,7 +1186,7 @@ def call_openai_compat(api_base, api_key, model, prompt):
         raise RuntimeError(f"Connection error to {url}: {err.reason}") from err
 
 
-def _run_cli(cmd, label, stdin_text=None):
+def _run_cli(cmd, label, stdin_text=None, timeout=60):
     env = dict(os.environ)
     env["PDISTILL_SUBPROCESS"] = "1"
     try:
@@ -1198,27 +1196,359 @@ def _run_cli(cmd, label, stdin_text=None):
             capture_output=True,
             text=True,
             encoding="utf-8",
-            timeout=60,
+            timeout=timeout,
             env=env,
         )
     except FileNotFoundError as err:
         raise RuntimeError(f"CLI not found for {label}: {cmd[0]}") from err
     except subprocess.TimeoutExpired as err:
-        raise RuntimeError(f"Timed out after 60s invoking {label}.") from err
+        raise RuntimeError(f"Timed out after {timeout}s invoking {label}.") from err
     return res
+
+
+DEFAULT_WORD_TRIGGERS = ["ในโฟลเดอร์", "in folder"]
+WORD_TRIGGER_RULES = (
+    "You do read-only file chores in the current folder: find files, find images by what they show (open them with Read), "
+    "search a word or phrase in the files (Grep), and zip. Reply in the user's language, at most 8 lines. "
+    "List every match as a full absolute path, one per line, with the line number for text matches, so the user can open, delete or run it. "
+    "Never delete, move, rename or overwrite anything; the user does that. "
+    "Zip: a new .zip next to the source (pick a new name if it exists), skip .git, node_modules, .DS_Store, report path and size."
+)
+
+
+WORD_TRIGGER_RULES_RO = (
+    "Read-only file chores in the current folder: find files, find images by what they show, search a word or phrase. "
+    "Reply in the user's language, at most 8 lines, every match as a full absolute path (with line number for text), one per line. "
+    "Never delete, move, rename, create or overwrite anything. If asked to zip, say zip needs the claude provider."
+)
+
+
+SKIP_DIRS = {".git", "node_modules", ".DS_Store", "__pycache__", ".venv"}
+
+
+def _walk(root):
+    for d, dirs, files in os.walk(root):
+        dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
+        for f in files:
+            if f not in SKIP_DIRS:
+                yield os.path.join(d, f)
+
+
+def _free_name(path):
+    base, ext, n = os.path.splitext(path)[0], os.path.splitext(path)[1], 1
+    while os.path.exists(path):
+        path, n = f"{base}-{n}{ext}", n + 1
+    return path
+
+
+CAP = 50
+CSS_EXT = (".css", ".scss", ".sass", ".less")
+PKG_FILES = ("package.json", "pyproject.toml", "requirements.txt", "composer.json", "Gemfile", "go.mod", "Cargo.toml")
+
+
+def _rel(path, cwd):
+    return os.path.relpath(path, cwd)
+
+
+def _capped(lines, empty):
+    if not lines:
+        return empty
+    return "\n".join(lines[:CAP]) + (f"\n... {len(lines)} total, showing {CAP}" if len(lines) > CAP else "")
+
+
+def _grep(cwd, pat, exts=None, names=None):
+    """Lines `path:line: text` matching pat. exts / names narrow which files are read."""
+    hits = []
+    for f in _walk(cwd):
+        base = os.path.basename(f)
+        if (exts and not f.lower().endswith(exts)) or (names and base not in names):
+            continue
+        try:
+            if os.path.getsize(f) > 2_000_000:
+                continue
+            with open(f, encoding="utf-8") as fh:
+                hits += [f"{_rel(f, cwd)}:{n}: {line.strip()[:100]}" for n, line in enumerate(fh, 1) if pat.search(line)]
+        except (OSError, UnicodeDecodeError):
+            continue
+    return hits
+
+
+def _section(title, hits):
+    return f"{title}\n" + ("\n".join(hits[:CAP]) if hits else "  (none)") + (f"\n... {len(hits)} total" if len(hits) > CAP else "")
+
+
+def _files_by(cwd, key, reverse, n=20, keep=lambda f: True):
+    fs = [f for f in _walk(cwd) if keep(f)]
+    return sorted(fs, key=key, reverse=reverse)[:n], len(fs)
+
+
+def _unzip(m, text, cwd):
+    src = os.path.join(cwd, m.group("z"))
+    if not os.path.isfile(src):
+        return f"Not found: {src}"
+    dest = _free_name(os.path.splitext(src)[0])
+    with zipfile.ZipFile(src) as z:
+        z.extractall(dest)  # extractall drops absolute and .. parts
+    return f"Unzipped: {src}\n  -> {dest}"
+
+
+def _zip(m, text, cwd):
+    rest = [t.strip("\"'“”") for t in text.split() if os.path.exists(os.path.join(cwd, t.strip("\"'“”")))]
+    src = os.path.abspath(os.path.join(cwd, rest[0])) if rest else cwd
+    out = _free_name(src.rstrip(os.sep) + ".zip")
+    files = [src] if os.path.isfile(src) else list(_walk(src))
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in files:
+            if f != out:
+                z.write(f, os.path.relpath(f, os.path.dirname(src)))
+    return f"Zipped {len(files)} files: {out} ({os.path.getsize(out) // 1024} KB)"
+
+
+def _tree(m, text, cwd):
+    lines = []
+    for d, dirs, files in os.walk(cwd):
+        dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS)
+        depth = _rel(d, cwd).count(os.sep) + (0 if d == cwd else 1)
+        if depth >= 3:
+            dirs[:] = []
+        if d != cwd:
+            lines.append("  " * (depth - 1) + os.path.basename(d) + "/")
+        lines += ["  " * depth + f for f in sorted(files) if f not in SKIP_DIRS]
+    return _capped(lines, "(empty)")
+
+
+def _recent(m, text, cwd):
+    fs, _ = _files_by(cwd, os.path.getmtime, True)
+    return "\n".join(f"{datetime.fromtimestamp(os.path.getmtime(f)):%Y-%m-%d %H:%M}  {_rel(f, cwd)}" for f in fs) or "(no files)"
+
+
+def _biggest(m, text, cwd):
+    fs, _ = _files_by(cwd, os.path.getsize, True)
+    return "\n".join(f"{os.path.getsize(f) / 1024:9.1f} KB  {_rel(f, cwd)}" for f in fs) or "(no files)"
+
+
+def _count(m, text, cwd):
+    by = defaultdict(int)
+    total = 0
+    for f in _walk(cwd):
+        by[os.path.splitext(f)[1].lower() or "(none)"] += 1
+        total += 1
+    top = sorted(by.items(), key=lambda kv: -kv[1])[:10]
+    return f"{total} files\n" + "\n".join(f"  {k}: {v}" for k, v in top)
+
+
+def _older(m, text, cwd):
+    days = int(m.group("d") or 30)
+    cut = datetime.now().timestamp() - days * 86400
+    fs, _ = _files_by(cwd, os.path.getmtime, False, n=CAP, keep=lambda f: os.path.getmtime(f) < cut)
+    head = f"Files not changed for {days}+ days (report only, nothing deleted):\n"
+    return head + ("\n".join(f"{datetime.fromtimestamp(os.path.getmtime(f)):%Y-%m-%d}  {_rel(f, cwd)}" for f in fs) or "(none)")
+
+
+def _ext(m, text, cwd):
+    e = "." + m.group("e").lower()
+    return _capped([_rel(f, cwd) for f in _walk(cwd) if f.lower().endswith(e)], f"No {e} files under {cwd}")
+
+
+def _filename(m, text, cwd):
+    name = m.group("n").strip("\"'“”").lower()
+    return _capped([_rel(f, cwd) for f in _walk(cwd) if name in os.path.basename(f).lower()], f"No file named like '{name}' under {cwd}")
+
+
+def _search(builder):
+    """Wrap a (match) -> (regex, label, exts, names) builder into a chore that greps the folder."""
+    def run(m, text, cwd):
+        pat, label, exts, names = builder(m)
+        return _capped(_grep(cwd, pat, exts, names), f"No match for {label} under {cwd}")
+    return run
+
+
+def _tag(m):
+    n, t = re.escape(m.group("n")), re.escape(m.group("t"))
+    return re.compile(rf"<{t}\b[^>]*class(?:Name)?\s*=\s*[\"'{{`][^\"'`]*(?<![\w-]){n}(?![\w-])", re.I), f"<{m.group('t')} class {m.group('n')}>", None, None
+
+
+def _id(m):
+    n = re.escape(m.group("n"))
+    return re.compile(rf"\bid\s*=\s*[\"']{n}[\"']|#{n}\b\s*[{{,]"), f"id {m.group('n')}", None, None
+
+
+def _component(m):
+    n = re.escape(m.group("n"))
+    return re.compile(rf"(?:function|class|const|let|var)\s+{n}\b|<{n}[\s/>]|\b{n}\.(?:vue|jsx|tsx|svelte)"), f"component {m.group('n')}", None, None
+
+
+def _function(m):
+    n = re.escape(m.group("n"))
+    return re.compile(rf"\b(?:function|def|func|fn)\s+{n}\b|\b(?:const|let|var)\s+{n}\s*=\s*(?:async\s*)?(?:\(|function|\w+\s*=>)"), f"function {m.group('n')}", None, None
+
+
+def _class_def(m):
+    n = re.escape(m.group("n"))
+    return re.compile(rf"\b(?:class|interface|struct)\s+{n}\b"), f"class {m.group('n')}", None, None
+
+
+def _route(m):
+    return re.compile(r"[\"'`]" + re.escape(m.group("n"))), f"route {m.group('n')}", None, None
+
+
+def _env(m):
+    return re.compile(rf"\b{re.escape(m.group('n'))}\b"), f"env {m.group('n')}", None, None
+
+
+def _imports(m):
+    return re.compile(rf"\b(?:import|require|from|include|use)\b.*\b{re.escape(m.group('n'))}\b"), f"imports of {m.group('n')}", None, None
+
+
+def _event(m):
+    n = re.escape(m.group("n"))
+    return re.compile(rf"\bon{n}\b|addEventListener\(\s*[\"']{n}|@{n}\b|v-on:{n}\b", re.I), f"event {m.group('n')}", None, None
+
+
+def _meta(m):
+    return re.compile(rf"<meta\b[^>]*(?:name|property)\s*=\s*[\"']{re.escape(m.group('n'))}", re.I), f"meta {m.group('n')}", None, None
+
+
+def _img_alt(m):
+    return re.compile(r"<img\b(?![^>]*\balt\s*=)[^>]*>", re.I), "<img> without alt", None, None
+
+
+def _package(m):
+    return re.compile(rf"\b{re.escape(m.group('n'))}\b", re.I), f"package {m.group('n')}", None, PKG_FILES
+
+
+def _todo(m):
+    return re.compile(r"\b(?:TODO|FIXME)\b"), "TODO/FIXME", None, None
+
+
+def _word(m):
+    n = m.group("n").strip("\"“”'‘’ ")
+    return re.compile(re.escape(n), re.I), f"'{n}'", None, None
+
+
+def _find_css(m, text, cwd):
+    label = f"css class {m.group('n')}"
+    n = re.escape(m.group("n"))
+    defined = re.compile(rf"(?<![\w-])\.{n}(?![\w-])")
+    used = re.compile(rf"class(?:Name)?\s*[=:]\s*[\"'{{`][^\"'`]*(?<![\w-]){n}(?![\w-])", re.I)
+    html = (".html", ".htm", ".vue", ".jsx", ".tsx", ".svelte", ".php", ".js", ".ts", ".erb", ".twig")
+    return _section(f"Defined ({label}):", _grep(cwd, defined, CSS_EXT)) + "\n" + _section("Used:", _grep(cwd, used, html))
+
+
+W = r"[\w-]+"
+Q = r"[\"“'‘]?"
+# Ordered rules: first match wins. To add a chore: write a function (m, text, cwd) -> str, add a (regex, function) row.
+# Group names: n = the name looked up, z = zip file, e = extension, d = days, t = tag.
+CHORES = [
+    (r"(?:\bunzip\b|แตกไฟล์|แตก zip)\s*[\"']?(?P<z>[^\s\"']+\.zip)", _unzip),
+    (r"\bzip\b|ซิป|บีบอัด", _zip),
+    (r"(?:css\s*class|คลาส\s*css|class\s*name|class\s*css)\s+\.?(?P<n>" + W + ")", _find_css),
+    (r"<?(?P<t>div|span|section|article|a|button|ul|li|p|img|input|form|header|footer|nav|main|h[1-6]|table)>?\s+class\s+\.?(?P<n>" + W + ")", _search(_tag)),
+    (r"(?:find|หา|ค้นหา)\s*id\s+#?(?P<n>" + W + ")", _search(_id)),
+    (r"(?:find|หา|ค้นหา)\s*(?:component|คอมโพเนนต์)\s+(?P<n>\w+)", _search(_component)),
+    (r"(?:find|หา|ค้นหา)\s*(?:function|ฟังก์ชัน|def)\s+(?P<n>\w+)", _search(_function)),
+    (r"(?:find|หา|ค้นหา)\s*(?:route|api|endpoint|url|เส้นทาง)\s+" + Q + r"(?P<n>/\S*?)" + Q + r"(?:\s|$)", _search(_route)),
+    (r"(?:find|หา|ค้นหา)\s*(?:env|ตัวแปร)\s+(?P<n>\w+)", _search(_env)),
+    (r"(?:who|ใคร)\s*(?:imports?|use|ใช้)\s+(?P<n>[\w./-]+)", _search(_imports)),
+    (r"(?:find|หา|ค้นหา)\s*(?:event|handler|อีเวนต์)\s+(?P<n>\w+)", _search(_event)),
+    (r"(?:img|image|รูป)\s+(?:without|no|missing|ไม่มี)\s*alt|alt\s*(?:ว่าง|empty|missing)", _search(_img_alt)),
+    (r"(?:find|หา|ค้นหา)\s*meta\s+(?P<n>[\w:-]+)", _search(_meta)),
+    (r"(?:find|หา|ค้นหา)\s*(?:package|dependency|แพ็กเกจ)\s+(?P<n>[\w@/.-]+)", _search(_package)),
+    (r"(?:list|find|show|หา|แสดง)\s*(?:all\s*)?(?:todo|fixme)", _search(_todo)),
+    (r"(?:find|หา|ค้นหา)\s*(?:file|ไฟล์)\s*(?:ชื่อ|named)?\s*(?P<n>\S+)", _filename),
+    (r"(?:all|ทุกไฟล์|ไฟล์ทั้งหมด|list)\s*\*?\.(?P<e>\w+)\b", _ext),
+    (r"(?:older than|เก่ากว่า)\s*(?P<d>\d+)|ไฟล์เก่า|old files", _older),
+    (r"\b(?:recent|recently changed)|ล่าสุด", _recent),
+    (r"\b(?:largest|biggest)|ใหญ่สุด|ไฟล์ใหญ่", _biggest),
+    (r"กี่ไฟล์|how many files|count files", _count),
+    (r"\b(?:list files|tree|ls)\b|แสดงไฟล์|โครงสร้าง", _tree),
+    (r"(?:class|คลาส)\s*(?P<n>\w+)", _search(_class_def)),
+    (r"(?:หาคำว่า|ค้นหาคำว่า|คำว่า|word|search|grep|ค้นหาคำ|ค้นหา|หาคำ)\s*(?P<n>.+?)(?:\s*(?:นี้|นี่|here|this|project|โปรเจกต์|อยู่ไฟล์ไหน|อยู่ที่ไหน|ที่ไหน|อยู่|where))*\s*$", _search(_word)),
+]
+CHORES = [(re.compile(r, re.I), fn) for r, fn in CHORES]
+
+
+def local_chore(prompt, words, cwd):
+    """Zero-token chores for web and file work. Returns text, or None to hand over to the lite model.
+    shortcut: regex intent matching on the whole prompt, upgrade to the lite model only when a phrasing is missed (it falls through there)."""
+    text = prompt
+    for w in sorted(words, key=len, reverse=True):
+        text = re.sub(re.escape(w), " ", text, flags=re.I)
+    for rx, fn in CHORES:
+        m = rx.search(text)
+        if m:
+            return fn(m, text, cwd)
+    quoted = re.search(r"[\"“'‘]([^\"”'’]+)[\"”'’]", text)  # a bare "quoted text in folder" is a word search
+    if quoted:
+        return _capped(_grep(cwd, re.compile(re.escape(quoted.group(1)), re.I)), f"No match for '{quoted.group(1)}' under {cwd}")
+    return None
+
+
+def run_word_trigger(cfg, prompt):
+    """Run a file chore with the lite model and return its reply, or None to let the main model take the prompt.
+    shortcut: zip needs claude (agy and codex run read-only here), upgrade when they get a scoped write tool."""
+    words = cfg.get("word_triggers") if isinstance(cfg.get("word_triggers"), list) else DEFAULT_WORD_TRIGGERS
+    try:
+        done = local_chore(prompt, [w for w in words if isinstance(w, str) and w], os.getcwd())
+    except (OSError, zipfile.BadZipFile) as err:
+        done = f"Failed: {err}"
+    if done:
+        return done
+    provider = resolve_backend(cfg)
+    if provider == "agy":
+        model = _str_cfg(cfg, "word_trigger_model", "") or _str_cfg(cfg, "agy_translate_model", "gemini-4-hydrogen-low")
+        # plan mode is the read-only mode; unverified that agy -p keeps its read tools there
+        res, text = _run_agy(shutil.which("agy") or "agy", model, WORD_TRIGGER_RULES_RO + "\n\n" + prompt, ("--mode", "plan"), 100)
+        return text or None
+    if provider == "codex":
+        model = _str_cfg(cfg, "word_trigger_model", "gpt-5.6-luna")  # smallest codex model on ChatGPT accounts; auto-lite is rejected
+        res = _run_cli([shutil.which("codex") or "codex", "exec", "-s", "read-only", "--skip-git-repo-check", "--ephemeral", "-m", model, "-"],
+                       f"codex ({model})", stdin_text=WORD_TRIGGER_RULES_RO + "\n\n" + prompt, timeout=100)
+        return res.stdout.strip() if res.returncode == 0 and res.stdout.strip() else None
+    if provider != "claude":
+        return None
+    model = _str_cfg(cfg, "word_trigger_model", "haiku")
+    res = _run_cli(
+        [shutil.which("claude") or "claude", "-p", "--model", model, "--disable-slash-commands", "--strict-mcp-config",
+         "--allowedTools", "Glob Grep Read Bash(zip:*) Bash(ls:*) Bash(du:*)", "--disallowedTools", "Bash(zip:* -m*)",
+         "--append-system-prompt", WORD_TRIGGER_RULES],
+        f"claude ({model})", stdin_text=prompt, timeout=100,
+    )
+    return res.stdout.strip() if res.returncode == 0 and res.stdout.strip() else None
+
+
+def manage_triggers(cfg, args):
+    words = cfg.get("word_triggers")
+    words = list(DEFAULT_WORD_TRIGGERS if not isinstance(words, list) else words)
+    action, word = (args[0] if args else "list"), " ".join(args[1:]).strip()
+    if action in ("add", "rm") and not word:
+        print("Usage: distill.py --trigger list|add <word>|rm <word>", file=sys.stderr)
+        sys.exit(1)
+    if action == "add" and word.lower() not in (w.lower() for w in words):
+        words.append(word)
+    elif action == "rm":
+        words = [w for w in words if w.lower() != word.lower()]
+    elif action not in ("list", "add"):
+        print("Usage: distill.py --trigger list|add <word>|rm <word>", file=sys.stderr)
+        sys.exit(1)
+    if action != "list":
+        cfg["word_triggers"] = words
+        save_config(cfg)
+    print("pdistill word triggers: " + (", ".join(words) or "(none, off)"))
 
 
 # agy 1.5 dropped these short names; existing configs still use them
 AGY_MODEL_ALIASES = {"flash-lite": "gemini-4-hydrogen-low", "flash": "gemini-4-hydrogen-medium"}
 
 
-def _run_agy(agy_bin, model, prompt):
+def _run_agy(agy_bin, model, prompt, extra=(), timeout=60):
     """Return (process, reply). stream-json keeps the prompt on stdin; `agy -p` only takes it as an argument."""
     res = _run_cli(
-        [agy_bin, "--model", AGY_MODEL_ALIASES.get(model, model), "--disable-slash-commands",
+        [agy_bin, "--model", AGY_MODEL_ALIASES.get(model, model), "--disable-slash-commands", *extra,
          "--input-format", "stream-json", "--output-format", "stream-json"],
         f"agy ({model})",
         stdin_text=json.dumps({"event": "user", "message": {"role": "user", "content": prompt}}) + "\n",
+        timeout=timeout,
     )
     for line in res.stdout.splitlines():
         try:
@@ -1237,6 +1567,7 @@ def invoke_lite_model(cfg, prompt, provider_override=None):
 
     if provider == "agy":
         model = _str_cfg(cfg, "translate_model", "") or _str_cfg(cfg, "agy_translate_model", "gemini-4-hydrogen-low")
+        model = AGY_MODEL_ALIASES.get(model, model)  # a config written by an older install still says flash-lite
         agy_bin = shutil.which("agy") or "agy"
         res, text = _run_agy(agy_bin, model, prompt)
         if text:
@@ -1489,6 +1820,17 @@ def run_self_update(check_only=False):
     sys.exit(res.returncode)
 
 
+def _home_blocked():
+    """True when a CLI sandbox (agy) forbids reading ~/.pdistill: then settings and stats would look empty, not missing."""
+    try:
+        os.listdir(PDISTILL_DIR)
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+    return False
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -1506,6 +1848,13 @@ def main():
         return
     if args and args[0] == "--update":
         run_self_update(check_only="--check" in args[1:])
+        return
+    if args and args[0] == "--statusline" and len(args) == 1 and _home_blocked():
+        print("pdistill: stats hidden by this CLI's sandbox (run /pdistill usage in a normal terminal)")  # one line: it ends every reply
+        return
+    if args and args[0] in ("-s", "--stats", "--status", "-log", "--log") and _home_blocked():
+        print(f"pdistill cannot read {PDISTILL_DIR}: this CLI's sandbox blocks your home folder, so settings and stats would show as empty.\n"
+              f"Run `python3 {os.path.abspath(__file__)} --status --plain` in a normal terminal, or allow {PDISTILL_DIR} in the CLI's sandbox settings.")
         return
     if args and args[0] in ("-s", "--stats"):
         scope = "all"
@@ -1542,6 +1891,21 @@ def main():
 
     cfg = load_config()
 
+    if args and args[0] == "--trigger":
+        manage_triggers(cfg, args[1:])
+        return
+
+    if args and args[0] == "--word-trigger":
+        try:
+            reply = run_word_trigger(cfg, sys.stdin.read())
+        except RuntimeError:
+            reply = None
+        if reply:
+            print(reply)
+        else:
+            sys.exit(1)
+        return
+
     if args and args[0] == "--output":
         if len(args) < 2 or args[1].lower() not in ("on", "off", "true", "false"):
             print("Usage: distill.py --output on|off", file=sys.stderr)
@@ -1551,6 +1915,15 @@ def main():
         save_config(cfg)
         state = "ON (EN → literal native via lite model)" if enabled else "OFF"
         print(f"pdistill Phase 2 output_translate: {state}")
+        return
+
+    if args and args[0] == "--show":
+        if len(args) < 2 or args[1].lower() not in ("on", "off", "true", "false"):
+            print("Usage: distill.py --show on|off", file=sys.stderr)
+            sys.exit(1)
+        cfg["show_distilled"] = args[1].lower() in ("on", "true")
+        save_config(cfg)
+        print("pdistill show_distilled: " + ("ON. Claude Code: the hook shows the English version from the small model, no extra cost. Other CLIs: the main model prints it, which costs extra OUTPUT tokens at that model's output price (differs by provider and model). Keep off unless you use a large model or want to check." if cfg["show_distilled"] else "OFF (status bar only; recommended)"))
         return
 
     if args and args[0] == "--output-level":
@@ -1742,6 +2115,10 @@ Input:
         distilled, model = invoke_lite_model(cfg, meta, provider_override)
         raw_tok, out_tok, _, _ = record_stats_safe(raw_text, distilled, level, model, entry_type="input")
         print(distilled)
+        # the reply note costs ~12 input tokens; echoing the English version costs more output tokens on the (expensive) main model
+        # in the Claude Code hook the hook itself shows the English version (systemMessage), so the main model never has to
+        shown = str(cfg.get("show_distilled", False)).lower() in ("true", "on") and os.environ.get("PDISTILL_HOOK") != "1"
+        print("Reply note: print the English version above your answer." if shown else "Reply note: do not repeat the English version in your reply.")
         print(format_savings(raw_tok, out_tok, level, model))
     except Exception as exc:
         print(str(exc), file=sys.stderr)

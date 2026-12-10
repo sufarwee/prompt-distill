@@ -127,22 +127,66 @@ Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$
 /pdistill set L0|L1|L2|L3      # Set default level in ~/.pdistill/config.json
 /pdistill target en|same       # en = translate to EN + compress (default) | same = compress only
 /pdistill output on|off        # Toggle output translation add-on
+/pdistill show on|off          # Show the English version of your prompt, to check it or learn English (off by default). Claude Code: shown by the hook from the small model, no extra cost. Other CLIs: the main model prints it, which costs extra OUTPUT tokens at its output price (differs by provider and model)
+/pdistill trigger list|add|rm  # Word-trigger words: list | add <word> | rm <word> (zero-token file and web chores, see Word-trigger)
 /pdistill output level L0|L1|L2|L3  # Set reply verbosity independently from input level
 /pdistill output lang <code>   # Set output translation target language (auto|th|zh|ja|ko|...)
 /pdistill provider <name>      # Set backend provider (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # Switch between auto background mode and /pdistill-only
-/pdistill stats | log          # View overall + daily/weekly/monthly savings or history
+/pdistill log                  # Recent distill history
+/pdistill stats daily|weekly|monthly  # Savings by day / week / month
 /pdistill reset               # Clear stats and history (backup kept)
 /pdistill statusline on|off   # Show or hide the status bar (Claude Code, agy, Qwen CLI)
 /pdistill hook on|off         # Auto-distill and count every non-English prompt (Claude Code only; open a new session)
 raw: <prompt>                  # Bypass pdistill for a single message
 /pdistill lang auto|th         # Set the source language
-/pdistill status [usage|config|stats]  # One-screen status: settings + tokens saved (tabs in a real Terminal)
+/pdistill status               # Settings: provider, lite models, status bar, hook
+/pdistill usage                # Tokens saved today / yesterday / week / month / last 7 days
+/pdistill stats                # Activity: streaks, busiest day
+/pdistill config               # Levels, language, output translation
 /pdistill tools                # Tokens saved per tool (Claude Code, agy ...)
 /pdistill stats today|yesterday  # Tokens saved today / yesterday
 /pdistill help                 # List every command
 /pdistill update               # Update the skill
 ```
+
+## Word-trigger: file and web-dev chores that cost no tokens
+
+Put a trigger word (default `in folder` or `ในโฟลเดอร์`) in a prompt and the hook answers it **without calling your main model**: no main-model tokens, and your 5-minute and 1-hour prompt cache stays untouched. It needs the hook (`/pdistill hook on`). Start a prompt with `raw:` to skip it. Manage the words with `/pdistill trigger list|add <word>|rm <word>`; the installer asks whether to turn it on.
+
+**Zero tokens (plain Python, any provider, read-only except zip/unzip):**
+
+| You type | It does |
+|---|---|
+| `find file notes in folder` | files whose name contains `notes` |
+| `find class LoginForm in folder` | `class`/`interface`/`struct` definitions |
+| `หาคำว่า ส่งฟอร์ม ในโฟลเดอร์นี้อยู่ไฟล์ไหน` or `"ส่งฟอร์ม" in folder` | every line with that text, path and line number |
+| `find css class btn-primary in folder` | where `.btn-primary` is defined (css/scss/less) and where it is used |
+| `find div class card in folder` | `<div class="card">` (any tag: span, a, button, li, h1...) |
+| `find id top in folder` | `id="top"` and `#top {` |
+| `find component Navbar in folder` | definition and `<Navbar` uses |
+| `find function submitForm in folder` | `function` / `def` / arrow-function definitions |
+| `find api /api/users in folder` | where that route or URL string appears |
+| `find env DATABASE_URL in folder` | `.env` and code that reads it |
+| `who imports Navbar in folder` | `import` / `require` / `from` lines |
+| `find event click in folder` | `onClick=`, `addEventListener('click'`, `@click` |
+| `img without alt in folder` | `<img>` tags with no `alt` |
+| `find meta description in folder` | `<meta name="description">` |
+| `find package axios in folder` | `package.json`, `pyproject.toml`, `requirements.txt` ... |
+| `list todo in folder` | `TODO` / `FIXME` lines |
+| `list files in folder` | tree, 3 levels deep |
+| `recent files in folder` / `largest files in folder` | 20 newest / biggest files |
+| `how many files in folder` | total and top 10 extensions |
+| `files older than 30 days in folder` | report only; **you** decide what to delete |
+| `all .css in folder` | every file with that extension |
+| `zip src in folder` / `unzip src.zip in folder` | new `.zip` / new folder, never overwrites; skips `.git`, `node_modules` |
+| `/pdistill status`, `stats`, `help`, `commands`, `log` | the screen, from the hook |
+
+Anything else with a trigger word (for example "which image shows a red hat in folder") goes to the smallest model, read-only: Haiku on Claude Code, `gpt-5.6-luna` on Codex (the free-plan model; set `word_trigger_model` to change). `agy` is not working yet: headless mode refuses its shell commands. If the lite model fails, the prompt goes to your main model as normal, so nothing is lost.
+
+Limits: regex on one line at a time, so tags split over several lines and class names built in code (`"btn-" + type`) are missed. Results are capped at 50 lines; files over 2 MB and non-text files are skipped. It never deletes or moves anything.
+
+**Adding a chore** (see `CONTRIBUTING.md`): write `fn(m, text, cwd) -> str` in `skills/pdistill/scripts/distill.py` and add one `(regex, fn)` row to `CHORES`.
 
 ## Terminal commands
 

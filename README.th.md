@@ -18,7 +18,7 @@
 - **ไม่สลับโมเดล:** ไม่รัน `/model` เลย prompt cache ของคุณจึงยังอยู่
 - **ใช้งานได้กับ:** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Windows), GLM, Kimi และ Trae
 
-**ผู้พัฒนา:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee  
+**ผู้พัฒนา:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com  
 **Repo:** https://github.com/sufarwee/prompt-distill • **สัญญาอนุญาต:** Apache-2.0
 
 ---
@@ -215,6 +215,44 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 
 ---
 
+## Word-trigger: งานไฟล์และงานเว็บที่ไม่เสียโทเค็น
+
+ใส่คำ trigger (ค่าเริ่มต้น `in folder` หรือ `ในโฟลเดอร์`) ในพรอมต์ แล้ว hook จะตอบให้ **โดยไม่เรียกโมเดลหลัก** ไม่เสียโทเค็นของโมเดลหลัก และ prompt cache 5 นาที / 1 ชั่วโมงไม่ถูกแตะ ต้องเปิด hook ก่อน (`/pdistill hook on`) พิมพ์ `raw:` นำหน้าเพื่อข้าม จัดการคำด้วย `/pdistill trigger list|add <คำ>|rm <คำ>` ตอนติดตั้งมีคำถามให้เลือกเปิดหรือปิด
+
+**ไม่เสียโทเค็นเลย (Python ล้วน ใช้ได้ทุก provider อ่านอย่างเดียว ยกเว้น zip/unzip):**
+
+| พิมพ์ | ผลลัพธ์ |
+|---|---|
+| `find file notes in folder` | ไฟล์ที่ชื่อมีคำว่า `notes` |
+| `find class LoginForm in folder` | ที่ประกาศ `class` / `interface` / `struct` |
+| `หาคำว่า ส่งฟอร์ม ในโฟลเดอร์นี้อยู่ไฟล์ไหน` หรือ `"ส่งฟอร์ม" in folder` | ทุกบรรทัดที่มีคำนั้น พร้อม path และเลขบรรทัด |
+| `find css class btn-primary in folder` | ที่กำหนด `.btn-primary` (css/scss/less) และที่ใช้งาน |
+| `find div class card in folder` | `<div class="card">` (tag อื่นได้ เช่น span, a, button, li, h1) |
+| `find id top in folder` | `id="top"` และ `#top {` |
+| `find component Navbar in folder` | ที่ประกาศ และที่ใช้ `<Navbar` |
+| `find function submitForm in folder` | ที่ประกาศ `function` / `def` / arrow function |
+| `find api /api/users in folder` | ที่มี route หรือ URL นั้น |
+| `find env DATABASE_URL in folder` | `.env` และโค้ดที่อ่านค่านี้ |
+| `who imports Navbar in folder` | บรรทัด `import` / `require` / `from` |
+| `find event click in folder` | `onClick=`, `addEventListener('click'`, `@click` |
+| `img without alt in folder` | `<img>` ที่ไม่มี `alt` |
+| `find meta description in folder` | `<meta name="description">` |
+| `find package axios in folder` | `package.json`, `pyproject.toml`, `requirements.txt` ... |
+| `list todo in folder` | บรรทัด `TODO` / `FIXME` |
+| `list files in folder` | โครงสร้างไฟล์ลึก 3 ระดับ |
+| `recent files in folder` / `largest files in folder` | 20 ไฟล์ล่าสุด / ใหญ่สุด |
+| `how many files in folder` | จำนวนไฟล์ และ 10 นามสกุลที่พบมากสุด |
+| `files older than 30 days in folder` | รายงานเท่านั้น **คุณ** เป็นคนตัดสินใจลบเอง |
+| `all .css in folder` | ทุกไฟล์ที่มีนามสกุลนั้น |
+| `zip src in folder` / `unzip src.zip in folder` | สร้าง `.zip` ใหม่ / โฟลเดอร์ใหม่ ไม่ทับของเดิม ข้าม `.git`, `node_modules` |
+| `/pdistill status`, `stats`, `help`, `commands`, `log` | แสดงหน้าจอจาก hook |
+
+งานอื่นที่มีคำ trigger (เช่น "รูปไหนใส่หมวกแดง ในโฟลเดอร์") จะส่งให้โมเดลเล็กสุดแบบอ่านอย่างเดียว: Haiku บน Claude Code, `gpt-5.6-luna` บน Codex (โมเดลของบัญชีฟรี เปลี่ยนได้ที่ `word_trigger_model`) ส่วน `agy` ยังใช้ไม่ได้ เพราะโหมดไม่โต้ตอบปฏิเสธคำสั่ง shell ถ้าโมเดลเล็กล้มเหลว พรอมต์จะไปถึงโมเดลหลักตามปกติ จึงไม่มีอะไรหาย
+
+ข้อจำกัด: ใช้ regex ทีละบรรทัด จึงไม่เจอ tag ที่ขึ้นหลายบรรทัด และ class ที่สร้างในโค้ด (`"btn-" + type`) ผลลัพธ์จำกัด 50 บรรทัด ข้ามไฟล์ใหญ่กว่า 2 MB และไฟล์ที่ไม่ใช่ข้อความ ไม่ลบหรือย้ายไฟล์ใดๆ
+
+**เพิ่มงานใหม่** (ดู `CONTRIBUTING.md`): เขียน `fn(m, text, cwd) -> str` ใน `skills/pdistill/scripts/distill.py` แล้วเพิ่มแถว `(regex, fn)` ใน `CHORES`
+
 ## วิธีใช้
 
 ### ระดับการย่อ (ค่าเริ่มต้น `L1`)
@@ -232,12 +270,18 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill set L0|L1|L2|L3      # ตั้งระดับเริ่มต้นใน ~/.pdistill/config.json
 /pdistill target en|same       # en = แปลเป็น EN + ย่อ (ค่าเริ่มต้น) | same = ย่ออย่างเดียว
 /pdistill output on|off        # เปิด/ปิด add-on แปลคำตอบ
+/pdistill show on|off          # แสดงข้อความอังกฤษของพรอมต์ เพื่อตรวจแปลหรือเรียนภาษา (ปิดเป็นค่าเริ่มต้น) Claude Code: hook แสดงจากโมเดลเล็ก ไม่เสียเพิ่ม CLI อื่น: โมเดลหลักพิมพ์ จึงเสียโทเค็น output เพิ่ม ตามราคา output ของแต่ละโมเดล (ต่างกันตามยี่ห้อ)
+/pdistill trigger list|add|rm  # คำ trigger: list | add <คำ> | rm <คำ> (งานไฟล์และงานเว็บที่ไม่เสียโทเค็น ดูหัวข้อ Word-trigger)
 /pdistill output level L0|L1|L2|L3  # ตั้งความละเอียดของคำตอบแยกจากระดับขาเข้า
 /pdistill output lang <code>   # ตั้งภาษาปลายทางของการแปลคำตอบ (auto|th|zh|ja|ko|...)
 /pdistill provider <name>      # ตั้งผู้ให้บริการเบื้องหลัง (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # สลับระหว่างโหมดทำงานอัตโนมัติ กับเฉพาะ /pdistill
-/pdistill stats | log          # ดูยอดประหยัดรวม + รายวัน/สัปดาห์/เดือน หรือประวัติ
-/pdistill status [usage|config|stats]  # หน้าสถานะจอเดียว: ตั้งค่า + token ที่ประหยัด (ใน Terminal เป็นแท็บ)
+/pdistill log                  # ประวัติการกลั่นล่าสุด
+/pdistill stats daily|weekly|monthly  # ยอดประหยัดรายวัน / สัปดาห์ / เดือน
+/pdistill status               # ตั้งค่า: provider, โมเดลเล็ก, แถบสถานะ, hook
+/pdistill usage                # token ที่ประหยัด วันนี้ / เมื่อวาน / สัปดาห์ / เดือน / 7 วันล่าสุด
+/pdistill stats                # กิจกรรม: สตรีก, วันที่ใช้มากสุด
+/pdistill config               # ระดับ, ภาษา, การแปลผลลัพธ์
 /pdistill tools                # token ที่ประหยัดแยกตามเครื่องมือ (Claude Code, agy ...)
 /pdistill stats today|yesterday  # token ที่ประหยัดวันนี้ / เมื่อวาน
 /pdistill help                 # รายการคำสั่งทั้งหมด
@@ -246,6 +290,8 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill hook on|off         # ย่อและนับทุกพรอมต์ที่ไม่ใช่ภาษาอังกฤษโดยอัตโนมัติ (เฉพาะ Claude Code; เปิดเซสชันใหม่)
 raw: <prompt>                  # ข้าม pdistill เฉพาะข้อความเดียว
 ```
+
+โครงสร้างการทำงานสำหรับนักพัฒนา: [readflows.md](readflows.md) (hook, ช่องทางส่งข้อความ, บทเรียนเรื่อง sandbox)
 
 สถิติ, add-on แปลคำตอบ และประวัติใน terminal (`distill.py`):
 ```bash
@@ -302,4 +348,4 @@ Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$
 
 ---
 
-**ผู้พัฒนาและผู้ดูแล:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
+**ผู้พัฒนาและผู้ดูแล:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com

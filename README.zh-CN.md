@@ -18,7 +18,7 @@
 - **不切换模型：** 从不执行 `/model`，因此提示缓存得以保留。
 - **支持：** Claude Code、Antigravity (`agy`)、Gemini CLI、OpenCode、Codex、JCode、Qwen、DeepSeek Harness (Mac/Windows)、GLM、Kimi 和 Trae。
 
-**作者:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee  
+**作者:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com  
 **仓库:** https://github.com/sufarwee/prompt-distill • **许可证:** Apache-2.0
 
 ---
@@ -220,12 +220,18 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill set L0|L1|L2|L3      # 在 ~/.pdistill/config.json 中设置默认级别
 /pdistill target en|same       # en = 译为英语并压缩（默认） | same = 仅压缩
 /pdistill output on|off        # 开关输出翻译 add-on
+/pdistill show on|off          # 显示提示词的英文版本，用于检查或学习英语 (默认关闭)。Claude Code: 由 hook 显示小模型的结果，无额外成本。其他 CLI: 由主模型输出，会按该模型的输出单价额外消耗 OUTPUT token (因提供方和模型而异)
+/pdistill trigger list|add|rm  # 触发词: list | add <词> | rm <词> (零 token 的文件和 Web 任务，见 Word-trigger)
 /pdistill output level L0|L1|L2|L3  # 独立于输入级别设置回复详略
 /pdistill output lang <code>   # 设置输出翻译目标语言 (auto|th|zh|ja|ko|...)
 /pdistill provider <name>      # 设置后端提供商 (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # 在后台自动模式与仅 /pdistill 之间切换
-/pdistill stats | log          # 查看总体 + 每日/每周/每月节省量或历史记录
-/pdistill status [usage|config|stats]  # 单屏状态: 设置 + 节省的 token (在终端中为标签页)
+/pdistill log                  # 最近的历史
+/pdistill stats daily|weekly|monthly  # 按日 / 周 / 月的节省
+/pdistill status               # 设置: 提供方、轻量模型、状态栏、hook
+/pdistill usage                # 节省的 token 今天 / 昨天 / 本周 / 本月 / 最近 7 天
+/pdistill stats                # 活动: 连续天数、最活跃的一天
+/pdistill config               # 级别、语言、输出翻译
 /pdistill tools                # 按工具统计节省的 token (Claude Code, agy ...)
 /pdistill stats today|yesterday  # 今天 / 昨天节省的 token
 /pdistill help                 # 全部命令列表
@@ -290,4 +296,8 @@ Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$
 
 ---
 
-**作者与维护者:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
+**作者与维护者:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com
+
+## Word-trigger: 零 token 任务
+
+在提示词里加入触发词 (默认 `in folder` / `ในโฟลเดอร์`)，文件和 Web 任务由纯 Python 完成，不调用主模型 (0 token，提示缓存不受影响)。代码无法识别的交给最小模型，只读。示例: `find class LoginForm in folder`, `zip src in folder`。管理: `/pdistill trigger list|add|rm`。完整表格: [README.md](README.md#word-trigger-file-and-web-dev-chores-that-cost-no-tokens)

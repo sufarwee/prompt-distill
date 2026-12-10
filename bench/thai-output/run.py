@@ -1,4 +1,4 @@
-# Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
+# Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com
 import json, subprocess, sys, os
 from concurrent.futures import ThreadPoolExecutor
 DISTILL = os.path.expanduser("~/.claude/skills/pdistill/scripts/distill.py")

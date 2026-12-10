@@ -18,7 +18,7 @@
 - **모델 전환 없음:** `/model`을 실행하지 않으므로 프롬프트 캐시가 유지됩니다.
 - **지원 도구:** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Windows), GLM, Kimi, Trae.
 
-**작성자:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee  
+**작성자:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com  
 **저장소:** https://github.com/sufarwee/prompt-distill • **라이선스:** Apache-2.0
 
 ---
@@ -220,12 +220,18 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill set L0|L1|L2|L3      # ~/.pdistill/config.json의 기본 레벨 설정
 /pdistill target en|same       # en = 영어 번역 + 압축 (기본값) | same = 압축만
 /pdistill output on|off        # 출력 번역 추가 기능 켜기/끄기
+/pdistill show on|off          # 프롬프트의 영어 버전을 표시 (확인 또는 영어 학습용, 기본값 꺼짐). Claude Code: hook이 작은 모델 결과를 표시하며 추가 비용 없음. 다른 CLI: 메인 모델이 출력하므로 해당 모델의 출력 단가로 OUTPUT 토큰이 추가로 듦 (제공자와 모델마다 다름)
+/pdistill trigger list|add|rm  # 트리거 단어: list | add <단어> | rm <단어> (토큰 0의 파일·웹 작업, Word-trigger 참조)
 /pdistill output level L0|L1|L2|L3  # 입력 레벨과 별개로 답변 상세도 설정
 /pdistill output lang <code>   # 출력 번역 대상 언어 설정 (auto|th|zh|ja|ko|...)
 /pdistill provider <name>      # 백엔드 프로바이더 설정 (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # 자동 백그라운드 모드와 /pdistill 전용 모드 전환
-/pdistill stats | log          # 전체 + 일별/주별/월별 절감량 또는 기록 보기
-/pdistill status [usage|config|stats]  # 한 화면 상태: 설정 + 절감 토큰 (터미널에서는 탭)
+/pdistill log                  # 최근 기록
+/pdistill stats daily|weekly|monthly  # 일 / 주 / 월별 절약
+/pdistill status               # 설정: 제공자, 경량 모델, 상태 표시줄, hook
+/pdistill usage                # 절약한 토큰 오늘 / 어제 / 주 / 월 / 최근 7일
+/pdistill stats                # 활동: 연속 일수, 가장 활발한 날
+/pdistill config               # 레벨, 언어, 출력 번역
 /pdistill tools                # 도구별 절감 토큰 (Claude Code, agy ...)
 /pdistill stats today|yesterday  # 오늘 / 어제 절감 토큰
 /pdistill help                 # 전체 명령 목록
@@ -290,4 +296,8 @@ Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$
 
 ---
 
-**작성자 및 관리자:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
+**작성자 및 관리자:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com
+
+## Word-trigger: 토큰 0 작업
+
+프롬프트에 트리거 단어(기본 `in folder` / `ในโฟลเดอร์`)를 넣으면 파일·웹 작업을 메인 모델 호출 없이 순수 Python이 처리합니다 (토큰 0, 프롬프트 캐시 영향 없음). 코드가 알아보지 못하면 가장 작은 모델이 읽기 전용으로 처리합니다. 예: `find class LoginForm in folder`, `zip src in folder`. 관리: `/pdistill trigger list|add|rm`. 전체 표: [README.md](README.md#word-trigger-file-and-web-dev-chores-that-cost-no-tokens)

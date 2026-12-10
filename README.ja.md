@@ -18,7 +18,7 @@
 - **モデルを切り替えない:** `/model` を一切実行しないため、プロンプトキャッシュが維持されます。
 - **対応ツール:** Claude Code、Antigravity (`agy`)、Gemini CLI、OpenCode、Codex、JCode、Qwen、DeepSeek Harness (Mac/Windows)、GLM、Kimi、Trae。
 
-**作成者:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee  
+**作成者:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com  
 **リポジトリ:** https://github.com/sufarwee/prompt-distill • **ライセンス:** Apache-2.0
 
 ---
@@ -220,12 +220,18 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill set L0|L1|L2|L3      # ~/.pdistill/config.json のデフォルトレベルを設定
 /pdistill target en|same       # en = 英語に翻訳 + 圧縮（デフォルト） | same = 圧縮のみ
 /pdistill output on|off        # 出力翻訳 add-on の切り替え
+/pdistill show on|off          # プロンプトの英語版を表示 (確認や英語学習用、デフォルトはオフ)。Claude Code: hook が小型モデルの結果を表示、追加コストなし。他の CLI: メインモデルが出力するため、そのモデルの出力単価で OUTPUT トークンが追加でかかる (プロバイダとモデルで異なる)
+/pdistill trigger list|add|rm  # トリガー語: list | add <語> | rm <語> (トークン消費ゼロのファイル・Web 作業、Word-trigger 参照)
 /pdistill output level L0|L1|L2|L3  # 返答の詳しさを入力レベルとは独立して設定
 /pdistill output lang <code>   # 出力翻訳の対象言語を設定 (auto|th|zh|ja|ko|...)
 /pdistill provider <name>      # バックエンドプロバイダーを設定 (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # バックグラウンド自動モードと /pdistill 限定を切り替え
-/pdistill stats | log          # 全体 + 日別/週別/月別の削減量または履歴を表示
-/pdistill status [usage|config|stats]  # 1画面のステータス: 設定 + 削減トークン (Terminalではタブ表示)
+/pdistill log                  # 最近の履歴
+/pdistill stats daily|weekly|monthly  # 日 / 週 / 月ごとの節約
+/pdistill status               # 設定: プロバイダ、軽量モデル、ステータスバー、hook
+/pdistill usage                # 節約トークン 今日 / 昨日 / 週 / 月 / 直近7日
+/pdistill stats                # アクティビティ: 連続日数、最も多い日
+/pdistill config               # レベル、言語、出力翻訳
 /pdistill tools                # ツール別の削減トークン (Claude Code, agy ...)
 /pdistill stats today|yesterday  # 今日 / 昨日の削減トークン
 /pdistill help                 # 全コマンド一覧
@@ -290,4 +296,8 @@ Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$
 
 ---
 
-**作成者・メンテナー:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
+**作成者・メンテナー:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com
+
+## Word-trigger: トークン0の作業
+
+プロンプトにトリガー語 (既定は `in folder` / `ในโฟลเดอร์`) を入れると、ファイル・Web 作業はメインモデルを呼ばず純粋な Python が処理します (0 トークン、プロンプトキャッシュも影響なし)。コードで判別できないものは最小モデルが読み取り専用で処理。例: `find class LoginForm in folder`, `zip src in folder`。管理: `/pdistill trigger list|add|rm`。完全な表: [README.md](README.md#word-trigger-file-and-web-dev-chores-that-cost-no-tokens)

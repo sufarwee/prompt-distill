@@ -25,7 +25,7 @@ RULE_BODY = f"""{START_MARKER}
   - When output_translate is true: Have the primary model respond strictly in English (EN), then use the smallest lite model to translate that English response literally into the user's conversation language (output_lang) WITHOUT summarizing or omitting any detail, code block, or path.
 - Preserve every inline image attachment, [Image #n], or image file path anchored directly to its corresponding step.
 - Split multi-clause instructions separated by "," or "." into numbered steps so nothing is dropped.
-- Show a 1-line token-savings bar after Distilled (EN): `⚡ pdistill [<level>] ███████░░░ <pct>% saved this prompt (~<raw>→<en> tokens) • <lite_model> (cache intact)`.
+- Print the Distilled (EN) block only when distill.py's `Reply note` says to (config show_distilled, default off). Show a 1-line token-savings bar after it: `⚡ pdistill [<level>] ███████░░░ <pct>% saved this prompt (~<raw>→<en> tokens) • <lite_model> (cache intact)`.
 - Constraints: Do not run git commands or alter unrelated UI colors/styles unless explicitly requested.
 {END_MARKER}"""
 
@@ -265,13 +265,13 @@ def main():
     if "--help" in argv or "-h" in argv:
         print(
             f"Usage: pdistill-install [--manual] [--output-translate] [--level=L0|L1|L2|L3] "
-            f"[--provider=auto|agy|...] [--installed-only] [--uninstall [--purge]] [--doctor] [--yes] "
+            f"[--provider=auto|agy|...] [--word-trigger|--no-word-trigger] [--installed-only] [--uninstall [--purge]] [--doctor] [--yes] "
             f"[--only={','.join(targets.keys())}]"
         )
         sys.exit(0)
 
     flags = {"--manual", "--auto", "--output-translate", "--no-output-translate", "--installed-only",
-             "--uninstall", "--purge", "--doctor", "--yes", "-y"}
+             "--uninstall", "--purge", "--doctor", "--yes", "-y", "--word-trigger", "--no-word-trigger"}
     bad = [a for a in argv if a not in flags and not a.startswith(("--only=", "--level=", "--provider="))]
     if bad:
         print(f"[ERROR] Unknown argument(s): {' '.join(bad)} (use --name=value; see --help)")
@@ -300,6 +300,7 @@ def main():
     enable_out = "--output-translate" in argv
     disable_out = "--no-output-translate" in argv
     is_yes = "--yes" in argv or "-y" in argv
+    word_trigger = True if "--word-trigger" in argv else False if "--no-word-trigger" in argv else None
     level_arg = next((a for a in argv if a.startswith("--level=")), None)
     chosen_level = level_arg.replace("--level=", "").strip().upper() if level_arg else None
     provider_arg = next((a for a in argv if a.startswith("--provider=")), None)
@@ -340,8 +341,19 @@ def main():
                 chosen_provider = "agy" if ans == "2" else "auto"
             except (EOFError, KeyboardInterrupt):
                 chosen_provider = "auto"
+        if word_trigger is None:
+            print("\nWord-trigger: your own trigger words send simple file chores to the smallest model and skip your main model, so it costs no main-model tokens.")
+            print('  Examples (default words "in folder", "ในโฟลเดอร์"; edit with /pdistill trigger add|rm):')
+            print('    "find css class btn in folder"   "หาคำว่า ส่งฟอร์ม ในโฟลเดอร์"   "zip src in folder"   "which image has a red hat in folder"')
+            print("  Needs the hook (/pdistill hook on). Find/search/zip/unzip cost zero tokens (plain code); other chores go to Haiku (Claude Code) or gpt-5.6-luna (Codex), read-only.")
+            print("  1) On  [Default]")
+            print("  2) Off (never used)")
+            try:
+                word_trigger = input("Select word-trigger [1/2] (default 1): ").strip() != "2"
+            except (EOFError, KeyboardInterrupt):
+                word_trigger = True
 
-    if is_manual or is_auto or enable_out or disable_out or chosen_provider or chosen_level:
+    if is_manual or is_auto or enable_out or disable_out or chosen_provider or chosen_level or word_trigger is False:
         try:
             with open(central_cfg, "r", encoding="utf-8") as f:
                 cfg = json.load(f)
@@ -358,6 +370,10 @@ def main():
             cfg["provider"] = chosen_provider
         if chosen_level in ("L0", "L1", "L2", "L3"):
             cfg["level"] = chosen_level
+        if word_trigger is False:
+            cfg["word_triggers"] = []
+        elif word_trigger and not cfg.get("word_triggers"):
+            cfg["word_triggers"] = ["ในโฟลเดอร์", "in folder"]
         with open(central_cfg, "w", encoding="utf-8") as f:
             json.dump(cfg, f, indent=2, ensure_ascii=False)
             f.write("\n")

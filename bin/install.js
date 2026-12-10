@@ -29,7 +29,7 @@ const ruleBlock = `${START_MARKER}
   - When output_translate is true: Have the primary model respond strictly in English (EN), then use the smallest lite model to translate that English response literally into the user's conversation language (output_lang) WITHOUT summarizing or omitting any detail, code block, or path.
 - Preserve every inline image attachment, [Image #n], or image file path anchored directly to its corresponding step.
 - Split multi-clause instructions separated by "," or "." into numbered steps so nothing is dropped.
-- Show a 1-line token-savings bar after Distilled (EN): \`⚡ pdistill [<level>] ███████░░░ <pct>% saved this prompt (~<raw>→<en> tokens) • <lite_model> (cache intact)\`.
+- Print the Distilled (EN) block only when distill.py's \`Reply note\` says to (config show_distilled, default off). Show a 1-line token-savings bar after it: \`⚡ pdistill [<level>] ███████░░░ <pct>% saved this prompt (~<raw>→<en> tokens) • <lite_model> (cache intact)\`.
 - Constraints: Do not run git commands or alter unrelated UI colors/styles unless explicitly requested.
 ${END_MARKER}`;
 
@@ -260,13 +260,13 @@ const args = process.argv.slice(2);
 
 if (args.includes("--help") || args.includes("-h")) {
   console.log(
-    `Usage: prompt-distill [--manual] [--output-translate] [--level=L0|L1|L2|L3] [--provider=auto|agy|...] [--installed-only] [--uninstall [--purge]] [--doctor] [--yes] [--only=${validKeys.join(",")}]`
+    `Usage: prompt-distill [--manual] [--output-translate] [--level=L0|L1|L2|L3] [--provider=auto|agy|...] [--word-trigger|--no-word-trigger] [--installed-only] [--uninstall [--purge]] [--doctor] [--yes] [--only=${validKeys.join(",")}]`
   );
   process.exit(0);
 }
 
 const flags = ["--manual", "--auto", "--output-translate", "--no-output-translate", "--installed-only",
-  "--uninstall", "--purge", "--doctor", "--yes", "-y"];
+  "--uninstall", "--purge", "--doctor", "--yes", "-y", "--word-trigger", "--no-word-trigger"];
 const badArgs = args.filter((a) => !flags.includes(a) && !/^--(only|level|provider)=/.test(a));
 if (badArgs.length) {
   console.log(`[ERROR] Unknown argument(s): ${badArgs.join(" ")} (use --name=value; see --help)`);
@@ -294,6 +294,7 @@ const isAuto = args.includes("--auto");
 const enableOut = args.includes("--output-translate");
 const disableOut = args.includes("--no-output-translate");
 const isYes = args.includes("--yes") || args.includes("-y");
+let wordTrigger = args.includes("--word-trigger") ? true : args.includes("--no-word-trigger") ? false : null;
 const levelArg = args.find((a) => a.startsWith("--level="));
 let chosenLevel = levelArg ? levelArg.replace("--level=", "").trim().toUpperCase() : null;
 const providerArg = args.find((a) => a.startsWith("--provider="));
@@ -307,7 +308,7 @@ async function askSetupIfFirstInstall(isFirstInstall) {
     !process.stdin.isTTY ||
     !process.stdout.isTTY
   ) {
-    return { level: chosenLevel, provider: chosenProvider };
+    return { level: chosenLevel, provider: chosenProvider, wordTrigger };
   }
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const ask = (q) => new Promise((res) => rl.question(q, res));
@@ -334,8 +335,20 @@ async function askSetupIfFirstInstall(isFirstInstall) {
     const ans = (await ask("Select backend [1/2] (default 1): ")).trim();
     prov = ans === "2" ? "agy" : "auto";
   }
+  let wt = wordTrigger;
+  if (wt === null) {
+    console.log(
+      "\nWord-trigger: your own trigger words send simple file chores to the smallest model and skip your main model, so it costs no main-model tokens."
+    );
+    console.log('  Examples (default words "in folder", "ในโฟลเดอร์"; edit with /pdistill trigger add|rm):');
+    console.log('    "find css class btn in folder"   "หาคำว่า ส่งฟอร์ม ในโฟลเดอร์"   "zip src in folder"   "which image has a red hat in folder"');
+    console.log("  Needs the hook (/pdistill hook on). Find/search/zip/unzip cost zero tokens (plain code); other chores go to Haiku (Claude Code) or gpt-5.6-luna (Codex), read-only.");
+    console.log("  1) On  [Default]");
+    console.log("  2) Off (never used)");
+    wt = (await ask("Select word-trigger [1/2] (default 1): ")).trim() !== "2";
+  }
   rl.close();
-  return { level: lvl, provider: prov };
+  return { level: lvl, provider: prov, wordTrigger: wt };
 }
 
 (async () => {
@@ -349,7 +362,8 @@ async function askSetupIfFirstInstall(isFirstInstall) {
   const setup = await askSetupIfFirstInstall(isFirstInstall);
   chosenLevel = setup.level;
   chosenProvider = setup.provider;
-  if (isManual || isAuto || enableOut || disableOut || chosenProvider || chosenLevel) {
+  wordTrigger = setup.wordTrigger;
+  if (isManual || isAuto || enableOut || disableOut || chosenProvider || chosenLevel || wordTrigger === false) {
     let cfg;
     try {
       cfg = JSON.parse(fs.readFileSync(centralConfigPath, "utf8"));
@@ -362,6 +376,8 @@ async function askSetupIfFirstInstall(isFirstInstall) {
     if (enableOut || disableOut) cfg.output_translate = enableOut;
     if (chosenProvider) cfg.provider = chosenProvider;
     if (["L0", "L1", "L2", "L3"].includes(chosenLevel)) cfg.level = chosenLevel;
+    if (wordTrigger === false) cfg.word_triggers = [];
+    else if (wordTrigger && !(cfg.word_triggers || []).length) cfg.word_triggers = ["ในโฟลเดอร์", "in folder"];
     fs.writeFileSync(centralConfigPath, JSON.stringify(cfg, null, 2) + "\n", "utf8");
     restrictOwnerOnly(centralConfigPath, 0o600);
   }

@@ -20,7 +20,7 @@
 - **دون تبديل النموذج:** لا يشغّل `/model` أبداً، فيبقى prompt cache لديك.
 - **يعمل مع:** Claude Code و Antigravity (`agy`) و Gemini CLI و OpenCode و Codex و JCode و Qwen و DeepSeek Harness (Mac/Windows) و GLM و Kimi و Trae.
 
-**المؤلف:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee  
+**المؤلف:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com  
 **المستودع:** https://github.com/sufarwee/prompt-distill • **الرخصة:** Apache-2.0
 
 ---
@@ -274,12 +274,18 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill set L0|L1|L2|L3      # ضبط المستوى الافتراضي في ~/.pdistill/config.json
 /pdistill target en|same       # en = ترجمة إلى EN + ضغط (افتراضي) | same = ضغط فقط
 /pdistill output on|off        # تفعيل/إيقاف إضافة ترجمة المخرجات
+/pdistill show on|off          # عرض النسخة الإنجليزية من الطلب، للتحقق أو لتعلّم الإنجليزية (معطّل افتراضيًا). Claude Code: يعرضها hook من النموذج الصغير دون تكلفة إضافية. واجهات CLI الأخرى: يطبعها النموذج الرئيسي فتُستهلك رموز OUTPUT إضافية بسعر المخرجات لذلك النموذج (يختلف حسب المزوّد والنموذج)
+/pdistill trigger list|add|rm  # كلمات التفعيل: list | add <كلمة> | rm <كلمة> (مهام الملفات والويب بلا رموز، انظر Word-trigger)
 /pdistill output level L0|L1|L2|L3  # ضبط إسهاب الرد بشكل مستقل عن مستوى الإدخال
 /pdistill output lang <code>   # ضبط اللغة الهدف لترجمة المخرجات (auto|th|zh|ja|ko|...)
 /pdistill provider <name>      # ضبط مزود الواجهة الخلفية (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # التبديل بين الوضع التلقائي في الخلفية ووضع /pdistill فقط
-/pdistill stats | log          # عرض التوفير الإجمالي + اليومي/الأسبوعي/الشهري أو السجل
-/pdistill status [usage|config|stats]  # الحالة في شاشة واحدة: الإعدادات + الرموز الموفَّرة (تبويبات في Terminal)
+/pdistill log                  # السجل الأخير
+/pdistill stats daily|weekly|monthly  # التوفير حسب اليوم / الأسبوع / الشهر
+/pdistill status               # الإعدادات: المزوّد، النماذج الخفيفة، شريط الحالة، hook
+/pdistill usage                # الرموز الموفَّرة اليوم / أمس / الأسبوع / الشهر / آخر 7 أيام
+/pdistill stats                # النشاط: التتابع، أكثر الأيام نشاطًا
+/pdistill config               # المستويات، اللغة، ترجمة المخرجات
 /pdistill tools                # الرموز الموفَّرة حسب الأداة (Claude Code, agy ...)
 /pdistill stats today|yesterday  # الرموز الموفَّرة اليوم / أمس
 /pdistill help                 # قائمة كل الأوامر
@@ -362,6 +368,10 @@ Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$
 
 ---
 
-**المؤلف والمشرف:** Sufarwee Dunyamat AKA SufarweeDeDev — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee
+**المؤلف والمشرف:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com
 
 </div>
+
+## Word-trigger: مهام بلا رموز
+
+أضف كلمة تفعيل (الافتراضي `in folder` أو `ในโฟลเดอร์`) إلى طلبك فتُنفَّذ مهام الملفات والويب بشيفرة Python عادية دون استدعاء النموذج الرئيسي (صفر رموز ولا يمس ذاكرة الـ prompt cache). ما لا تعرفه الشيفرة يذهب إلى أصغر نموذج بصلاحية قراءة فقط. أمثلة: `find class LoginForm in folder`, `zip src in folder`. الإدارة: `/pdistill trigger list|add|rm`. الجدول الكامل: [README.md](README.md#word-trigger-file-and-web-dev-chores-that-cost-no-tokens)
