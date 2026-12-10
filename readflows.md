@@ -117,7 +117,7 @@ prompt with trigger word
                       Claude Code: claude -p --model haiku
                                    --allowedTools "Glob Grep Read Bash(zip:*) Bash(ls:*) Bash(du:*)"
                       Codex:       codex exec -s read-only -m gpt-5.6-luna
-                      agy:         agy --mode plan           (not verified, see section 7)
+                      agy:         agy --mode plan           (headless denies shell commands, see section 7)
 ```
 
 The `CHORES` table is the part contributors extend. One row is a regex plus a function `fn(match, text, cwd) -> str`:
@@ -172,7 +172,7 @@ The fixed `Constraints:` line that every distilled prompt carries is logged sepa
 
 **Stale model nicknames.** `flash-lite` was retired for `gemini-4-hydrogen-low`, but old configs and installed rule blocks still said `flash-lite`, and the agent echoed it in its footer. Fix: aliases in code, the config migrated in place, and the footer rule says "the real model id".
 
-**agy hooks: partly checked.** The agy binary has `UserPromptSubmit` handlers and its changelog mentions them in "Agent Plugins 1.1.0" `hooks.json` files. `agy plugin validate` accepts a plugin that declares the 1.1.0 `$schema` with a flat handler (`{"type":"command","command":"./hook.py"}`) and rejects `UserPromptSubmit` under the older spec. What is **not verified**: whether such a hook fires in a live session, and whether agy has any equivalent of `systemMessage` (a message shown only to the user). A hook in the user-level `~/.gemini/config/hooks.json` did not fire in headless `-p` mode. So pdistill uses the skill route in agy for now, and the `show on` cost warning applies there.
+**agy hooks: tested, did not fire.** The agy binary accepts `UserPromptSubmit` in an Agent Plugins 1.1.0 plugin. The rules the validator enforced: `hooks.json` must sit at the plugin root (a `hooks/` subfolder is "never loaded", and a `hooks` field in `plugin.json` is ignored), and a handler must be flat (`{"type":"command","command":"./hook.py"}`, an executable inside the plugin). A test plugin passed `agy plugin validate` with `hooks 1`, was installed, and its hook printed a `systemMessage` and an `additionalContext`. Result in agy 1.x on macOS: **the hook never ran**, neither in `agy -p` (headless) nor in a pty-driven interactive session (no marker file written, the reply did not follow the injected context, and the agy log showed `loaded 1 named hooks from 1 hooks.json file(s)`, which is the user-level `impeccable` file, not the plugin). The plugin was uninstalled afterwards and the user's `hooks.json` was untouched. So: agy `UserPromptSubmit` from a plugin is **not working for pdistill**, and whether agy has a user-only `systemMessage` is **unknown**. pdistill therefore uses the skill route in agy, and the `show on` cost warning applies there. The interactive test was automated through a pseudo-terminal, so a manual check by a human in a real session is still worth doing.
 
 **Codex CLI** runs the lite model as `codex exec -s read-only -m gpt-5.6-luna`. The `luna` model is what a free ChatGPT account can use; other accounts may need `word_trigger_model` in the config.
 
