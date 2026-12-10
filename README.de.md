@@ -225,6 +225,10 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill provider <name>      # Backend-Anbieter setzen (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # Zwischen automatischem Hintergrundmodus und nur /pdistill wechseln
 /pdistill stats | log          # Gesamte + tägliche/wöchentliche/monatliche Einsparungen oder Verlauf anzeigen
+/pdistill status [usage|config|stats]  # Status auf einem Bildschirm: Einstellungen + gesparte Tokens (Tabs im Terminal)
+/pdistill tools                # Gesparte Tokens je Tool (Claude Code, agy ...)
+/pdistill stats today|yesterday  # Gesparte Tokens heute / gestern
+/pdistill help                 # Liste aller Befehle
 /pdistill reset               # Statistik und Verlauf löschen (Backup bleibt)
 /pdistill statusline on|off   # Statusleiste in Claude Code, agy, Qwen CLI ein- oder ausblenden
 /pdistill hook on|off         # Jeden nicht-englischen Prompt automatisch destillieren und zählen (nur Claude Code; neue Sitzung öffnen)

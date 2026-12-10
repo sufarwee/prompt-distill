@@ -42,6 +42,29 @@ class DistillTests(unittest.TestCase):
             os.environ["HOME"] = self._orig_home
         self.tmp_home.cleanup()
 
+    def test_status_screen_is_one_screen_and_needs_no_stats(self):
+        r = self._run_cli(["--status"], cfg={"level": "L2", "provider": "agy"})
+        self.assertEqual(r.returncode, 0)
+        for word in ("details: status config", "Provider", "Yesterday", "All time"):
+            self.assertIn(word, r.stdout)
+        self.assertLessEqual(len(r.stdout.splitlines()), 15)
+        self.assertIn("Input level:      L2", self._run_cli(["--status", "config"]).stdout)
+
+    def test_commands_list_shows_daily_commands_first(self):
+        out = self._run_cli(["--commands"]).stdout
+        self.assertLess(out.index("status"), out.index("provider"))
+        self.assertIn("help", out)
+
+    def test_stats_today_names_tokens(self):
+        out = self._run_cli(["-s", "today"]).stdout
+        self.assertIn("pdistill today", out)
+
+    def test_history_entries_are_tagged_with_the_cli(self):
+        self.mod.record_stats("ช่วยแก้บั๊ก login ให้หน่อยครับ มันค้างมาก", "Fix login bug.", "L1", "haiku")
+        with open(self.mod.HISTORY_PATH, encoding="utf-8") as f:
+            self.assertIn("src", json.loads(f.readline()))
+        self.assertIn("Share", self._run_cli(["--status", "tools"]).stdout)
+
     def _run_cli(self, args, cfg=None, env_extra=None):
         pdir = os.path.join(self.tmp_home.name, ".pdistill")
         os.makedirs(pdir, exist_ok=True)

@@ -225,6 +225,10 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill provider <name>      # Задать бэкенд-провайдера (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # Переключить между фоновым авторежимом и запуском только по /pdistill
 /pdistill stats | log          # Общая экономия + по дням/неделям/месяцам или история
+/pdistill status [usage|config|stats]  # Статус на одном экране: настройки + сэкономленные токены (вкладки в Terminal)
+/pdistill tools                # Сэкономленные токены по инструментам (Claude Code, agy ...)
+/pdistill stats today|yesterday  # Сэкономленные токены сегодня / вчера
+/pdistill help                 # Список всех команд
 /pdistill reset               # Очистить статистику и историю (копия сохраняется)
 /pdistill statusline on|off   # Показать или скрыть строку состояния в Claude Code, agy, Qwen CLI
 /pdistill hook on|off         # Автоматически сжимать и считать каждый неанглийский запрос (только Claude Code; откройте новую сессию)

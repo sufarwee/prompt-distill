@@ -79,6 +79,18 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 
 ---
 
+## สถานะการทดสอบและขอความช่วยเหลือ
+
+ผู้เขียนมีเครื่องมือเหล่านี้ไม่ครบ ขอให้เพื่อนๆ ช่วยทดสอบตัวที่เหลือ แล้วส่งผลกลับมาเพื่อพัฒนา pdistill ต่อ
+
+| สถานะ | เครื่องมือ |
+|---|---|
+| ทดสอบแล้วกับคำสั่งชุด 1.14 (`/pdistill status`, stats, tools) | Claude Code, OpenCode, Antigravity (`agy`), Codex CLI (`codex exec`) |
+| เคยใช้ได้ในเวอร์ชันก่อน (ดูภาพด้านบน) แต่ยังไม่ได้ทดสอบคำสั่งใหม่ซ้ำ | Gemini CLI, แอป Codex, JCode, DeepSeek Harness |
+| ยังไม่เคยทดสอบ (ไม่มีโปรแกรมหรือบัญชี) | Qwen CLI, `dsh`, GLM CLI, Kimi CLI, Trae |
+
+**วิธีช่วย:** ติดตั้ง เปิด session ใหม่ แล้วรัน `/pdistill status`, `/pdistill help` และส่งพรอมต์ภาษาที่ไม่ใช่อังกฤษหนึ่งข้อความ จากนั้นเปิด issue ที่ https://github.com/sufarwee/prompt-distill/issues พร้อมบอก: ชื่อและเวอร์ชันเครื่องมือ, ระบบปฏิบัติการ, Terminal (iTerm2, Ghostty, WezTerm, Terminal.app, Windows Terminal), สิ่งที่พิมพ์, สิ่งที่เห็น (วางข้อความหรือภาพ) และสิ่งที่คาดหวัง จุดที่อยากให้สังเกต: ตาราง status ไม่ขึ้น, มีหน้าต่างขอสิทธิ์, หรือแท็บ "tools" ระบุชื่อ CLI ผิด
+
 ## สถาปัตยกรรมและขั้นตอนการทำงาน
 
 ![PromptDistill Workflow](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-workflow.svg)
@@ -225,6 +237,10 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill provider <name>      # ตั้งผู้ให้บริการเบื้องหลัง (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # สลับระหว่างโหมดทำงานอัตโนมัติ กับเฉพาะ /pdistill
 /pdistill stats | log          # ดูยอดประหยัดรวม + รายวัน/สัปดาห์/เดือน หรือประวัติ
+/pdistill status [usage|config|stats]  # หน้าสถานะจอเดียว: ตั้งค่า + token ที่ประหยัด (ใน Terminal เป็นแท็บ)
+/pdistill tools                # token ที่ประหยัดแยกตามเครื่องมือ (Claude Code, agy ...)
+/pdistill stats today|yesterday  # token ที่ประหยัดวันนี้ / เมื่อวาน
+/pdistill help                 # รายการคำสั่งทั้งหมด
 /pdistill reset               # ล้างสถิติและประวัติ (สำรองไว้ให้)
 /pdistill statusline on|off   # แสดงหรือซ่อนแถบสถานะใน Claude Code, agy, Qwen CLI
 /pdistill hook on|off         # ย่อและนับทุกพรอมต์ที่ไม่ใช่ภาษาอังกฤษโดยอัตโนมัติ (เฉพาะ Claude Code; เปิดเซสชันใหม่)

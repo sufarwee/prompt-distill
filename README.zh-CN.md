@@ -225,6 +225,10 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill provider <name>      # 设置后端提供商 (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # 在后台自动模式与仅 /pdistill 之间切换
 /pdistill stats | log          # 查看总体 + 每日/每周/每月节省量或历史记录
+/pdistill status [usage|config|stats]  # 单屏状态: 设置 + 节省的 token (在终端中为标签页)
+/pdistill tools                # 按工具统计节省的 token (Claude Code, agy ...)
+/pdistill stats today|yesterday  # 今天 / 昨天节省的 token
+/pdistill help                 # 全部命令列表
 /pdistill reset               # 清除统计和历史（保留备份）
 /pdistill statusline on|off   # 在 Claude Code, agy, Qwen CLI 中显示或隐藏状态栏
 /pdistill hook on|off         # 自动压缩并统计每条非英文提示 (仅 Claude Code；请新开会话)

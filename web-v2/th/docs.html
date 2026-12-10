@@ -114,7 +114,7 @@ svg.mark{display:inline-block;width:.95em;height:1.34em;vertical-align:-.28em;ma
 <nav class="wrap"><a href="index.html" style="text-decoration:none"><b><svg class="mark" viewBox="14 0 68 96" aria-hidden="true"><path d="M52 4C56 22 78 34 78 60c0 18-13 31-30 31S18 78 18 61c0-13 7-22 14-29 1 8 4 13 9 15C38 30 42 15 52 4Z" fill="#ffc61a"/><path d="M48 4C60 25 79 41 79 61a31 30 0 0 1-62 0C17 41 36 25 48 4Z" fill="#0b0b0c" transform="translate(48 85) scale(.45) translate(-48 -91)"/></svg>pdistill</b></a>
   <div><a href="docs.html">เอกสาร</a><a href="about.html">เกี่ยวกับ</a><a class="lang" href="../docs.html" lang="en">EN</a><a class="ghlink" href="https://github.com/sufarwee/prompt-distill" aria-label="GitHub repository" title="GitHub"><svg class="gh" viewBox="0 0 16 16" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a></div>
 </nav>
-<div class="wrap docs"><aside aria-label="ในหน้านี้"><a href="#s0-30">ติดตั้งด่วน</a><a href="#s1-4057">สิ่งที่ถูกติดตั้ง</a><a href="#s2-6355">หลักการทำงาน</a><a href="#s3-14360">วิธีใช้</a></aside>
+<div class="wrap docs"><aside aria-label="ในหน้านี้"><a href="#s0-30">ติดตั้งด่วน</a><a href="#s1-4057">สถานะการทดสอบและขอความช่วยเหลือ</a><a href="#s2-5647">สิ่งที่ถูกติดตั้ง</a><a href="#s3-7945">หลักการทำงาน</a><a href="#s4-15950">วิธีใช้</a></aside>
 <article><h1>เอกสารการใช้งาน</h1>
 <div class="markdown-heading"><h2 id="s0-30">ติดตั้งด่วน</h2><a id="user-content-ติดตั้งด่วน" class="anchor" aria-label="Permalink: ติดตั้งด่วน" href="#ติดตั้งด่วน"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <div class="markdown-heading"><h3 id="s1-280">NPX (Node.js)</h3><a id="user-content-npx-nodejs" class="anchor" aria-label="Permalink: NPX (Node.js)" href="#npx-nodejs"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
@@ -141,7 +141,32 @@ npx prompt-distill-skill --doctor                                            <sp
 npx prompt-distill-skill --uninstall [--purge]                               <span class="pl-c"><span class="pl-c">#</span> ถอน skill และกฎ auto อย่างสะอาด</span>
 npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,kimi  <span class="pl-c"><span class="pl-c">#</span> เฉพาะ CLI ที่ระบุ</span></pre></div>
 <hr>
-<div class="markdown-heading"><h2 id="s1-4057">สิ่งที่ถูกติดตั้ง</h2><a id="user-content-สิ่งที่ถูกติดตั้ง" class="anchor" aria-label="Permalink: สิ่งที่ถูกติดตั้ง" href="#สิ่งที่ถูกติดตั้ง"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h2 id="s1-4057">สถานะการทดสอบและขอความช่วยเหลือ</h2><a id="user-content-สถานะการทดสอบและขอความช่วยเหลือ" class="anchor" aria-label="Permalink: สถานะการทดสอบและขอความช่วยเหลือ" href="#สถานะการทดสอบและขอความช่วยเหลือ"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>ผู้เขียนมีเครื่องมือเหล่านี้ไม่ครบ ขอให้เพื่อนๆ ช่วยทดสอบตัวที่เหลือ แล้วส่งผลกลับมาเพื่อพัฒนา pdistill ต่อ</p>
+<table>
+<thead>
+<tr>
+<th>สถานะ</th>
+<th>เครื่องมือ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ทดสอบแล้วกับคำสั่งชุด 1.14 (<code>/pdistill status</code>, stats, tools)</td>
+<td>Claude Code, OpenCode, Antigravity (<code>agy</code>), Codex CLI (<code>codex exec</code>)</td>
+</tr>
+<tr>
+<td>เคยใช้ได้ในเวอร์ชันก่อน (ดูภาพด้านบน) แต่ยังไม่ได้ทดสอบคำสั่งใหม่ซ้ำ</td>
+<td>Gemini CLI, แอป Codex, JCode, DeepSeek Harness</td>
+</tr>
+<tr>
+<td>ยังไม่เคยทดสอบ (ไม่มีโปรแกรมหรือบัญชี)</td>
+<td>Qwen CLI, <code>dsh</code>, GLM CLI, Kimi CLI, Trae</td>
+</tr>
+</tbody>
+</table>
+<p><strong>วิธีช่วย:</strong> ติดตั้ง เปิด session ใหม่ แล้วรัน <code>/pdistill status</code>, <code>/pdistill help</code> และส่งพรอมต์ภาษาที่ไม่ใช่อังกฤษหนึ่งข้อความ จากนั้นเปิด issue ที่ <a href="https://github.com/sufarwee/prompt-distill/issues">https://github.com/sufarwee/prompt-distill/issues</a> พร้อมบอก: ชื่อและเวอร์ชันเครื่องมือ, ระบบปฏิบัติการ, Terminal (iTerm2, Ghostty, WezTerm, Terminal.app, Windows Terminal), สิ่งที่พิมพ์, สิ่งที่เห็น (วางข้อความหรือภาพ) และสิ่งที่คาดหวัง จุดที่อยากให้สังเกต: ตาราง status ไม่ขึ้น, มีหน้าต่างขอสิทธิ์, หรือแท็บ "tools" ระบุชื่อ CLI ผิด</p>
+<div class="markdown-heading"><h2 id="s2-5647">สิ่งที่ถูกติดตั้ง</h2><a id="user-content-สิ่งที่ถูกติดตั้ง" class="anchor" aria-label="Permalink: สิ่งที่ถูกติดตั้ง" href="#สิ่งที่ถูกติดตั้ง"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <ul>
 <li>
 <strong>ไฟล์ตั้งค่า:</strong> <code>~/.pdistill/config.json</code> ใช้ร่วมกันทุก CLI ค่าเริ่มต้น: <code>level: "L1"</code>, <code>trigger_mode: "auto"</code>, <code>output_translate: false</code>, <code>output_level: "L1"</code>, <code>provider: "auto"</code>
@@ -214,8 +239,8 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 </tbody>
 </table>
 <hr>
-<div class="markdown-heading"><h2 id="s2-6355">หลักการทำงาน</h2><a id="user-content-หลักการทำงาน" class="anchor" aria-label="Permalink: หลักการทำงาน" href="#หลักการทำงาน"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
-<div class="markdown-heading"><h3 id="s3-6609">การย่อข้อความขาเข้า</h3><a id="user-content-การย่อข้อความขาเข้า" class="anchor" aria-label="Permalink: การย่อข้อความขาเข้า" href="#การย่อข้อความขาเข้า"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h2 id="s3-7945">หลักการทำงาน</h2><a id="user-content-หลักการทำงาน" class="anchor" aria-label="Permalink: หลักการทำงาน" href="#หลักการทำงาน"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 id="s4-8199">การย่อข้อความขาเข้า</h3><a id="user-content-การย่อข้อความขาเข้า" class="anchor" aria-label="Permalink: การย่อข้อความขาเข้า" href="#การย่อข้อความขาเข้า"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <p>ข้อความภาษาไทยและ CJK อาจใช้ token มากกว่าภาษาอังกฤษ 2–3× <code>pdistill</code> แปลและย่อข้อความด้วยโมเดลเล็กในโปรเซสแยก:</p>
 <table>
 <thead>
@@ -248,13 +273,13 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 <pre lang="text"><code>⚡ pdistill [L1] ████████░░ 76% saved this prompt (~142→34 tokens) • haiku (cache intact)
 </code></pre>
 <p>การอ้างอิงรูปภาพและพาธไฟล์จะอยู่กับขั้นตอนของมัน และคำขอที่มีหลายเรื่องจะถูกแยกเป็นงานที่มีหมายเลข</p>
-<div class="markdown-heading"><h3 id="s3-8072">การแปลคำตอบ (ตัวเลือกเสริม)</h3><a id="user-content-การแปลคำตอบ-ตัวเลือกเสริม" class="anchor" aria-label="Permalink: การแปลคำตอบ (ตัวเลือกเสริม)" href="#การแปลคำตอบ-ตัวเลือกเสริม"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 id="s4-9662">การแปลคำตอบ (ตัวเลือกเสริม)</h3><a id="user-content-การแปลคำตอบ-ตัวเลือกเสริม" class="anchor" aria-label="Permalink: การแปลคำตอบ (ตัวเลือกเสริม)" href="#การแปลคำตอบ-ตัวเลือกเสริม"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <p>output token ของโมเดลเรือธงแพงกว่า input token 3–5× เปิดฟีเจอร์นี้ด้วย <code>/pdistill output on</code>: โมเดลหลักตอบเป็นภาษาอังกฤษ จากนั้นโมเดลเล็กแปลคำตอบทั้งหมดเป็นภาษาของคุณโดยไม่สรุป</p>
 <p>เมื่อปิดอยู่ (ค่าเริ่มต้น) โมเดลหลักจะตอบเป็นภาษาของคุณ และ <code>pdistill</code> ไม่ยุ่งกับ output</p>
 <p>ความยาวคำตอบตั้งแยกจากระดับของข้อความขาเข้า: <code>/pdistill output level L0|L1|L2|L3</code></p>
 <p><strong>วัดจริง:</strong> รายงาน bug ข้อความเดียวกันบน Claude Sonnet 5.5 ภาษาไทยใช้ 98 token ภาษาอังกฤษ 42 token (บน Gemini Flash 33 และ 30) วัดเมื่อธันวาคม 2026 การแปลคำตอบจะประหยัดเงินหรือไม่ขึ้นกับโมเดลและความยาวคำตอบ เพราะขั้นตอนแปลก็ใช้ token</p>
 <p><strong>เบนช์มาร์กเบื้องต้น (ตัวอย่างเล็ก):</strong> คำตอบภาษาอังกฤษใช้ output token ของโมเดลหลักน้อยกว่าคำตอบภาษาไทย 24–50% แต่การแปลกลับเป็นไทยจะคุ้มก็ต่อเมื่อโมเดลเล็กถูกกว่าโมเดลหลักมาก แนะนำให้ปิดไว้ก่อนจนกว่าจะวัดผลกับการใช้งานของคุณเอง ดูตารางและข้อจำกัดที่ <a href="https://github.com/sufarwee/prompt-distill/blob/main/bench/thai-output/RESULTS.md"><code>bench/thai-output/RESULTS.md</code></a></p>
-<div class="markdown-heading"><h3 id="s3-9449">ผู้ให้บริการอื่น</h3><a id="user-content-ผู้ให้บริการอื่น" class="anchor" aria-label="Permalink: ผู้ให้บริการอื่น" href="#ผู้ให้บริการอื่น"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 id="s4-11039">ผู้ให้บริการอื่น</h3><a id="user-content-ผู้ให้บริการอื่น" class="anchor" aria-label="Permalink: ผู้ให้บริการอื่น" href="#ผู้ให้บริการอื่น"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <p><code>distill.py</code> ไม่ต้องใช้ Python package ใดๆ เลือกผู้ให้บริการด้วย <code>/pdistill provider &lt;name&gt;</code>:</p>
 <table>
 <thead>
@@ -383,8 +408,8 @@ python3 <span class="pl-k">~</span>/.claude/skills/pdistill/scripts/distill.py -
 <p><strong>API key:</strong> ส่งผ่าน environment variable <code>pdistill</code> ไม่เขียน key ลงในไฟล์ตั้งค่า และปิดบังข้อมูลลับในประวัติ หากไม่ต้องการใช้ key เลย ให้ใช้ <code>--provider=agy</code> หรือ <code>--provider=local</code></p>
 </blockquote>
 <hr>
-<div class="markdown-heading"><h2 id="s3-14360">วิธีใช้</h2><a id="user-content-วิธีใช้" class="anchor" aria-label="Permalink: วิธีใช้" href="#วิธีใช้"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
-<div class="markdown-heading"><h3 id="s4-14594">ระดับการย่อ (ค่าเริ่มต้น <code>L1</code>)</h3><a id="user-content-ระดับการย่อ-ค่าเริ่มต้น-l1" class="anchor" aria-label="Permalink: ระดับการย่อ (ค่าเริ่มต้น L1)" href="#ระดับการย่อ-ค่าเริ่มต้น-l1"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h2 id="s4-15950">วิธีใช้</h2><a id="user-content-วิธีใช้" class="anchor" aria-label="Permalink: วิธีใช้" href="#วิธีใช้"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 id="s5-16184">ระดับการย่อ (ค่าเริ่มต้น <code>L1</code>)</h3><a id="user-content-ระดับการย่อ-ค่าเริ่มต้น-l1" class="anchor" aria-label="Permalink: ระดับการย่อ (ค่าเริ่มต้น L1)" href="#ระดับการย่อ-ค่าเริ่มต้น-l1"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <table>
 <thead>
 <tr>
@@ -416,7 +441,7 @@ python3 <span class="pl-k">~</span>/.claude/skills/pdistill/scripts/distill.py -
 </tr>
 </tbody>
 </table>
-<div class="markdown-heading"><h3 id="s4-15918">คำสั่งในแชตและ CLI</h3><a id="user-content-คำสั่งในแชตและ-cli" class="anchor" aria-label="Permalink: คำสั่งในแชตและ CLI" href="#คำสั่งในแชตและ-cli"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 id="s5-17508">คำสั่งในแชตและ CLI</h3><a id="user-content-คำสั่งในแชตและ-cli" class="anchor" aria-label="Permalink: คำสั่งในแชตและ CLI" href="#คำสั่งในแชตและ-cli"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <pre lang="text"><code>/pdistill &lt;prompt&gt;             # รันทันที (ใช้ได้ทั้งโหมด auto และ manual)
 /pdistill L0|L2|L3 &lt;prompt&gt;    # เปลี่ยนระดับการย่อเฉพาะ prompt นี้
 /pdistill set L0|L1|L2|L3      # ตั้งระดับเริ่มต้นใน ~/.pdistill/config.json
@@ -427,6 +452,10 @@ python3 <span class="pl-k">~</span>/.claude/skills/pdistill/scripts/distill.py -
 /pdistill provider &lt;name&gt;      # ตั้งผู้ให้บริการเบื้องหลัง (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # สลับระหว่างโหมดทำงานอัตโนมัติ กับเฉพาะ /pdistill
 /pdistill stats | log          # ดูยอดประหยัดรวม + รายวัน/สัปดาห์/เดือน หรือประวัติ
+/pdistill status [usage|config|stats]  # หน้าสถานะจอเดียว: ตั้งค่า + token ที่ประหยัด (ใน Terminal เป็นแท็บ)
+/pdistill tools                # token ที่ประหยัดแยกตามเครื่องมือ (Claude Code, agy ...)
+/pdistill stats today|yesterday  # token ที่ประหยัดวันนี้ / เมื่อวาน
+/pdistill help                 # รายการคำสั่งทั้งหมด
 /pdistill reset               # ล้างสถิติและประวัติ (สำรองไว้ให้)
 /pdistill statusline on|off   # แสดงหรือซ่อนแถบสถานะใน Claude Code, agy, Qwen CLI
 /pdistill hook on|off         # ย่อและนับทุกพรอมต์ที่ไม่ใช่ภาษาอังกฤษโดยอัตโนมัติ (เฉพาะ Claude Code; เปิดเซสชันใหม่)
@@ -462,7 +491,7 @@ python3 <span class="pl-k">~</span>/.claude/skills/pdistill/scripts/distill.py -
 </tr>
 </tbody>
 </table>
-<div class="markdown-heading"><h3 id="s4-19881">แอป Desktop และ Web</h3><a id="user-content-แอป-desktop-และ-web" class="anchor" aria-label="Permalink: แอป Desktop และ Web" href="#แอป-desktop-และ-web"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 id="s5-21791">แอป Desktop และ Web</h3><a id="user-content-แอป-desktop-และ-web" class="anchor" aria-label="Permalink: แอป Desktop และ Web" href="#แอป-desktop-และ-web"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <p>แอปเหล่านี้ทำงานตามคำสั่งในข้อความเท่านั้น ไม่ได้รัน <code>distill.py</code> Gemini และ ChatGPT แบบแชตไม่มีคำสั่ง <code>/pdistill</code> ให้พิมพ์สั่งเป็นข้อความธรรมดา</p>
 <ul>
 <li>
@@ -474,7 +503,7 @@ python3 <span class="pl-k">~</span>/.claude/skills/pdistill/scripts/distill.py -
 <li>
 <strong>แอป Claude แท็บ Code</strong> (แพ็กเกจแบบชำระเงิน): ใช้ skill ที่ติดตั้งไว้โดยอัตโนมัติ</li>
 </ul>
-<div class="markdown-heading"><h3 id="s4-21236">อัปเดตและถอนการติดตั้ง</h3><a id="user-content-อัปเดตและถอนการติดตั้ง" class="anchor" aria-label="Permalink: อัปเดตและถอนการติดตั้ง" href="#อัปเดตและถอนการติดตั้ง"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h3 id="s5-23146">อัปเดตและถอนการติดตั้ง</h3><a id="user-content-อัปเดตและถอนการติดตั้ง" class="anchor" aria-label="Permalink: อัปเดตและถอนการติดตั้ง" href="#อัปเดตและถอนการติดตั้ง"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <p>การอัปเดตคง config และสถิติของคุณไว้</p>
 <table>
 <thead>

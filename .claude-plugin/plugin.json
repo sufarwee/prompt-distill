@@ -1,6 +1,6 @@
 {
   "name": "prompt-distill",
-  "version": "1.14.1",
+  "version": "1.15.0",
   "description": "Auto-translate and compress Thai and other non-English prompts into concise technical English via a lite sub-process model.",
   "author": { "name": "Sufarwee Dunyamat (SufarweeDeDev)", "url": "https://github.com/sufarwee" },
   "homepage": "https://github.com/sufarwee/prompt-distill",

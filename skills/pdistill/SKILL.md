@@ -1,6 +1,8 @@
 ---
 name: pdistill
-description: Auto-distill and translate Thai and non-English prompts into crisp, token-efficient technical English via lite sub-process models across Claude Code, Antigravity (agy CLI), Gemini CLI, OpenCode, Codex CLI, JCode, Qwen CLI, DeepSeek Harness App (Mac + Windows) & CLI (dsh), GLM CLI, Kimi CLI, Trae, and Chinese cloud providers (Alibaba Cloud DashScope, DeepSeek, Zhipu GLM, Moonshot, Volcano Engine, MiniMax, SiliconFlow), with optional Phase 2 literal output translation and daily/weekly/monthly token-savings analytics.
+description: "Cut tokens: turns Thai and other non-English prompts into short English. /pdistill status · stats [today|yesterday|all] · set L0-L3 · output on|off · auto|manual · help"
+user-invocable: true
+argument-hint: "[status · stats today|yesterday|all · set L0-L3 · output on|off · tools · setting · auto|manual · help]"
 ---
 
 # pdistill Skill
@@ -9,7 +11,7 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
 `<skill_dir>` below means the folder that contains this `SKILL.md`; replace it with that real path before running a command.
 
 ## 1. Central Configuration (`~/.pdistill/config.json`)
-- Always read `~/.pdistill/config.json` before processing:
+- `distill.py` reads `~/.pdistill/config.json` itself and prints the reply language/length rule: do NOT open the file yourself before a normal prompt (it costs a tool call and a permission prompt in agy/JCode). Open it only to edit a setting. Keys:
   - `level`: `"L0"` | `"L1"` | `"L2"` | `"L3"` (default: `"L1"`)
   - `trigger_mode`: `"auto"` | `"manual"` (default: `"auto"`)
   - `source_lang`: `"auto"` | `"th"` | `"non-en"` (default: `"auto"`)
@@ -21,6 +23,7 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
   - `api_base` / `api_key_env` / `translate_model`: optional overrides for OpenAI-compatible or Chinese cloud endpoints
   - Lite model keys: `claude_translate_model` (`"haiku"`), `agy_translate_model` (`"gemini-4-hydrogen-low"`), `agy_fallback_model` (`"gemini-4-hydrogen-medium"`), `opencode_translate_model` (`"auto-lite"`), `codex_translate_model` (`"auto-lite"`), `qwen_translate_model` (`"qwen3.8-flash"`), `dsh_translate_model` (`"deepseek-chat"`), `cloudflare_translate_model` (`"@cf/meta/llama-3.1-8b-instruct"`), `alibaba_translate_model` (`"qwen3.8-flash"`), `zhipu_translate_model` (`"glm-4.7-flash"`), `moonshot_translate_model` (`"moonshot-v1-8k"`), `volcengine_translate_model` (`"doubao-lite-4k"`), `minimax_translate_model` (`"MiniMax-Text-01"`), `siliconflow_translate_model` (`"Qwen/Qwen2.5-7B-Instruct"`)
 - **Quick Config Commands:**
+  - `/pdistill help` (or bare `/pdistill` with no prompt) -> Run `python3 <skill_dir>/scripts/distill.py --commands` and paste its full output verbatim in a code block (tool results are collapsed in the UI). One tool call, no extra commentary.
   - `/pdistill set L0|L1|L2|L3` -> Update `level` in `~/.pdistill/config.json` and confirm in 1 line.
   - `/pdistill auto` | `/pdistill manual` -> Switch `trigger_mode` between automatic non-English trigger and `/pdistill`-only mode.
   - `/pdistill lang auto|th` -> Update `source_lang` in `~/.pdistill/config.json` and confirm in 1 line.
@@ -29,12 +32,13 @@ Author: SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Special
   - `/pdistill output level L0|L1|L2|L3` -> Set `output_level` independently from input `level` (`L0`=detailed, `L1`=concise, `L2`=bullets, `L3`=code-only).
   - `/pdistill output lang <auto|th|zh|ja|ko>` -> Update `output_lang` in `~/.pdistill/config.json` and confirm in 1 line.
   - `/pdistill provider <name>` -> Update `provider` in `~/.pdistill/config.json` (`auto`, `claude`, `agy`, `gemini-cli`, `alibaba`, `deepseek`, `zhipu`, `moonshot`, `volcengine`, `minimax`, `siliconflow`, `openai-compat`, `qwen-cli`).
-  - `/pdistill status` -> Print active `level`, `trigger_mode`, `output_translate`, `provider`, and lite sub-process model settings in 1 line.
-  - `/pdistill stats` (`-s`) -> Run `python3 <skill_dir>/scripts/distill.py -s` to show overall + daily/weekly/monthly token savings.
+  - `/pdistill status` -> Run `python3 <skill_dir>/scripts/distill.py --status` and print its output exactly as-is (one-screen summary of settings and token savings; append `config`, `usage` or `stats` for the detailed tab). Do NOT read config.json yourself. IMPORTANT: the tool result is collapsed in the UI, so paste the full output verbatim inside a code block in your reply, with no summary and no extra text. Aliases: `/pdistill stat` = stats, `/pdistill setting` = `status config`, `/pdistill tools` (or `sources`) = `status tools` (savings per CLI: Claude Code, agy, Qwen...).
+  - `/pdistill stats today|yesterday` -> Run `python3 <skill_dir>/scripts/distill.py -s today` (or `yesterday`) and paste its 2-line output verbatim in a code block (tool results are collapsed in the UI).
+  - `/pdistill stats` or `/pdistill stats all` (`-s`) -> Run `python3 <skill_dir>/scripts/distill.py -s` and paste its full output verbatim in a code block (tool results are collapsed in the UI); overall + daily/weekly/monthly savings. One tool call, no extra commentary.
   - `/pdistill reset` (`--reset`) -> Run `python3 <skill_dir>/scripts/distill.py --reset` to clear stats and history (a backup is kept in `~/.pdistill/backup-*`; config untouched).
   - `/pdistill statusline on|off` -> Run `python3 <skill_dir>/scripts/distill.py --statusline on|off` to add or remove the pdistill status bar in Claude Code, agy and Qwen CLI settings (never touches another status line).
   - `/pdistill hook on|off` -> Run `python3 <skill_dir>/scripts/distill.py --hook on|off` to add or remove the Claude Code hook that distills every non-English prompt and counts stats automatically (other hooks untouched). Open a new session to apply.
-  - `/pdistill stats` -> Run `python3 <skill_dir>/scripts/distill.py --statusline` and show its one line. Use it in CLIs without a status bar (Codex, Gemini CLI, OpenCode...).
+  - `/pdistill line` -> Run `python3 <skill_dir>/scripts/distill.py --statusline` and show its one line. Use it in CLIs without a status bar (Codex, Gemini CLI, OpenCode...).
   - `/pdistill log` (`-log`) -> Run `python3 <skill_dir>/scripts/distill.py -log` to show recent distill history.
   - `/pdistill update` (`--update`) -> Run `python3 <skill_dir>/scripts/distill.py --update` to update skills while keeping `~/.pdistill/config.json` & stats intact.
   - CLI debug/health flags: `distill.py --dry-run "<prompt>"` (preview meta prompt without calling LLM), `distill.py --level L0|L1|L2|L3 "<prompt>"`, `pdistill-install --doctor` (verify installs & conflicts), `pdistill-install --uninstall` (clean removal).

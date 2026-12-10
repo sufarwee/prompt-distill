@@ -225,6 +225,10 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill provider <name>      # 백엔드 프로바이더 설정 (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # 자동 백그라운드 모드와 /pdistill 전용 모드 전환
 /pdistill stats | log          # 전체 + 일별/주별/월별 절감량 또는 기록 보기
+/pdistill status [usage|config|stats]  # 한 화면 상태: 설정 + 절감 토큰 (터미널에서는 탭)
+/pdistill tools                # 도구별 절감 토큰 (Claude Code, agy ...)
+/pdistill stats today|yesterday  # 오늘 / 어제 절감 토큰
+/pdistill help                 # 전체 명령 목록
 /pdistill reset               # 통계와 기록 삭제(백업 보관)
 /pdistill statusline on|off   # Claude Code, agy, Qwen CLI 상태 표시줄 표시/숨김
 /pdistill hook on|off         # 영어가 아닌 모든 프롬프트를 자동으로 압축하고 집계 (Claude Code 전용, 새 세션 열기)

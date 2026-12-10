@@ -225,6 +225,10 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill provider <name>      # Đặt nhà cung cấp backend (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # Chuyển giữa chế độ auto chạy nền và chỉ chạy khi gọi /pdistill
 /pdistill stats | log          # Xem tổng tiết kiệm + theo ngày/tuần/tháng hoặc lịch sử
+/pdistill status [usage|config|stats]  # Trạng thái trong một màn hình: cài đặt + token đã tiết kiệm (tab trong Terminal)
+/pdistill tools                # Token tiết kiệm theo công cụ (Claude Code, agy ...)
+/pdistill stats today|yesterday  # Token tiết kiệm hôm nay / hôm qua
+/pdistill help                 # Danh sách tất cả lệnh
 /pdistill reset               # Xóa thống kê và lịch sử (có bản sao lưu)
 /pdistill statusline on|off   # Hiện hoặc ẩn thanh trạng thái trong Claude Code, agy, Qwen CLI
 /pdistill hook on|off         # Tự động rút gọn và đếm mọi prompt không phải tiếng Anh (chỉ Claude Code; mở phiên mới)

@@ -21,7 +21,7 @@ try:
 except ImportError:
     fcntl = None
 
-PDISTILL_VERSION = "1.14.1"
+PDISTILL_VERSION = "1.15.0"
 PDISTILL_DIR = os.path.expanduser("~/.pdistill")
 CONFIG_PATH = os.path.join(PDISTILL_DIR, "config.json")
 STATS_PATH = os.path.join(PDISTILL_DIR, "stats.json")
@@ -421,6 +421,23 @@ def _trim_history():
     os.replace(tmp_path, HISTORY_PATH)
 
 
+def detect_source():
+    """Best-effort name of the CLI that ran us. Claude Code is certain (CLAUDECODE=1); others come from env hints or the install folder."""
+    env = os.environ
+    if env.get("CLAUDECODE") == "1":
+        return "Claude Code"
+    if env.get("JCODE_SESSION_ID"):
+        return "JCode"
+    if env.get("OPENCODE"):
+        return "OpenCode"
+    here = os.path.abspath(__file__)
+    for marker, name in ((".claude/", "Claude Code"), (".qwen/", "Qwen CLI"), (".codex/", "Codex"), ("opencode/", "OpenCode"), (".jcode/", "JCode"),
+                         (".gemini/", "agy"), (".agents/", "agents dir (agy/Gemini/Codex)")):
+        if marker in here:
+            return name
+    return "other"
+
+
 def record_stats(raw_text, distilled_text, level, model, entry_type="input"):
     raw_tok = estimate_tokens(raw_text)
     footer_tok = 0
@@ -445,6 +462,7 @@ def record_stats(raw_text, distilled_text, level, model, entry_type="input"):
         "type": entry_type,
         "level": level,
         "model": model,
+        "src": detect_source(),
         "raw_tokens": raw_tok,
         "distilled_tokens": out_tok,
         "footer_tokens": max(0, footer_tok),
@@ -626,6 +644,257 @@ def show_stats(scope="all", as_json=False):
             print(_format_bucket_row(k, monthly[k]))
 
 
+COMMANDS = """⚡ pdistill commands: cut tokens (type /pdistill <command>)
+
+Daily
+  status [usage|config|stats]   One-screen status. In a Terminal: tabs (Tab/Shift+Tab, q)
+  stats [today|yesterday|all]   Tokens saved: today, yesterday, or all time
+  log                           Recent distilled prompts
+  set L0|L1|L2|L3               Input compression level
+  output on|off                 Answer in English, translate back
+  output level L0-L3            Reply length (L0 detailed ... L3 code-only)
+  auto | manual                 Auto-run on non-English | only on /pdistill
+  <prompt>  |  L0|L2|L3 <prompt>   Distill one prompt now (optionally at a level)
+  raw: <prompt>                 Skip pdistill for one message
+
+Setup
+  provider <name>               Lite model backend (auto, claude, agy, alibaba...)
+  target en|same                Translate to English, or compress in place
+  lang auto|th  ·  output lang <code>
+  statusline on|off             Status bar (Claude Code, agy, Qwen)
+  hook on|off                   Auto-distill every prompt (Claude Code)
+  line                          One-line savings (CLIs without a status bar)
+
+Maintenance
+  reset                         Clear stats (backup kept)
+  update                        Update skills, keep config and stats
+  help                          This list
+"""
+
+
+def show_commands():
+    print(COMMANDS.rstrip())
+
+
+def _kv(rows):
+    w = max(len(k) for k, _ in rows)
+    return "\n".join(f"  {k + ':':<{w + 2}}{v}" for k, v in rows)
+
+
+def _file_has(path, needle):
+    try:
+        with open(os.path.expanduser(path), encoding="utf-8") as f:
+            return needle in f.read()
+    except OSError:
+        return None  # file missing: that CLI is not installed
+
+
+def _onoff(path, needle):
+    r = _file_has(path, needle)
+    return "not installed" if r is None else ("on" if r else "off")
+
+
+def _streaks(days):
+    ds = sorted(datetime.strptime(d, "%Y-%m-%d").date() for d in days)
+    best = cur = 0
+    prev = None
+    for d in ds:
+        cur = cur + 1 if prev and (d - prev).days == 1 else 1
+        best, prev = max(best, cur), d
+    today = datetime.now().date()
+    live = prev is not None and (today - prev).days <= 1
+    return best, (cur if live else 0)
+
+
+def _heatmap(daily, weeks=14):
+    today = datetime.now().date()
+    start = today - timedelta(days=today.weekday() + 7 * (weeks - 1))
+    vals = [b["saved"] for b in daily.values() if b["saved"] > 0]
+    top = max(vals) if vals else 1
+    rows = []
+    for wd, name in enumerate(("Mon", "", "Wed", "", "Fri", "", "Sun")):
+        cells = ""
+        for w in range(weeks):
+            d = start + timedelta(days=w * 7 + wd)
+            v = daily.get(d.strftime("%Y-%m-%d"), {}).get("saved", 0)
+            cells += " " if d > today else ("·" if v <= 0 else "░▒▓█"[min(3, v * 4 // (top + 1))])
+        rows.append(f"  {name:<4}{cells}")
+    return "\n".join(rows) + f"\n  {'':<4}Less ░▒▓█ More   (tokens saved per day, last {weeks} weeks)"
+
+
+def _status_tui():
+    """Interactive status screen for a real terminal: Tab/Shift+Tab or arrows switch tabs, Up/Down scroll, q quits."""
+    import contextlib
+    import curses
+    import io
+
+    tabs = [("Overview", "all"), ("Config", "config"), ("Usage", "usage"), ("Tools", "tools"), ("Stats", "stats")]
+    pages = []
+    for _, name in tabs:
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            show_status(name)
+        pages.append(buf.getvalue().rstrip().splitlines()[1:] if name != "all" else buf.getvalue().rstrip().splitlines()[1:])
+
+    def run(scr):
+        curses.curs_set(0)
+        cur, top = 0, 0
+        while True:
+            h, w = scr.getmaxyx()
+            scr.erase()
+            x = 1
+            title = f"⚡ pdistill v{PDISTILL_VERSION}  "
+            scr.addnstr(0, x, title, w - 2, curses.A_BOLD)
+            x += len(title)
+            for i, (label, _) in enumerate(tabs):
+                txt = f" {i + 1} {label} "
+                if x + len(txt) < w:
+                    scr.addstr(0, x, txt, curses.A_REVERSE if i == cur else curses.A_NORMAL)
+                x += len(txt) + 1
+            body = pages[cur]
+            room = max(1, h - 3)
+            top = max(0, min(top, len(body) - room))
+            for r, line in enumerate(body[top:top + room]):
+                scr.addnstr(2 + r, 0, line, w - 1)
+            more = f"  ↑/↓ scroll ({top + 1}-{min(len(body), top + room)}/{len(body)})" if len(body) > room else ""
+            scr.addnstr(h - 1, 0, f"←/→ or Tab/Shift+Tab: switch tab · 1-5: jump · q: quit{more}", w - 1, curses.A_DIM)
+            scr.refresh()
+            k = scr.getch()
+            if k in (ord("q"), ord("Q"), 27):
+                return
+            if k in (9, curses.KEY_RIGHT, ord("l")):
+                cur, top = (cur + 1) % len(tabs), 0
+            elif k in (curses.KEY_BTAB, curses.KEY_LEFT, ord("h")):
+                cur, top = (cur - 1) % len(tabs), 0
+            elif ord("1") <= k <= ord("5"):
+                cur, top = k - ord("1"), 0
+            elif k in (curses.KEY_DOWN, ord("j")):
+                top += 1
+            elif k in (curses.KEY_UP, ord("k")):
+                top -= 1
+            elif k == curses.KEY_NPAGE:
+                top += room
+            elif k == curses.KEY_PPAGE:
+                top -= room
+
+    curses.wrapper(run)
+
+
+def show_status(tab="all"):
+    """Status screen like Claude Code's Settings tabs. Reads local files only, no model call."""
+    plain = tab == "--plain"
+    if tab == "all" and sys.stdin.isatty() and sys.stdout.isatty():
+        return _status_tui()  # real terminal: tabs; chat tools and pipes get the static text below
+    tab = "all" if plain else tab
+    cfg, s = load_config(), load_stats()
+    entries = load_history_entries()
+    daily, weekly, monthly = aggregate_periods(entries)
+    now = datetime.now()
+    iy, iw, _ = now.isocalendar()
+    zero = {"count": 0, "raw": 0, "distilled": 0, "saved": 0}
+    pct = s.get("saved_pct", 0)
+    models = ", ".join(f"{k[:-16]}={v}" for k, v in cfg.items() if k[:-16] in ("claude", "agy") and k.endswith("_translate_model") and v)
+    sections = {}
+    sections["status"] = _kv([
+        ("Version", PDISTILL_VERSION),
+        ("Provider", cfg.get("provider", "auto")),
+        ("Lite models", models or "-"),
+        ("Trigger", f"{cfg.get('trigger_mode', 'auto')} (non-English prompts)" if cfg.get("trigger_mode", "auto") == "auto" else "manual (/pdistill only)"),
+        ("Status bar", f"Claude Code {_onoff('~/.claude/settings.json', 'distill.py --statusline')} · agy {_onoff('~/.gemini/antigravity-cli/settings.json', 'distill.py --statusline')} · Qwen {_onoff('~/.qwen/settings.json', 'distill.py --statusline')}"),
+        ("Auto hook", f"Claude Code {_onoff('~/.claude/settings.json', 'prompt_hook.py')}"),
+        ("Files", "~/.pdistill/config.json · stats.json · history.jsonl"),
+    ])
+    sections["config"] = _kv([
+        ("Input level", cfg.get("level", "L1")),
+        ("Output level", cfg.get("output_level", "L1")),
+        ("Language", f"{cfg.get('source_lang', 'auto')} → {cfg.get('target_lang', 'en')}"),
+        ("Output translate", f"{'on' if cfg.get('output_translate') else 'off'} (lang {cfg.get('output_lang', 'auto')})"),
+        ("Keep images", cfg.get("preserve_images", True)),
+        ("Split clauses", cfg.get("split_clauses", True)),
+    ])
+    def row(label, b):
+        p = round(b["saved"] * 100 / b["raw"]) if b["raw"] else 0
+        return f"  {label:<11}{b['count']:>8}   {'~{:,} of ~{:,}'.format(b['saved'], b['raw']):<20}{p:>3}% {make_bar(p)}"
+    yday = (now.date() - timedelta(days=1)).strftime("%Y-%m-%d")
+    allt = {"count": s.get("count", 0), "raw": s.get("total_raw_tokens", 0), "saved": s.get("total_saved_tokens", 0)}
+    head = f"  {'Period':<11}{'Prompts':>8}   {'Tokens saved':<20}{'Fewer tokens'}"
+    table = [head] + [row(l, b) for l, b in (("Today", daily.get(now.strftime("%Y-%m-%d"), zero)), ("Yesterday", daily.get(yday, zero)), ("This week", weekly.get(f"{iy}-W{iw:02d}", zero)), ("This month", monthly.get(now.strftime("%Y-%m"), zero)), ("All time", allt))]
+    sections["usage"] = "\n".join(table)
+    sections["days"] = "  Last 7 days\n" + "\n".join(row(k, b) for k, b in sorted(daily.items())[-7:])
+    by = defaultdict(lambda: [0, 0])
+    for e in entries:
+        m = by[e.get("model") or "?"]
+        m[0] += 1
+        m[1] += e.get("saved_tokens") or max(0, e.get("raw_tokens", 0) - e.get("distilled_tokens", 0))
+    bt = defaultdict(lambda: [0, 0])
+    for e in entries:
+        t = bt[e.get("src") or "before tracking (unknown)"]
+        t[0] += 1
+        t[1] += e.get("saved_tokens") or max(0, e.get("raw_tokens", 0) - e.get("distilled_tokens", 0))
+    tot_saved = sum(v[1] for v in bt.values()) or 1
+    sections["tools"] = "  Tool                          Prompts   Tokens saved   Share\n" + "\n".join(
+        f"  {k:<30}{n:>7}   {'~{:,}'.format(t):<13}{round(t * 100 / tot_saved):>4}%" for k, (n, t) in sorted(bt.items(), key=lambda kv: -kv[1][1])
+    ) + "\n  Source = the CLI that ran pdistill (best effort; older entries were not tagged)."
+    sections["models"] = "  By lite model: " + " · ".join(f"{k} {n} prompts, ~{t:,} tokens" for k, (n, t) in sorted(by.items(), key=lambda kv: -kv[1][0])) if by else ""
+    best, cur = _streaks(daily)
+    top_day = max(daily.items(), key=lambda kv: kv[1]["saved"])[0] if daily else "-"
+    lv = defaultdict(int)
+    for e in entries:
+        lv[e.get("level", "L1")] += 1
+    fav = max(lv, key=lv.get) if lv else "-"
+    sections["stats"] = (_heatmap(daily) + "\n\n" if len(daily) >= 14 else "") + _kv([
+        ("Prompts", s.get("count", 0)),
+        ("Active days", len(daily)),
+        ("Most active day", top_day),
+        ("Longest streak", f"{best} days"),
+        ("Current streak", f"{cur} days"),
+        ("Favorite level", fav),
+        ("Tokens", f"raw {s.get('total_raw_tokens', 0):,} → distilled {s.get('total_distilled_tokens', 0):,}"),
+    ])
+    names = ("status", "config", "usage", "tools", "stats")
+    tab = {"stat": "stats", "setting": "config", "settings": "config", "sources": "tools", "source": "tools"}.get(tab, tab)
+    tab = tab if tab in names else "all"
+    if tab == "all":  # one-screen summary; details: status config | usage | tools | stats
+        key = lambda b: (b["count"], b["raw"], b["saved"])
+        wk, mo = weekly.get(f"{iy}-W{iw:02d}", zero), monthly.get(now.strftime("%Y-%m"), zero)
+        rows = [("Today", daily.get(now.strftime("%Y-%m-%d"), zero)), ("Yesterday", daily.get(yday, zero)), ("This week", wk)]
+        if key(mo) not in (key(wk), key(allt)):
+            rows.append(("This month", mo))
+        rows.append(("All time", allt))
+        on = lambda path: _onoff(path, "distill.py --statusline")
+        print(f"⚡ pdistill v{PDISTILL_VERSION} · cuts tokens          details: status config | usage | tools | stats")
+        print(f"  Provider {cfg.get('provider', 'auto')} · lite {models or '-'} · trigger {cfg.get('trigger_mode', 'auto')} · level in {cfg.get('level', 'L1')} / out {cfg.get('output_level', 'L1')}")
+        print(f"  Status bar: Claude {on('~/.claude/settings.json')} · agy {on('~/.gemini/antigravity-cli/settings.json')} · Qwen {on('~/.qwen/settings.json')}   Hook: {_onoff('~/.claude/settings.json', 'prompt_hook.py')}   Output translate: {'on' if cfg.get('output_translate') else 'off'}")
+        print()
+        print(head)
+        print("\n".join(row(l, b) for l, b in rows))
+        best, cur = _streaks(daily)
+        print(f"\n  {s.get('count', 0)} prompts · {len(daily)} active days · streak {cur} (best {best}) · tokens raw {s.get('total_raw_tokens', 0):,} → {s.get('total_distilled_tokens', 0):,}" + " · by tool: " + ", ".join(f"{k.split(' (')[0]} {n}" for k, (n, _) in sorted(bt.items(), key=lambda kv: -kv[1][0])))
+        return
+    print("⚡ pdistill (cuts tokens)   " + "  ".join(f"[{n.title()}]" if n == tab else n.title() for n in names) + ("   (all shown; one only: status usage)" if tab == "all" else ""))
+    shown = {"all": ("status", "config", "usage", "models", "stats"), "usage": ("usage", "days", "models")}.get(tab, (tab,))
+    for n in shown:
+        if n in ("days", "models") and not sections[n]:
+            continue
+        if n in names:
+            print(f"\n── {n.title()} " + "─" * (52 - len(n)))
+        elif n == "days":
+            print()
+        print(sections[n])
+
+
+def show_day(which):
+    """Token savings for today or yesterday, from local history."""
+    day = datetime.now().date() - timedelta(days=1 if which == "yesterday" else 0)
+    b = aggregate_periods(load_history_entries())[0].get(day.strftime("%Y-%m-%d"))
+    if not b:
+        print(f"⚡ pdistill {which} ({day}): no prompts yet.")
+        return
+    pct = round(b["saved"] * 100 / b["raw"]) if b["raw"] else 0
+    print(f"⚡ pdistill {which} ({day}) | {make_bar(pct)} {pct}% fewer tokens")
+    print(f"Prompts: {b['count']} | Saved: ~{b['saved']:,} of ~{b['raw']:,} tokens")
+
+
 def show_log(limit=10):
     entries = load_history_entries()
     if not entries:
@@ -793,6 +1062,8 @@ def show_help():
         "  distill.py -v | --version                  Show pdistill version\n"
         "  distill.py -s | --stats [daily|weekly|monthly] [--json]\n"
         "                                             Show cumulative + daily/weekly/monthly savings\n"
+        "  distill.py --commands                      List every /pdistill command, most-used first\n"
+        "  distill.py --status                        Status screen. In a real terminal: interactive tabs (Tab/Shift+Tab, arrows, q); piped: summary. --status config|usage|stats|--plain\n"
         "  distill.py -log | --log                    Show recent distill history\n"
         "  distill.py --hook [on|off]                 Auto-distill non-English prompts and count stats on every prompt (Claude Code hook)\n"
         "  distill.py --statusline                    Compact 1-line status bar output\n"
@@ -1239,10 +1510,19 @@ def main():
     if args and args[0] in ("-s", "--stats"):
         scope = "all"
         as_json = "--json" in args[1:]
+        if len(args) > 1 and args[1] in ("today", "yesterday"):
+            show_day(args[1])
+            return
         for a in args[1:]:
             if a in ("daily", "weekly", "monthly"):
                 scope = a
         show_stats(scope=scope, as_json=as_json)
+        return
+    if args and args[0] == "--commands":
+        show_commands()
+        return
+    if args and args[0] == "--status":
+        show_status(args[1] if len(args) > 1 else "all")
         return
     if args and args[0] in ("-log", "--log"):
         show_log()

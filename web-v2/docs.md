@@ -137,7 +137,10 @@ Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$
 /pdistill hook on|off         # Auto-distill and count every non-English prompt (Claude Code only; open a new session)
 raw: <prompt>                  # Bypass pdistill for a single message
 /pdistill lang auto|th         # Set the source language
-/pdistill status               # Show active level, mode, provider and models
+/pdistill status [usage|config|stats]  # One-screen status: settings + tokens saved (tabs in a real Terminal)
+/pdistill tools                # Tokens saved per tool (Claude Code, agy ...)
+/pdistill stats today|yesterday  # Tokens saved today / yesterday
+/pdistill help                 # List every command
 /pdistill update               # Update the skill
 ```
 

@@ -254,7 +254,10 @@ svg.mark{display:inline-block;width:.95em;height:1.34em;vertical-align:-.28em;ma
 /pdistill hook on|off         # Auto-distill and count every non-English prompt (Claude Code only; open a new session)
 raw: &lt;prompt&gt;                  # Bypass pdistill for a single message
 /pdistill lang auto|th         # Set the source language
-/pdistill status               # Show active level, mode, provider and models
+/pdistill status [usage|config|stats]  # One-screen status: settings + tokens saved (tabs in a real Terminal)
+/pdistill tools                # Tokens saved per tool (Claude Code, agy ...)
+/pdistill stats today|yesterday  # Tokens saved today / yesterday
+/pdistill help                 # List every command
 /pdistill update               # Update the skill
 </code></pre>
 <div class="markdown-heading"><h2 id="terminal-commands">Terminal commands</h2><a id="user-content-terminal-commands" class="anchor" aria-label="Permalink: Terminal commands" href="#terminal-commands"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>

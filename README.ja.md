@@ -225,6 +225,10 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill provider <name>      # バックエンドプロバイダーを設定 (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # バックグラウンド自動モードと /pdistill 限定を切り替え
 /pdistill stats | log          # 全体 + 日別/週別/月別の削減量または履歴を表示
+/pdistill status [usage|config|stats]  # 1画面のステータス: 設定 + 削減トークン (Terminalではタブ表示)
+/pdistill tools                # ツール別の削減トークン (Claude Code, agy ...)
+/pdistill stats today|yesterday  # 今日 / 昨日の削減トークン
+/pdistill help                 # 全コマンド一覧
 /pdistill reset               # 統計と履歴を消去（バックアップを保存）
 /pdistill statusline on|off   # Claude Code, agy, Qwen CLI のステータスバーを表示/非表示
 /pdistill hook on|off         # 英語以外のプロンプトを自動で圧縮・集計 (Claude Code のみ。新しいセッションを開く)

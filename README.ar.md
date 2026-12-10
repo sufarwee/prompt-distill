@@ -279,6 +279,10 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill provider <name>      # ضبط مزود الواجهة الخلفية (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # التبديل بين الوضع التلقائي في الخلفية ووضع /pdistill فقط
 /pdistill stats | log          # عرض التوفير الإجمالي + اليومي/الأسبوعي/الشهري أو السجل
+/pdistill status [usage|config|stats]  # الحالة في شاشة واحدة: الإعدادات + الرموز الموفَّرة (تبويبات في Terminal)
+/pdistill tools                # الرموز الموفَّرة حسب الأداة (Claude Code, agy ...)
+/pdistill stats today|yesterday  # الرموز الموفَّرة اليوم / أمس
+/pdistill help                 # قائمة كل الأوامر
 /pdistill reset               # مسح الإحصاءات والسجل (تُحفظ نسخة احتياطية)
 /pdistill statusline on|off   # إظهار شريط الحالة في Claude Code, agy, Qwen CLI أو إخفاؤه
 /pdistill hook on|off         # اختزال وإحصاء كل موجّه غير إنجليزي تلقائيًا (Claude Code فقط؛ افتح جلسة جديدة)

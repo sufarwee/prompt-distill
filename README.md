@@ -79,6 +79,18 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 
 ---
 
+## Tested status and help wanted
+
+I (the author) only have some of these tools. Please test the rest and send the results back so pdistill can improve.
+
+| Status | Tools |
+|---|---|
+| Verified with the 1.14 commands (`/pdistill status`, stats, tools) | Claude Code, OpenCode, Antigravity (`agy`), Codex CLI (`codex exec`) |
+| Worked in earlier versions (screenshots above), new commands not re-tested | Gemini CLI, Codex app, JCode, DeepSeek Harness |
+| Never tested (no binary or account here) | Qwen CLI, `dsh`, GLM CLI, Kimi CLI, Trae |
+
+**How to help:** install, open a new session, then run `/pdistill status`, `/pdistill help`, and send one non-English prompt. Open an issue at https://github.com/sufarwee/prompt-distill/issues with: tool and version, OS, terminal (iTerm2, Ghostty, WezTerm, Terminal.app, Windows Terminal), what you typed, what you saw (paste or screenshot), and what you expected. Known gaps to watch for: the status table not appearing, a permission prompt, or the "tools" tab naming the wrong CLI.
+
 ## Architecture & Workflow
 
 ![PromptDistill Workflow](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-workflow.svg)
@@ -243,6 +255,12 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 /pdistill output lang <code>   # Set output translation target language (auto|th|zh|ja|ko|...)
 /pdistill provider <name>      # Set backend provider (auto|claude|alibaba|deepseek|zhipu|...)
 /pdistill auto | manual        # Switch between auto background mode and /pdistill-only
+/pdistill status [usage|config|stats]  # One-screen status: settings + tokens saved (tabs in a real Terminal)
+/pdistill tools                # Tokens saved per tool (Claude Code, agy ...)
+/pdistill stats today|yesterday  # Tokens saved today / yesterday
+/pdistill help                 # List every command, most-used first
+/pdistill line                 # One-line savings for CLIs without a status bar
+/pdistill update               # Update skills, keep config and stats
 /pdistill stats | log          # View overall + daily/weekly/monthly savings or history
 /pdistill reset               # Clear stats and history (backup kept)
 /pdistill statusline on|off   # Show or hide the status bar (Claude Code, agy, Qwen CLI)
