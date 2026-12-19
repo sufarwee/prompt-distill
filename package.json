@@ -1,10 +1,10 @@
 {
-  "name": "prompt-distill-skill",
+  "name": "sudd-skill",
   "version": "1.16.0",
-  "description": "Auto-translate and compress Thai & non-English prompts into crisp technical English via lite sub-process models for Claude Code, Antigravity (agy CLI), Gemini CLI, OpenCode, Codex CLI, JCode, Qwen CLI, DeepSeek Harness App (Mac + Windows), GLM CLI, Kimi CLI, and Trae.",
+  "description": "sudd (sudd-skill) — Auto-translate and compress Thai & non-English prompts into crisp technical English via lite sub-process models for Claude Code, Antigravity (agy CLI), Gemini CLI, OpenCode, Codex CLI, JCode, Qwen CLI, DeepSeek Harness App (Mac + Windows), GLM CLI, Kimi CLI, and Trae.",
   "bin": {
-    "prompt-distill-skill": "bin/install.js",
-    "pdistill-skill": "bin/install.js"
+    "sudd-skill": "bin/install.js",
+    "sudd": "bin/install.js"
   },
   "files": [
     "bin/",
@@ -19,9 +19,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sufarwee/prompt-distill.git"
+    "url": "git+https://github.com/sufarwee/sudd-skill.git"
   },
   "keywords": [
+    "sudd",
+    "sudd-skill",
     "claude-code",
     "opencode",
     "antigravity",
@@ -36,7 +38,6 @@
     "kimi-cli",
     "trae",
     "prompt-compression",
-    "prompt-distill",
     "skill",
     "ai-agent"
   ],

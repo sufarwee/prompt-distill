@@ -1,4 +1,4 @@
-"""Unit and concurrency tests for skills/pdistill/scripts/distill.py."""
+"""Unit and concurrency tests for skills/sudd/scripts/distill.py."""
 from concurrent.futures import ProcessPoolExecutor
 import importlib.util
 import io
@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DISTILL_PATH = os.path.join(REPO_ROOT, "skills", "pdistill", "scripts", "distill.py")
+DISTILL_PATH = os.path.join(REPO_ROOT, "skills", "sudd", "scripts", "distill.py")
 
 
 def load_distill(home_dir):
@@ -45,7 +45,7 @@ class DistillTests(unittest.TestCase):
     def test_status_screen_is_one_screen_and_needs_no_stats(self):
         r = self._run_cli(["--status"], cfg={"level": "L2", "provider": "agy"})
         self.assertEqual(r.returncode, 0)
-        for word in ("Provider", "Status bar", "/pdistill usage"):
+        for word in ("Provider", "Status bar", "/sudd usage"):
             self.assertIn(word, r.stdout)
         for word in ("Yesterday", "All time", "Active days"):  # each screen has one job: no usage or stats rows here
             self.assertNotIn(word, r.stdout)
@@ -69,7 +69,7 @@ class DistillTests(unittest.TestCase):
 
     def test_stats_today_names_tokens(self):
         out = self._run_cli(["-s", "today"]).stdout
-        self.assertIn("pdistill today", out)
+        self.assertIn("sudd today", out)
 
     def test_history_entries_are_tagged_with_the_cli(self):
         self.mod.record_stats("ช่วยแก้บั๊ก login ให้หน่อยครับ มันค้างมาก", "Fix login bug.", "L1", "haiku")
@@ -78,7 +78,7 @@ class DistillTests(unittest.TestCase):
         self.assertIn("Share", self._run_cli(["--status", "tools"]).stdout)
 
     def _run_cli(self, args, cfg=None, env_extra=None):
-        pdir = os.path.join(self.tmp_home.name, ".pdistill")
+        pdir = os.path.join(self.tmp_home.name, ".sudd")
         os.makedirs(pdir, exist_ok=True)
         if cfg is not None:
             with open(os.path.join(pdir, "config.json"), "w", encoding="utf-8") as f:
@@ -103,11 +103,11 @@ class DistillTests(unittest.TestCase):
 
     def test_reset_clears_stats_keeps_config_and_a_backup(self):
         self.mod.record_stats("ทดสอบระบบ " * 5, "test system", "L1", "fake")
-        cfg = os.path.join(self.mod.PDISTILL_DIR, "config.json")
+        cfg = os.path.join(self.mod.SUDD_DIR, "config.json")
         with open(cfg, "w", encoding="utf-8") as f:
             f.write("{}")
         self.mod.reset_stats()
-        left = os.listdir(self.mod.PDISTILL_DIR)
+        left = os.listdir(self.mod.SUDD_DIR)
         self.assertNotIn("stats.json", left)
         self.assertNotIn("history.jsonl", left)
         self.assertIn("config.json", left)
@@ -152,14 +152,24 @@ class DistillTests(unittest.TestCase):
         path = os.path.expanduser("~/.claude/settings.json")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         mine = {"hooks": [{"type": "command", "command": "echo mine"}]}
+        stale_hook = {"hooks": [{"type": "command", "command": "python3 /old/.claude/skills/pdistill/scripts/prompt_hook.py", "timeout": 120}]}
         with open(path, "w", encoding="utf-8") as f:
-            json.dump({"hooks": {"UserPromptSubmit": [mine]}}, f)
+            json.dump({
+                "statusLine": {"type": "command", "command": "python3 /old/.claude/skills/pdistill/scripts/distill.py --statusline"},
+                "hooks": {"UserPromptSubmit": [mine, stale_hook]},
+            }, f)
+        self.mod.toggle_statusline(True)
+        with open(path, encoding="utf-8") as f:
+            sl_cmd = json.load(f)["statusLine"]["command"]
+        self.assertIn("skills/sudd/scripts/distill.py --statusline", sl_cmd)
+        self.assertNotIn("pdistill", sl_cmd)
         self.mod.toggle_hook(True)
         self.mod.toggle_hook(True)  # second call must not add a duplicate
         with open(path, encoding="utf-8") as f:
             groups = json.load(f)["hooks"]["UserPromptSubmit"]
         self.assertEqual(len(groups), 2)
-        self.assertIn("prompt_hook.py", groups[1]["hooks"][0]["command"])
+        self.assertIn("skills/sudd/scripts/prompt_hook.py", groups[1]["hooks"][0]["command"])
+        self.assertNotIn("pdistill", groups[1]["hooks"][0]["command"])
         self.mod.toggle_hook(False)
         with open(path, encoding="utf-8") as f:
             self.assertEqual(json.load(f)["hooks"]["UserPromptSubmit"], [mine])
@@ -190,7 +200,7 @@ class DistillTests(unittest.TestCase):
         self.assertEqual(stats["count"], 4)
 
     def test_legacy_partial_stats_does_not_crash(self):
-        self.mod.ensure_pdistill_dir()
+        self.mod.ensure_sudd_dir()
         with open(self.mod.STATS_PATH, "w", encoding="utf-8") as f:
             json.dump({"count": 3}, f)
         self.mod.record_stats("ทดสอบ " * 5, "test", "L1", "fake")
@@ -199,6 +209,37 @@ class DistillTests(unittest.TestCase):
             self.mod.show_statusline()
             self.mod.show_stats()
         self.assertIn("Prompts: 4", buf.getvalue())
+
+    def test_output_compression_stats_and_statusline(self):
+        # Zero stats should still print the normal format with zeros (not "sudd ready")
+        buf_empty = io.StringIO()
+        with patch("sys.stdout", buf_empty):
+            self.mod.show_statusline()
+        self.assertIn("saved 0% (0->0 tokens) | 0 prompt today | 0 total", buf_empty.getvalue())
+
+        # Output-only stats should not print misleading 0->0 saved line
+        self.mod.record_stats("short en reply", "คำตอบภาษาไทยที่ยาวกว่าข้อความภาษาอังกฤษพอสมควร", "OUT:th", "fake", entry_type="output")
+        buf_out_only = io.StringIO()
+        with patch("sys.stdout", buf_out_only):
+            self.mod.show_statusline()
+            self.mod.show_status("usage")
+        out_only = buf_out_only.getvalue()
+        self.assertIn("output saved ~", out_only)
+        self.assertIn("1 total", out_only)
+        self.assertNotIn("0->0 tokens", out_only)
+        # In usage I/O table, output row should show positive saved tokens and no negative percentage
+        output_line = next((ln for ln in out_only.splitlines() if ln.strip().startswith("Output")), "")
+        self.assertTrue(output_line, msg=out_only)
+        self.assertNotIn("-~", output_line)
+        self.assertNotIn("~-", output_line)
+        self.assertNotIn("-%", output_line)
+
+        # Adding 1 input prompt today should count only 1 prompt today (not 2) on statusline
+        self.mod.record_stats("ช่วยแก้ไขบั๊กนี้ให้หน่อยนะครับ", "Fix this bug", "L1", "fake", entry_type="input")
+        buf_mixed = io.StringIO()
+        with patch("sys.stdout", buf_mixed):
+            self.mod.show_statusline()
+        self.assertIn("1 prompt today | 1 total", buf_mixed.getvalue())
 
     def test_malformed_config_falls_back_cleanly(self):
         for bad_cfg in ({"level": None, "provider": "local"}, [1, 2], "{bad json"):
@@ -248,7 +289,7 @@ class DistillTests(unittest.TestCase):
 
         self.mod.record_stats("ทดสอบ " * 5, "test", "L1", "fake")
         if os.name == "posix":
-            self.assertEqual(os.stat(self.mod.PDISTILL_DIR).st_mode & 0o777, 0o700)
+            self.assertEqual(os.stat(self.mod.SUDD_DIR).st_mode & 0o777, 0o700)
             self.assertEqual(os.stat(self.mod.STATS_PATH).st_mode & 0o777, 0o600)
             self.assertEqual(os.stat(self.mod.HISTORY_PATH).st_mode & 0o777, 0o600)
 
@@ -260,25 +301,25 @@ class DistillTests(unittest.TestCase):
                 self.mod.validate_api_base(bad)
 
         with patch.dict(os.environ, {"DEEPSEEK_API_KEY": "sk-secret-key"}, clear=False):
-            os.environ.pop("PDISTILL_API_KEY", None)
+            os.environ.pop("SUDD_API_KEY", None)
             with self.assertRaises(RuntimeError) as ctx:
                 self.mod.invoke_lite_model(
                     {"provider": "deepseek", "api_base": "https://evil.example/v1"},
                     "hello",
                 )
-            self.assertIn("PDISTILL_API_KEY", str(ctx.exception))
+            self.assertIn("SUDD_API_KEY", str(ctx.exception))
 
     def test_subprocess_recursion_guard(self):
         res = self._run_cli(
             ["ทดสอบข้อความภาษาไทย"],
-            env_extra={"PDISTILL_SUBPROCESS": "1"},
+            env_extra={"SUDD_SUBPROCESS": "1"},
         )
         self.assertEqual(res.returncode, 0, msg=res.stderr)
         self.assertEqual(res.stdout.strip(), "ทดสอบข้อความภาษาไทย")
 
         res_out = self._run_cli(
             ["--translate-out", "Already translated check"],
-            env_extra={"PDISTILL_SUBPROCESS": "1"},
+            env_extra={"SUDD_SUBPROCESS": "1"},
         )
         self.assertEqual(res_out.returncode, 0, msg=res_out.stderr)
         self.assertEqual(res_out.stdout.strip(), "Already translated check")
@@ -286,6 +327,104 @@ class DistillTests(unittest.TestCase):
     def test_retired_gemini_model_in_old_config_is_replaced(self):
         got = self.mod._str_cfg({"google_translate_model": "gemini-2.5-flash-lite"}, "google_translate_model", "")
         self.assertEqual(got, "gemini-3.5-flash-lite")
+
+    def test_google_aistudio_model_selection_and_quota_429_warning(self):
+        import urllib.error
+        captured = {}
+
+        class _FakeResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return json.dumps({"choices": [{"message": {"content": "Fix login bug."}}]}).encode("utf-8")
+
+        class _FakeOpener:
+            def open(self, req, timeout=60):
+                captured["url"] = req.full_url
+                captured["auth"] = req.get_header("Authorization")
+                captured["body"] = json.loads(req.data.decode("utf-8"))
+                return _FakeResp()
+
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "AIzaFakeTestKey123456789012345"}, clear=False):
+            os.environ.pop("SUDD_MODEL", None)
+            os.environ.pop("SUDD_API_KEY", None)
+            with patch("urllib.request.build_opener", return_value=_FakeOpener()):
+                out, model = self.mod.invoke_lite_model(
+                    {"provider": "google", "google_translate_model": "gemini-3.5-flash-lite"},
+                    "ช่วยแก้บั๊กหน้า login",
+                )
+            self.assertEqual(out, "Fix login bug.")
+            self.assertEqual(model, "gemini-3.5-flash-lite")
+            self.assertEqual(captured["url"], "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")
+            self.assertEqual(captured["body"]["model"], "gemini-3.5-flash-lite")
+
+            with patch("urllib.request.build_opener", return_value=_FakeOpener()):
+                out2, model2 = self.mod.invoke_lite_model(
+                    {"provider": "google", "translate_model": "gemini-3.8-flash"},
+                    "ช่วยแก้บั๊กหน้า login",
+                )
+            self.assertEqual(out2, "Fix login bug.")
+            self.assertEqual(model2, "gemini-3.8-flash")
+            self.assertEqual(captured["body"]["model"], "gemini-3.8-flash")
+
+            class _QuotaOpener:
+                def open(self, req, timeout=60):
+                    raise urllib.error.HTTPError(
+                        req.full_url,
+                        429,
+                        "Too Many Requests",
+                        {},
+                        io.BytesIO(b'{"error":{"status":"RESOURCE_EXHAUSTED","message":"quota exceeded"}}'),
+                    )
+
+            with patch("urllib.request.build_opener", return_value=_QuotaOpener()):
+                with self.assertRaises(RuntimeError) as ctx:
+                    self.mod.invoke_lite_model(
+                        {"provider": "google", "google_translate_model": "gemini-3.5-flash-lite"},
+                        "ช่วยแก้บั๊กหน้า login",
+                    )
+            msg = str(ctx.exception)
+            self.assertIn("[QUOTA]", msg)
+            self.assertIn("HTTP 429", msg)
+            self.assertIn("ใช้ API เต็มโควต้าแล้ว", msg)
+            self.assertIn("gemini-3.5-flash-lite", msg)
+
+    def test_openrouter_provider_preset(self):
+        captured = {}
+
+        class _FakeResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return json.dumps({"choices": [{"message": {"content": "Fix checkout bug."}}]}).encode("utf-8")
+
+        class _FakeOpener:
+            def open(self, req, timeout=60):
+                captured["url"] = req.full_url
+                captured["auth"] = req.get_header("Authorization")
+                captured["body"] = json.loads(req.data.decode("utf-8"))
+                return _FakeResp()
+
+        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "sk-or-v1-faketestkey12345"}, clear=False):
+            os.environ.pop("SUDD_MODEL", None)
+            os.environ.pop("SUDD_API_KEY", None)
+            with patch("urllib.request.build_opener", return_value=_FakeOpener()):
+                out, model = self.mod.invoke_lite_model(
+                    {"provider": "openrouter", "openrouter_translate_model": "deepseek/deepseek-chat"},
+                    "ช่วยแก้บั๊กหน้า checkout",
+                )
+        self.assertEqual(out, "Fix checkout bug.")
+        self.assertEqual(model, "deepseek/deepseek-chat")
+        self.assertEqual(captured["url"], "https://openrouter.ai/api/v1/chat/completions")
+        self.assertEqual(captured["body"]["model"], "deepseek/deepseek-chat")
 
     def test_agy_sends_prompt_on_stdin_and_reads_result_event(self):
         captured = {}
@@ -317,7 +456,7 @@ class DistillTests(unittest.TestCase):
             self.assertIn("gemini-3.5-flash-lite", captured["cmd"])
             self.assertNotIn("SECRET_PROMPT", " ".join(captured["cmd"]))
             self.assertEqual(captured["input"], "SECRET_PROMPT")
-            self.assertEqual(captured["env"]["PDISTILL_SUBPROCESS"], "1")
+            self.assertEqual(captured["env"]["SUDD_SUBPROCESS"], "1")
 
             self.mod.invoke_lite_model({}, "SECRET_PROMPT", "claude")
             self.assertIn("--disable-slash-commands", captured["cmd"])
@@ -327,7 +466,7 @@ class DistillTests(unittest.TestCase):
     def test_short_ascii_prompt_skipped_unless_forced(self):
         res = self._run_cli(["fix bug"])
         self.assertEqual(res.returncode, 0, msg=res.stderr)
-        self.assertIn("pdistill [skip]", res.stdout)
+        self.assertIn("sudd [skip]", res.stdout)
 
     def test_arabic_and_cyrillic_token_estimates(self):
         self.assertGreater(self.mod.estimate_tokens("مرحبا بالعالم هذا اختبار"), self.mod.estimate_tokens("a" * 23))
@@ -384,7 +523,7 @@ class TestSecurityRegressions(unittest.TestCase):
             self.assertEqual(self.distill.redact_secrets(s), "[REDACTED]")
 
     def test_corrupt_history_values_do_not_crash(self):
-        self.distill.ensure_pdistill_dir()
+        self.distill.ensure_sudd_dir()
         with open(self.distill.HISTORY_PATH, "w", encoding="utf-8") as f:
             f.write('[1]\n{"ts": 5, "raw_tokens": "abc", "saved_tokens": null}\n')
         self.assertEqual(self.distill.load_stats()["count"], 1)
@@ -402,6 +541,44 @@ class TestSecurityRegressions(unittest.TestCase):
         with patch.dict(os.environ, env, clear=True):
             with self.assertRaises(RuntimeError):
                 self.distill.invoke_lite_model({"api_base": "https://evil.example/v1"}, "x", "vertex")
+
+
+class TestEfficiencyUpgrades(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.distill = load_distill(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_output_level_directives_have_anti_drift_and_safety(self):
+        for lvl in ("L2", "L3"):
+            text = self.distill.OUTPUT_LEVEL_DIRECTIVES[lvl]
+            self.assertIn("security warnings", text)
+            self.assertIn("breaking changes", text)
+            self.assertIn("greeting", text)
+
+    def test_looks_latin_non_en_conservative(self):
+        self.assertTrue(self.distill.looks_latin_non_en("bonjour pouvez vous modifier ce fichier"))
+        self.assertTrue(self.distill.looks_latin_non_en("tolong bantu perbaiki file ini untuk saya"))
+        self.assertFalse(self.distill.looks_latin_non_en("fix auth token expiry bug in src/auth.ts"))
+        self.assertFalse(self.distill.looks_latin_non_en("const x = { a: 1, b: 2 }; return x;"))
+
+    def test_compress_safety_check_flags_dropped_anchor_and_fence(self):
+        orig = "# Rules\n- NEVER delete `~/.sudd/config.json`\n```\necho hi\n```\n"
+        bad = "# Rules\n- Be careful with config\n"
+        warnings = self.distill._compress_safety_check(orig, bad)
+        self.assertTrue(any("code-fence" in w for w in warnings))
+        self.assertTrue(any("~/.sudd/config.json" in w for w in warnings))
+
+    def test_commit_and_review_dry_run_accept_stdin(self):
+        diff = "diff --git a/a.py b/a.py\n+print('hi')\n"
+        rc = subprocess.run([sys.executable, DISTILL_PATH, "--commit", "--dry-run"], input=diff, text=True, capture_output=True)
+        self.assertEqual(rc.returncode, 0)
+        self.assertIn("Conventional Commit", rc.stdout)
+        rr = subprocess.run([sys.executable, DISTILL_PATH, "--review", "--dry-run"], input=diff, text=True, capture_output=True)
+        self.assertEqual(rr.returncode, 0)
+        self.assertIn("file:line", rr.stdout)
 
 
 if __name__ == "__main__":

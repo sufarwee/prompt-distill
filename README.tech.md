@@ -1,0 +1,81 @@
+# README.tech.md — คู่มือสถาปัตยกรรมและการทำงานทางเทคนิค (สำหรับผู้ดูแลโปรเจกต์)
+
+> เอกสารนี้แยกจาก `README.md` / `README.th.md` (สำหรับผู้ใช้ทั่วไป) เพื่ออธิบายกลไกภายใน กฎความปลอดภัย และจุดแก้ไขโค้ดของ **sudd**
+
+สำหรับแผนภาพการไหลของ hook ภาษาอังกฤษดูเพิ่มได้ที่ [readflows.md](readflows.md)
+
+---
+
+## 1. โครงสร้างไฟล์หลัก
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `skills/sudd/scripts/distill.py` | Core engine (stdlib only): distill, lite-model providers, stats/history, status screens, local chores, `--commit`, `--review`, `--compress`, `--hook`, `--statusline` |
+| `skills/sudd/scripts/prompt_hook.py` | Router สำหรับ `UserPromptSubmit` hook (Claude Code): ตัดสินใจว่าจะ `block` (0 token), ส่ง `additionalContext`, หรือเรียก `distill.py` |
+| `skills/sudd/SKILL.md` | คำสั่ง/กฎสำหรับ CLI ที่ไม่มี hook (พยายามทำให้สั้นเพื่อลด context token) |
+| `skills/sudd/config.json` | ค่าเริ่มต้นของ config (ถูกคัดลอกไป `~/.sudd/config.json` ตอนติดตั้ง) |
+| `~/.sudd/{config.json,stats.json,history.jsonl}` | State กลางที่ทุก CLI บนเครื่องแชร์ร่วมกัน |
+
+---
+
+## 2. การทำงานของ Hook Router (`prompt_hook.py`)
+
+ลำดับการตัดสินใจเมื่อผู้ใช้กด Enter:
+1. ถ้า `SUDD_SUBPROCESS=1`, prompt ว่าง, หรือขึ้นต้นด้วย `raw:` → `exit 0` (ไม่แตะต้อง)
+2. ถ้าตรง `/sudd status|usage|stats|tools|config|help|log` → เรียก `distill.py` แล้วตอบ `{"decision": "block", "reason": ...}` (**0 main-model token**)
+3. ถ้าพบ `word_triggers` → เรียก `distill.py --word-trigger` (ลอง `local_chore()` ก่อน ถ้าไม่ตรงค่อยตกไป lite model) → `decision: block`
+4. ถ้า `prompt.isascii()`:
+   - ถ้า `latin_detect: true` และเข้าข่ายภาษาสคริปต์ละติน → ส่งต่อไป `distill.py`
+   - นอกนั้น ถ้า `en_output_directive: true` และ `output_level` เป็น `L2` หรือ `L3` → ส่ง `hookSpecificOutput.additionalContext` **ข้อความคงที่** (ไม่ทำให้ Prompt Cache หลุด)
+5. ถ้าเป็น Non-English:
+   - เช็ค `min_chars` (ถ้า > 0 และความยาวสั้นกว่า → `exit 0`)
+   - เรียก `distill.py` (พร้อม `SUDD_HOOK=1`) → คืน `additionalContext` (และ `systemMessage` ถ้า `show_distilled: true`)
+
+---
+
+## 3. รายละเอียดฟีเจอร์เพิ่มประสิทธิภาพ 5 ข้อ (2026-12-19)
+
+### 3.1 Anti-drift `OUTPUT_LEVEL_DIRECTIVES`
+- อยู่ใน `skills/sudd/scripts/distill.py` (`OUTPUT_LEVEL_DIRECTIVES`)
+- `L1` (default) ยังเป็นสไตล์สุภาพ/อ่านง่ายสำหรับมือใหม่
+- `L2` / `L3` บังคับตัด greeting, sign-off, hedging, question recap และระบุข้อยกเว้นชัดเจนให้คง **security warnings, breaking changes, exact error text, edge cases**
+
+### 3.2 English / ASCII Output Directive (`en_output_directive`)
+- อยู่ใน `skills/sudd/scripts/prompt_hook.py` (`EN_OUTPUT_DIRECTIVES`)
+- ใช้ข้อความคงที่ต่อระดับ (`L2`/`L3`) เท่านั้น เพื่อรักษา Prompt Cache prefix
+- เปิด/ปิดได้ด้วย `distill.py --en-output on|off` (ค่าเริ่มต้น `true`, ทำงานเฉพาะ `L2`/`L3`)
+
+### 3.3 Dev-Workflow Sub-commands (ไม่ทำให้ `SKILL.md` บวม)
+- `--commit [--dry-run]`: อ่าน `git diff --staged` (หรือ stdin) → ขอ Conventional Commit 1 บรรทัด (max 72 chars)
+- `--review [--dry-run]`: อ่าน `git diff` (หรือ stdin) → บังคับรูปแบบ `file:line [high|med|low] issue -> fix`
+- `--compress <file> [--apply] [--dry-run]`:
+  - **Dry-run เป็นค่าเริ่มต้น** แสดง unified diff และ % token ที่ลดได้
+  - มี `_compress_safety_check()` ตรวจจำนวน code fence (` ``` `) และ anchor/path ในบรรทัดที่มี `NEVER` / `DO NOT` / `MUST NOT` / `STRICT`
+  - เขียนไฟล์จริงเฉพาะเมื่อระบุ `--apply` และสร้าง `<file>.bak-sudd` เสมอ
+
+### 3.4 Smart Skip / Cost-Guard & Opt-in Latin Detection
+- `min_chars` (default `0`): ตั้งค่าผ่าน `distill.py --min-chars <n>` เพื่อข้าม prompt ที่สั้นเกินไปจนไม่คุ้มค่าเรียก lite model
+- `latin_detect` (default `false`): **Opt-in** เท่านั้น เพื่อกัน false positive กับ prompt โค้ดภาษาอังกฤษ (`de`, `fr`, `es`, `pt`, `id`, `ms`, `vi`) ตั้งค่าผ่าน `distill.py --latin-detect on|off`
+
+### 3.5 Safe Read-Only Zero-Token `CHORES`
+- เพิ่ม `_git_status`, `_git_log`, `_git_branch` ผ่าน `_run_readonly_git()`
+- ใช้ `subprocess.run(["git"] + args, ...)` (`shell=False`, `timeout=5`, ไม่รับข้อความผู้ใช้ต่อเข้า arguments)
+- ใช้ trigger phrase เฉพาะเจาะจงเพื่อลดโอกาส false block
+
+---
+
+## 4. Config Keys ใหม่ (`~/.sudd/config.json`)
+
+| Key | Default | คำสั่งตั้งค่า |
+|---|---|---|
+| `en_output_directive` | `true` | `distill.py --en-output on\|off` |
+| `min_chars` | `0` | `distill.py --min-chars <n>` |
+| `latin_detect` | `false` | `distill.py --latin-detect on\|off` |
+
+---
+
+## 5. การรัน Test
+
+```bash
+python3 -m unittest discover -s tests -v
+```

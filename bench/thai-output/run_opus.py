@@ -5,7 +5,7 @@ r = json.load(open("res.json"))
 BASE = ["claude","-p","--output-format","json","--model","opus","--tools","","--disable-slash-commands",
         "--no-session-persistence","--system-prompt","You are a helpful assistant."]
 def call(prompt):
-    p = subprocess.run(BASE, input=prompt, capture_output=True, text=True, timeout=300, env=dict(os.environ, PDISTILL_SUBPROCESS="1"))
+    p = subprocess.run(BASE, input=prompt, capture_output=True, text=True, timeout=300, env=dict(os.environ, SUDD_SUBPROCESS="1"))
     j = json.loads(p.stdout); u = j.get("usage", {})
     return {"out": u.get("output_tokens",0), "usd": j.get("total_cost_usd",0), "chars": len(j.get("result",""))}
 th_c = "Respond strictly in Thai (the user's input language)."

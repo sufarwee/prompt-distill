@@ -31,21 +31,21 @@ jobs:
 
       - name: Verify Python syntax & CLI flags
         run: |
-          python3 -m py_compile src/pdistill_skill/install.py skills/pdistill/scripts/distill.py
-          python3 skills/pdistill/scripts/distill.py -h
+          python3 -m py_compile src/sudd_skill/install.py skills/sudd/scripts/distill.py
+          python3 skills/sudd/scripts/distill.py -h
           TMP_PY=$(mktemp -d)
-          HOME="$TMP_PY" python3 src/pdistill_skill/install.py --yes
-          HOME="$TMP_PY" python3 src/pdistill_skill/install.py --manual --only=claude,agy
-          grep -q '"trigger_mode": "manual"' "$TMP_PY/.pdistill/config.json"
-          HOME="$TMP_PY" python3 src/pdistill_skill/install.py --doctor
+          HOME="$TMP_PY" python3 src/sudd_skill/install.py --yes
+          HOME="$TMP_PY" python3 src/sudd_skill/install.py --manual --only=claude,agy
+          grep -q '"trigger_mode": "manual"' "$TMP_PY/.sudd/config.json"
+          HOME="$TMP_PY" python3 src/sudd_skill/install.py --doctor
 
       - name: Verify Node.js installer & npm package
         run: |
           TMP_JS=$(mktemp -d)
           HOME="$TMP_JS" node bin/install.js --yes
-          test -f "$TMP_JS/.claude/skills/pdistill/SKILL.md"
-          test -f "$TMP_JS/.gemini/config/skills/pdistill/SKILL.md"
-          test -f "$TMP_JS/.pdistill/config.json"
+          test -f "$TMP_JS/.claude/skills/sudd/SKILL.md"
+          test -f "$TMP_JS/.gemini/config/skills/sudd/SKILL.md"
+          test -f "$TMP_JS/.sudd/config.json"
           HOME="$TMP_JS" node bin/install.js --doctor
           HOME="$TMP_JS" node bin/install.js --uninstall --purge --only=claude
           npm pack --dry-run

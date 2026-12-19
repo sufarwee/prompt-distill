@@ -1,17 +1,17 @@
-# PromptDistill (`/pdistill`)
+# sudd (`/sudd`)
 
-[![Packaging & Installer Check](https://github.com/sufarwee/prompt-distill/actions/workflows/check.yml/badge.svg)](https://github.com/sufarwee/prompt-distill/actions/workflows/check.yml)
-[![npm version](https://img.shields.io/npm/v/prompt-distill-skill.svg)](https://www.npmjs.com/package/prompt-distill-skill)
-[![npm downloads](https://img.shields.io/npm/dm/prompt-distill-skill.svg)](https://www.npmjs.com/package/prompt-distill-skill)
-[![PyPI version](https://img.shields.io/pypi/v/prompt-distill.svg)](https://pypi.org/project/prompt-distill/)
-[![PyPI downloads](https://img.shields.io/pypi/dm/prompt-distill.svg)](https://pypi.org/project/prompt-distill/)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/sufarwee/prompt-distill/blob/main/LICENSE)
+[![Packaging & Installer Check](https://github.com/sufarwee/sudd-skill/actions/workflows/check.yml/badge.svg)](https://github.com/sufarwee/sudd-skill/actions/workflows/check.yml)
+[![npm version](https://img.shields.io/npm/v/sudd-skill.svg)](https://www.npmjs.com/package/sudd-skill)
+[![npm downloads](https://img.shields.io/npm/dm/sudd-skill.svg)](https://www.npmjs.com/package/sudd-skill)
+[![PyPI version](https://img.shields.io/pypi/v/sudd-skill.svg)](https://pypi.org/project/sudd-skill/)
+[![PyPI downloads](https://img.shields.io/pypi/dm/sudd-skill.svg)](https://pypi.org/project/sudd-skill/)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/sufarwee/sudd-skill/blob/main/LICENSE)
 
-<sub>**Bahasa:** [EN](https://github.com/sufarwee/prompt-distill/blob/main/README.md) | [ไทย](https://github.com/sufarwee/prompt-distill/blob/main/README.th.md) | [中文](https://github.com/sufarwee/prompt-distill/blob/main/README.zh-CN.md) | [日本語](https://github.com/sufarwee/prompt-distill/blob/main/README.ja.md) | [한국어](https://github.com/sufarwee/prompt-distill/blob/main/README.ko.md) | [العربية](https://github.com/sufarwee/prompt-distill/blob/main/README.ar.md) | [Melayu](https://github.com/sufarwee/prompt-distill/blob/main/README.ms.md) | **Indonesia** | [Tiếng Việt](https://github.com/sufarwee/prompt-distill/blob/main/README.vi.md) | [Русский](https://github.com/sufarwee/prompt-distill/blob/main/README.ru.md) | [Deutsch](https://github.com/sufarwee/prompt-distill/blob/main/README.de.md) | [Français](https://github.com/sufarwee/prompt-distill/blob/main/README.fr.md) | [Italiano](https://github.com/sufarwee/prompt-distill/blob/main/README.it.md) | [Español](https://github.com/sufarwee/prompt-distill/blob/main/README.es.md)</sub>
+<sub>**Bahasa:** [EN](https://github.com/sufarwee/sudd-skill/blob/main/README.md) | [ไทย](https://github.com/sufarwee/sudd-skill/blob/main/README.th.md) | [中文](https://github.com/sufarwee/sudd-skill/blob/main/README.zh-CN.md) | [日本語](https://github.com/sufarwee/sudd-skill/blob/main/README.ja.md) | [한국어](https://github.com/sufarwee/sudd-skill/blob/main/README.ko.md) | [العربية](https://github.com/sufarwee/sudd-skill/blob/main/README.ar.md) | [Melayu](https://github.com/sufarwee/sudd-skill/blob/main/README.ms.md) | **Indonesia** | [Tiếng Việt](https://github.com/sufarwee/sudd-skill/blob/main/README.vi.md) | [Русский](https://github.com/sufarwee/sudd-skill/blob/main/README.ru.md) | [Deutsch](https://github.com/sufarwee/sudd-skill/blob/main/README.de.md) | [Français](https://github.com/sufarwee/sudd-skill/blob/main/README.fr.md) | [Italiano](https://github.com/sufarwee/sudd-skill/blob/main/README.it.md) | [Español](https://github.com/sufarwee/sudd-skill/blob/main/README.es.md)</sub>
 
 > **Tulis prompt dalam bahasa Anda sendiri. Model utama Anda menerima spesifikasi singkat berbahasa Inggris.**
 
-`pdistill` mengubah prompt berbahasa Thai, Mandarin, Jepang, Arab, Rusia, atau bahasa Inggris yang bertele-tele menjadi spesifikasi teknis terstruktur, menggunakan model kecil di samping model utama.
+`sudd` mengubah prompt berbahasa Thai, Mandarin, Jepang, Arab, Rusia, atau bahasa Inggris yang bertele-tele menjadi spesifikasi teknis terstruktur, menggunakan model kecil di samping model utama.
 
 - **Memangkas kata pengisi:** sapaan, basa-basi, dan pengulangan dibuang (level `L1` ke atas). Persyaratan, path file, dan detail error tetap dipertahankan.
 - **Kendali token:** atur level input dan level jawaban secara terpisah. Prompt yang sangat pendek bisa jadi lebih panjang. *Dalam mode auto di chat, model utama tetap menerima pesan asli Anda dan memuat skill.*
@@ -19,19 +19,19 @@
 - **Berfungsi dengan:** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Windows), GLM, Kimi, dan Trae.
 
 **Penulis:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com  
-**Repo:** https://github.com/sufarwee/prompt-distill • **Lisensi:** Apache-2.0
+**Repo:** https://github.com/sufarwee/sudd-skill • **Lisensi:** Apache-2.0
 
 ---
 
 ## Instalasi Cepat
 
-<p align="center"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.gif" alt="Installing pdistill with npx prompt-distill-skill" width="720"><br>
-<sub><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.webm">Full video (WebM)</a></sub></p>
+<p align="center"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/install-npx.gif" alt="Installing sudd with npx sudd-skill" width="720"><br>
+<sub><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/install-npx.webm">Full video (WebM)</a></sub></p>
 
 <img src="https://img.shields.io/badge/1-NPX%20(Node.js)-15803D?style=for-the-badge&labelColor=0F172A" height="32" alt="1. NPX (Node.js)" />
 
 ```bash
-npx prompt-distill-skill
+npx sudd-skill
 ```
 
 *Tempel → Enter → `y` → `1` → `1` → Selesai*
@@ -40,12 +40,12 @@ npx prompt-distill-skill
 
 **macOS / Linux:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/sufarwee/sudd-skill/main/install.sh | bash
 ```
 
 **Windows (PowerShell):**
 ```powershell
-irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/sufarwee/sudd-skill/main/install.ps1 | iex
 ```
 
 *Tempel → Enter → `1` → `1` → Selesai*
@@ -53,7 +53,7 @@ irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 |
 <img src="https://img.shields.io/badge/3-UVX%20(Python)-1D4ED8?style=for-the-badge&labelColor=0F172A" height="32" alt="3. UVX (Python)" />
 
 ```bash
-uvx --from prompt-distill pdistill-install
+uvx --from sudd-skill sudd-install
 ```
 
 *Tempel → Enter → `1` → `1` → Selesai*
@@ -61,80 +61,80 @@ uvx --from prompt-distill pdistill-install
 <img src="https://img.shields.io/badge/4-PIP%20(Python)-6D28D9?style=for-the-badge&labelColor=0F172A" height="32" alt="4. PIP (Python)" />
 
 ```bash
-pip install prompt-distill && pdistill-install
+pip install sudd-skill && sudd-install
 ```
 
 *Tempel → Enter → `1` → `1` → Selesai*
 
 ### Opsi Instalasi
 ```bash
-npx prompt-distill-skill --manual                                            # Jalankan hanya saat /pdistill
-npx prompt-distill-skill --output-translate                                  # Add-on: aktifkan terjemahan output kustom
-npx prompt-distill-skill --provider=agy                                      # Add-on: Gemini 4 Hydrogen (agy CLI)
-npx prompt-distill-skill --installed-only                                    # Hanya pasang untuk CLI/Aplikasi yang terdeteksi
-npx prompt-distill-skill --doctor                                            # Verifikasi instalasi, izin & konflik
-npx prompt-distill-skill --uninstall [--purge]                               # Hapus skill & auto-rule dengan bersih
-npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,kimi  # CLI tertentu
+npx sudd-skill --manual                                            # Jalankan hanya saat /sudd
+npx sudd-skill --output-translate                                  # Add-on: aktifkan terjemahan output kustom
+npx sudd-skill --provider=agy                                      # Add-on: Gemini 4 Hydrogen (agy CLI)
+npx sudd-skill --installed-only                                    # Hanya pasang untuk CLI/Aplikasi yang terdeteksi
+npx sudd-skill --doctor                                            # Verifikasi instalasi, izin & konflik
+npx sudd-skill --uninstall [--purge]                               # Hapus skill & auto-rule dengan bersih
+npx sudd-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,kimi  # CLI tertentu
 ```
 
 ---
 
 ## Arsitektur & Alur Kerja
 
-![PromptDistill Workflow](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-workflow.svg)
+![sudd Workflow](https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/sudd-workflow.svg)
 
-![Claude Code opusplan & Alibaba Cloud Examples](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-claude-examples.svg)
+![Claude Code opusplan & Alibaba Cloud Examples](https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/sudd-claude-examples.svg)
 
 ## Tangkapan Layar
 
 <table>
 <tr>
-<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/claude-code.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/claude-code.webp" alt="/pdistill in Claude Code" width="100%"></a><br><sub>Claude Code</sub></td>
-<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-cli.webp" alt="/pdistill in Antigravity CLI" width="100%"></a><br><sub>Antigravity CLI</sub></td>
-<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-app.webp" alt="/pdistill in Antigravity app" width="100%"></a><br><sub>Antigravity app</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/claude-code.webp"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/claude-code.webp" alt="/sudd in Claude Code" width="100%"></a><br><sub>Claude Code</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/antigravity-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/antigravity-cli.webp" alt="/sudd in Antigravity CLI" width="100%"></a><br><sub>Antigravity CLI</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/antigravity-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/antigravity-app.webp" alt="/sudd in Antigravity app" width="100%"></a><br><sub>Antigravity app</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/gemini-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/gemini-cli.webp" alt="/pdistill in Gemini CLI" width="100%"></a><br><sub>Gemini CLI</sub></td>
-<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/codex-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/codex-app.webp" alt="/pdistill in Codex (ChatGPT app)" width="100%"></a><br><sub>Codex (ChatGPT app)</sub></td>
-<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-cli.webp" alt="/pdistill in OpenCode CLI" width="100%"></a><br><sub>OpenCode CLI</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/gemini-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/gemini-cli.webp" alt="/sudd in Gemini CLI" width="100%"></a><br><sub>Gemini CLI</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/codex-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/codex-app.webp" alt="/sudd in Codex (ChatGPT app)" width="100%"></a><br><sub>Codex (ChatGPT app)</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/opencode-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/opencode-cli.webp" alt="/sudd in OpenCode CLI" width="100%"></a><br><sub>OpenCode CLI</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-app.webp" alt="/pdistill in OpenCode app" width="100%"></a><br><sub>OpenCode app</sub></td>
-<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/jcode.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/jcode.webp" alt="/pdistill in JCode" width="100%"></a><br><sub>JCode</sub></td>
-<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp" alt="/pdistill in DeepSeek Harness" width="100%"></a><br><sub>DeepSeek Harness</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/opencode-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/opencode-app.webp" alt="/sudd in OpenCode app" width="100%"></a><br><sub>OpenCode app</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/jcode.webp"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/jcode.webp" alt="/sudd in JCode" width="100%"></a><br><sub>JCode</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/deepseek-harness.webp"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/deepseek-harness.webp" alt="/sudd in DeepSeek Harness" width="100%"></a><br><sub>DeepSeek Harness</sub></td>
 </tr>
 </table>
 
 ## Pratinjau (Claude Code & Antigravity `agy` CLI)
 
 ### Claude Code (`/model opusplan` + sub-proses `haiku`)
-![Claude Code pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/claude-code-preview.webp)
+![Claude Code sudd Preview](https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/claude-code-preview.webp)
 
 ### Antigravity (`agy` CLI + `gemini-4-hydrogen-low` & statistik `-s`)
-![Antigravity agy CLI pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/agy-cli-preview.webp)
+![Antigravity agy CLI sudd Preview](https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/agy-cli-preview.webp)
 
 ---
 
 ## Apa yang Dipasang
 
-- **Konfigurasi:** `~/.pdistill/config.json`, dipakai bersama semua CLI. Default: `level: "L1"`, `trigger_mode: "auto"`, `output_translate: false`, `output_level: "L1"`, `provider: "auto"`.
+- **Konfigurasi:** `~/.sudd/config.json`, dipakai bersama semua CLI. Default: `level: "L1"`, `trigger_mode: "auto"`, `output_translate: false`, `output_level: "L1"`, `provider: "auto"`.
 - **Auto rule:** ditambahkan sekali ke `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, dan `QWEN.md`.
-- **Statistik:** `~/.pdistill/stats.json` dan `history.jsonl`.
+- **Statistik:** `~/.sudd/stats.json` dan `history.jsonl`.
 - **Skill** (`SKILL.md` + `distill.py`):
 
 | Alat | Folder skill |
 | :--- | :--- |
-| Claude Code | `~/.claude/skills/pdistill` |
-| Antigravity (`agy`) | `~/.gemini/config/skills/pdistill`, `~/.agents/skills/pdistill` |
-| Gemini CLI | `~/.agents/skills/pdistill` |
-| OpenCode | `~/.config/opencode/skills/pdistill` |
-| Codex CLI | `~/.codex/skills/pdistill` |
-| JCode | `~/.jcode/skills/pdistill` |
-| Qwen CLI | `~/.qwen/skills/pdistill` |
-| DeepSeek Harness / `dsh` | `~/.dsh/skills/pdistill` (dan folder data aplikasi, jika terpasang) |
-| GLM CLI | `~/.glm/skills/pdistill` |
-| Kimi CLI | `~/.kimi/skills/pdistill` |
-| Trae | `~/.trae/skills/pdistill` |
+| Claude Code | `~/.claude/skills/sudd` |
+| Antigravity (`agy`) | `~/.gemini/config/skills/sudd`, `~/.agents/skills/sudd` |
+| Gemini CLI | `~/.agents/skills/sudd` |
+| OpenCode | `~/.config/opencode/skills/sudd` |
+| Codex CLI | `~/.codex/skills/sudd` |
+| JCode | `~/.jcode/skills/sudd` |
+| Qwen CLI | `~/.qwen/skills/sudd` |
+| DeepSeek Harness / `dsh` | `~/.dsh/skills/sudd` (dan folder data aplikasi, jika terpasang) |
+| GLM CLI | `~/.glm/skills/sudd` |
+| Kimi CLI | `~/.kimi/skills/sudd` |
+| Trae | `~/.trae/skills/sudd` |
 
 ---
 
@@ -142,7 +142,7 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 
 ### Distilasi input
 
-Teks Thai dan CJK bisa memakan 2–3× lebih banyak token daripada bahasa Inggris. `pdistill` menerjemahkan dan memadatkannya dengan model kecil dalam proses terpisah:
+Teks Thai dan CJK bisa memakan 2–3× lebih banyak token daripada bahasa Inggris. `sudd` menerjemahkan dan memadatkannya dengan model kecil dalam proses terpisah:
 
 | Yang Anda pakai | Model kecil |
 | :--- | :--- |
@@ -150,23 +150,23 @@ Teks Thai dan CJK bisa memakan 2–3× lebih banyak token daripada bahasa Inggri
 | Antigravity | `gemini-4-hydrogen-low`, dengan cadangan `gemini-4-hydrogen-medium` |
 | OpenCode, Codex, Qwen, DeepSeek Harness, Trae, Kimi, Gemini CLI, JCode, GLM | `auto-lite` atau penyedia cloud Anda |
 
-Untuk menghemat kuota Haiku, pilih Gemini 4 Hydrogen lewat `agy` CLI saat instalasi pertama, dengan `--provider=agy`, atau dengan `/pdistill provider agy`.
+Untuk menghemat kuota Haiku, pilih Gemini 4 Hydrogen lewat `agy` CLI saat instalasi pertama, dengan `--provider=agy`, atau dengan `/sudd provider agy`.
 
 Setiap kali berjalan, ditampilkan apa yang dihemat:
 
 ```text
-⚡ pdistill [L1] ████████░░ 76% saved this prompt (~142→34 tokens) • haiku (cache intact)
+⚡ sudd [L1] ████████░░ 76% saved this prompt (~142→34 tokens) • haiku (cache intact)
 ```
 
 Referensi gambar dan path file tetap melekat pada langkahnya, dan permintaan majemuk dipecah menjadi tugas bernomor.
 
 ### Terjemahan output (opsional)
 
-Token output pada model flagship berharga 3–5× lebih mahal daripada token input. Aktifkan dengan `/pdistill output on`: model utama menjawab dalam bahasa Inggris, lalu model kecil menerjemahkan seluruh jawaban, tanpa meringkas, ke bahasa Anda.
+Token output pada model flagship berharga 3–5× lebih mahal daripada token input. Aktifkan dengan `/sudd output on`: model utama menjawab dalam bahasa Inggris, lalu model kecil menerjemahkan seluruh jawaban, tanpa meringkas, ke bahasa Anda.
 
-Saat nonaktif (default), model utama membalas dalam bahasa Anda dan `pdistill` tidak menyentuh output.
+Saat nonaktif (default), model utama membalas dalam bahasa Anda dan `sudd` tidak menyentuh output.
 
-Panjang balasan diatur terpisah dari level input: `/pdistill output level L0|L1|L2|L3`.
+Panjang balasan diatur terpisah dari level input: `/sudd output level L0|L1|L2|L3`.
 
 **Hasil ukur:** satu laporan bug yang sama pada Claude Sonnet 5.5 memakai 98 token dalam bahasa Thai dan 42 dalam bahasa Inggris (33 dan 30 pada Gemini Flash), Desember 2026. Hemat tidaknya menerjemahkan jawaban bergantung pada model dan panjang jawaban; penerjemahan juga memakai token.
 
@@ -174,7 +174,7 @@ Panjang balasan diatur terpisah dari level input: `/pdistill output level L0|L1|
 
 ### Penyedia lain
 
-`distill.py` tidak memerlukan paket Python apa pun. Pilih penyedia dengan `/pdistill provider <name>`:
+`distill.py` tidak memerlukan paket Python apa pun. Pilih penyedia dengan `/sudd provider <name>`:
 
 | Penyedia | `provider` di konfigurasi | Model Lite Default | Auth / Env Var |
 | :--- | :--- | :--- | :--- |
@@ -191,15 +191,15 @@ Panjang balasan diatur terpisah dari level input: `/pdistill output level L0|L1|
 | **Volcano Engine (Doubao / Ark)** | `volcengine` / `doubao` | `doubao-lite-4k` | `ARK_API_KEY` |
 | **MiniMax** | `minimax` | `MiniMax-Text-01` | `MINIMAX_API_KEY` |
 | **SiliconFlow** | `siliconflow` | `Qwen/Qwen2.5-7B-Instruct` | `SILICONFLOW_API_KEY` |
-| **Kustom (kompatibel OpenAI)** | `openai-compat` | `PDISTILL_MODEL` | `PDISTILL_API_KEY` (+ `PDISTILL_API_BASE`) |
+| **Kustom (kompatibel OpenAI)** | `openai-compat` | `SUDD_MODEL` | `SUDD_API_KEY` (+ `SUDD_API_BASE`) |
 
 Contoh di Alibaba Cloud:
 ```bash
 export DASHSCOPE_API_KEY="sk-..."
-python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่วยแก้ bug login ให้หน่อย"
+python3 ~/.claude/skills/sudd/scripts/distill.py --provider alibaba "ช่วยแก้ bug login ให้หน่อย"
 ```
 
-> **API key:** berikan sebagai environment variable. `pdistill` tidak menuliskannya ke konfigurasi, dan menyamarkan rahasia di riwayatnya. Jika tidak ingin memakai key sama sekali, gunakan `--provider=agy` atau `--provider=local`.
+> **API key:** berikan sebagai environment variable. `sudd` tidak menuliskannya ke konfigurasi, dan menyamarkan rahasia di riwayatnya. Jika tidak ingin memakai key sama sekali, gunakan `--provider=agy` atau `--provider=local`.
 
 ---
 
@@ -215,58 +215,58 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 
 ### Perintah di Chat & CLI
 ```text
-/pdistill <prompt>             # Jalankan segera (berfungsi di mode auto & manual)
-/pdistill L0|L2|L3 <prompt>    # Ganti level kompresi untuk satu prompt
-/pdistill set L0|L1|L2|L3      # Atur level default di ~/.pdistill/config.json
-/pdistill target en|same       # en = terjemahkan ke EN + kompres (default) | same = kompres saja
-/pdistill output on|off        # Aktif/nonaktifkan add-on terjemahan output
-/pdistill show on|off          # Tampilkan versi Inggris dari prompt Anda, untuk memeriksa atau belajar bahasa Inggris (nonaktif secara default). Claude Code: hook menampilkannya dari model kecil, tanpa biaya tambahan. CLI lain: model utama yang mencetaknya, sehingga menambah token OUTPUT dengan harga output model (berbeda per penyedia dan model)
-/pdistill trigger list|add|rm  # Kata pemicu: list | add <kata> | rm <kata> (tugas file dan web tanpa token, lihat Word-trigger)
-/pdistill output level L0|L1|L2|L3  # Atur panjang balasan terpisah dari level input
-/pdistill output lang <code>   # Atur bahasa target terjemahan output (auto|th|zh|ja|ko|...)
-/pdistill provider <name>      # Atur penyedia backend (auto|claude|alibaba|deepseek|zhipu|...)
-/pdistill auto | manual        # Beralih antara mode auto di latar belakang dan hanya /pdistill
-/pdistill log                  # Riwayat terbaru
-/pdistill stats daily|weekly|monthly  # Penghematan per hari / minggu / bulan
-/pdistill status               # Pengaturan: provider, model ringan, bilah status, hook
-/pdistill usage                # Token dihemat hari ini / kemarin / minggu / bulan / 7 hari terakhir
-/pdistill stats                # Aktivitas: streak, hari paling aktif
-/pdistill config               # Level, bahasa, terjemahan output
-/pdistill tools                # Token yang dihemat per alat (Claude Code, agy ...)
-/pdistill stats today|yesterday  # Token yang dihemat hari ini / kemarin
-/pdistill help                 # Daftar semua perintah
-/pdistill reset               # Hapus statistik dan riwayat (cadangan disimpan)
-/pdistill statusline on|off   # Tampilkan atau sembunyikan bilah status di Claude Code, agy, Qwen CLI
-/pdistill hook on|off         # Distilasi dan hitung otomatis setiap prompt non-Inggris (hanya Claude Code; buka sesi baru)
-raw: <prompt>                  # Lewati pdistill untuk satu pesan
+/sudd <prompt>             # Jalankan segera (berfungsi di mode auto & manual)
+/sudd L0|L2|L3 <prompt>    # Ganti level kompresi untuk satu prompt
+/sudd set L0|L1|L2|L3      # Atur level default di ~/.sudd/config.json
+/sudd target en|same       # en = terjemahkan ke EN + kompres (default) | same = kompres saja
+/sudd output on|off        # Aktif/nonaktifkan add-on terjemahan output
+/sudd show on|off          # Tampilkan versi Inggris dari prompt Anda, untuk memeriksa atau belajar bahasa Inggris (nonaktif secara default). Claude Code: hook menampilkannya dari model kecil, tanpa biaya tambahan. CLI lain: model utama yang mencetaknya, sehingga menambah token OUTPUT dengan harga output model (berbeda per penyedia dan model)
+/sudd trigger list|add|rm  # Kata pemicu: list | add <kata> | rm <kata> (tugas file dan web tanpa token, lihat Word-trigger)
+/sudd output level L0|L1|L2|L3  # Atur panjang balasan terpisah dari level input
+/sudd output lang <code>   # Atur bahasa target terjemahan output (auto|th|zh|ja|ko|...)
+/sudd provider <name>      # Atur penyedia backend (auto|claude|alibaba|deepseek|zhipu|...)
+/sudd auto | manual        # Beralih antara mode auto di latar belakang dan hanya /sudd
+/sudd log                  # Riwayat terbaru
+/sudd stats daily|weekly|monthly  # Penghematan per hari / minggu / bulan
+/sudd status               # Pengaturan: provider, model ringan, bilah status, hook
+/sudd usage                # Token dihemat hari ini / kemarin / minggu / bulan / 7 hari terakhir
+/sudd stats                # Aktivitas: streak, hari paling aktif
+/sudd config               # Level, bahasa, terjemahan output
+/sudd tools                # Token yang dihemat per alat (Claude Code, agy ...)
+/sudd stats today|yesterday  # Token yang dihemat hari ini / kemarin
+/sudd help                 # Daftar semua perintah
+/sudd reset               # Hapus statistik dan riwayat (cadangan disimpan)
+/sudd statusline on|off   # Tampilkan atau sembunyikan bilah status di Claude Code, agy, Qwen CLI
+/sudd hook on|off         # Distilasi dan hitung otomatis setiap prompt non-Inggris (hanya Claude Code; buka sesi baru)
+raw: <prompt>                  # Lewati sudd untuk satu pesan
 ```
 
 Statistik terminal, add-on terjemahan output & riwayat (`distill.py`):
 ```bash
-python3 ~/.claude/skills/pdistill/scripts/distill.py -s                    # Total + rincian harian / mingguan / bulanan
-python3 ~/.claude/skills/pdistill/scripts/distill.py -s daily              # Rincian harian saja (juga: weekly, monthly, --json)
-python3 ~/.claude/skills/pdistill/scripts/distill.py -log                  # Riwayat terbaru (10 terakhir)
-python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline          # Status bar ringkas 1 baris (dengan penghematan hari ini)
-python3 ~/.claude/skills/pdistill/scripts/distill.py --output on           # Aktifkan add-on terjemahan output
-python3 ~/.claude/skills/pdistill/scripts/distill.py --translate-out --lang th "Done. Updated config."
-python3 ~/.claude/skills/pdistill/scripts/distill.py --dry-run "<prompt>"  # Pratinjau meta prompt tanpa memanggil LLM
-python3 ~/.claude/skills/pdistill/scripts/distill.py --update              # Perbarui skill otomatis (konfigurasi & statistik tetap)
-python3 ~/.claude/skills/pdistill/scripts/distill.py --update --check      # Periksa versi yang lebih baru
-python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # Bantuan
+python3 ~/.claude/skills/sudd/scripts/distill.py -s                    # Total + rincian harian / mingguan / bulanan
+python3 ~/.claude/skills/sudd/scripts/distill.py -s daily              # Rincian harian saja (juga: weekly, monthly, --json)
+python3 ~/.claude/skills/sudd/scripts/distill.py -log                  # Riwayat terbaru (10 terakhir)
+python3 ~/.claude/skills/sudd/scripts/distill.py --statusline          # Status bar ringkas 1 baris (dengan penghematan hari ini)
+python3 ~/.claude/skills/sudd/scripts/distill.py --output on           # Aktifkan add-on terjemahan output
+python3 ~/.claude/skills/sudd/scripts/distill.py --translate-out --lang th "Done. Updated config."
+python3 ~/.claude/skills/sudd/scripts/distill.py --dry-run "<prompt>"  # Pratinjau meta prompt tanpa memanggil LLM
+python3 ~/.claude/skills/sudd/scripts/distill.py --update              # Perbarui skill otomatis (konfigurasi & statistik tetap)
+python3 ~/.claude/skills/sudd/scripts/distill.py --update --check      # Periksa versi yang lebih baru
+python3 ~/.claude/skills/sudd/scripts/distill.py -h                    # Bantuan
 ```
 
 | Tempat melihat statistik | CLI |
 |---|---|
 | Bilah status (`--statusline on`) | Claude Code, Antigravity (agy), Qwen CLI |
-| Baris terakhir setiap balasan atau `/pdistill stats` | Codex CLI, Gemini CLI, OpenCode, JCode, lainnya (tanpa status line kustom) |
+| Baris terakhir setiap balasan atau `/sudd stats` | Codex CLI, Gemini CLI, OpenCode, JCode, lainnya (tanpa status line kustom) |
 
 
 ### Aplikasi desktop dan web
 
-Aplikasi ini hanya menjalankan instruksinya, bukan `distill.py`. Chat Gemini dan ChatGPT tidak punya perintah `/pdistill`: minta dengan kalimat biasa.
+Aplikasi ini hanya menjalankan instruksinya, bukan `distill.py`. Chat Gemini dan ChatGPT tidak punya perintah `/sudd`: minta dengan kalimat biasa.
 
-- **ChatGPT:** tempel [`APP_PROMPT.md`](https://github.com/sufarwee/prompt-distill/blob/main/APP_PROMPT.md) ke Settings → Personalization → Custom Instructions.
-- **Gemini (web dan aplikasi Mac):** di [gemini.google.com](https://gemini.google.com/), buka Customize (atau More) → Skills → Upload, lalu pilih [`SKILL.md`](https://github.com/sufarwee/prompt-distill/blob/main/skills/pdistill/SKILL.md). Atau tempel `APP_PROMPT.md` ke Gem baru.
+- **ChatGPT:** tempel [`APP_PROMPT.md`](https://github.com/sufarwee/sudd-skill/blob/main/APP_PROMPT.md) ke Settings → Personalization → Custom Instructions.
+- **Gemini (web dan aplikasi Mac):** di [gemini.google.com](https://gemini.google.com/), buka Customize (atau More) → Skills → Upload, lalu pilih [`SKILL.md`](https://github.com/sufarwee/sudd-skill/blob/main/skills/sudd/SKILL.md). Atau tempel `APP_PROMPT.md` ke Gem baru.
 - **Aplikasi Claude, tab Chat:** unggah `SKILL.md` di [Settings → Capabilities → Skills](https://claude.ai/settings/capabilities), atau tempel `APP_PROMPT.md` ke sebuah Project.
 - **Aplikasi Claude, tab Code** (paket berbayar): otomatis memakai skill yang sudah terpasang.
 
@@ -276,22 +276,22 @@ Pembaruan mempertahankan konfigurasi dan statistik Anda.
 
 | Dipasang dengan | Pembaruan | Hapus instalasi |
 | :--- | :--- | :--- |
-| `npx` | `npx --yes prompt-distill-skill@latest` | `npx prompt-distill-skill --uninstall --purge` |
-| `uvx` | `uvx --refresh --from prompt-distill pdistill-install` | `uvx --from prompt-distill pdistill-install --uninstall --purge` |
-| `pip` | `pip install -U prompt-distill && pdistill-install` | `pdistill-install --uninstall --purge && pip uninstall -y prompt-distill` |
-| `curl` / `irm` | jalankan lagi perintah instalasi | `npx prompt-distill-skill --uninstall --purge` (butuh Node.js) |
+| `npx` | `npx --yes sudd-skill@latest` | `npx sudd-skill --uninstall --purge` |
+| `uvx` | `uvx --refresh --from sudd-skill sudd-install` | `uvx --from sudd-skill sudd-install --uninstall --purge` |
+| `pip` | `pip install -U sudd-skill && sudd-install` | `sudd-install --uninstall --purge && pip uninstall -y sudd-skill` |
+| `curl` / `irm` | jalankan lagi perintah instalasi | `npx sudd-skill --uninstall --purge` (butuh Node.js) |
 
-Anda juga bisa memperbarui dari instalasi mana pun dengan `python3 ~/.claude/skills/pdistill/scripts/distill.py --update` (Claude Code).
+Anda juga bisa memperbarui dari instalasi mana pun dengan `python3 ~/.claude/skills/sudd/scripts/distill.py --update` (Claude Code).
 
-Tanpa Node.js, hapus file secara manual, lalu buang blok `PDISTILL_AUTO_RULE` dari `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, atau `QWEN.md` Anda.
+Tanpa Node.js, hapus file secara manual, lalu buang blok `SUDD_AUTO_RULE` dari `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, atau `QWEN.md` Anda.
 
-Bersihkan file skill (macOS / Linux) (+ `~/.pdistill`):
+Bersihkan file skill (macOS / Linux) (+ `~/.sudd`):
 ```bash
-rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill "$HOME/Library/Application Support/DeepSeek Harness/skills/pdistill"
+rm -rf ~/.sudd ~/.claude/skills/sudd ~/.gemini/config/skills/sudd ~/.agents/skills/sudd ~/.config/opencode/skills/sudd ~/.codex/skills/sudd ~/.jcode/skills/sudd ~/.qwen/skills/sudd ~/.dsh/skills/sudd ~/.glm/skills/sudd ~/.kimi/skills/sudd ~/.trae/skills/sudd "$HOME/Library/Application Support/DeepSeek Harness/skills/sudd"
 ```
-Bersihkan file skill (Windows PowerShell) (+ `~/.pdistill`):
+Bersihkan file skill (Windows PowerShell) (+ `~/.sudd`):
 ```powershell
-Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$HOME\.gemini\config\skills\pdistill","$HOME\.agents\skills\pdistill","$HOME\.config\opencode\skills\pdistill","$HOME\.codex\skills\pdistill","$HOME\.jcode\skills\pdistill","$HOME\.qwen\skills\pdistill","$HOME\.dsh\skills\pdistill","$HOME\.glm\skills\pdistill","$HOME\.kimi\skills\pdistill","$HOME\.trae\skills\pdistill","$env:APPDATA\DeepSeek Harness\skills\pdistill" -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force "$HOME\.sudd","$HOME\.claude\skills\sudd","$HOME\.gemini\config\skills\sudd","$HOME\.agents\skills\sudd","$HOME\.config\opencode\skills\sudd","$HOME\.codex\skills\sudd","$HOME\.jcode\skills\sudd","$HOME\.qwen\skills\sudd","$HOME\.dsh\skills\sudd","$HOME\.glm\skills\sudd","$HOME\.kimi\skills\sudd","$HOME\.trae\skills\sudd","$env:APPDATA\DeepSeek Harness\skills\sudd" -ErrorAction SilentlyContinue
 ```
 
 ---
@@ -300,4 +300,4 @@ Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$
 
 ## Word-trigger: tugas tanpa token
 
-Tambahkan kata pemicu (default `in folder` / `ในโฟลเดอร์`) di prompt, maka tugas file dan web dikerjakan Python biasa tanpa memanggil model utama (0 token, prompt cache tidak tersentuh). Yang tidak dikenali kode diserahkan ke model terkecil, hanya baca. Contoh: `find class LoginForm in folder`, `zip src in folder`. Kelola: `/pdistill trigger list|add|rm`. Tabel lengkap: [README.md](README.md#word-trigger-file-and-web-dev-chores-that-cost-no-tokens)
+Tambahkan kata pemicu (default `in folder` / `ในโฟลเดอร์`) di prompt, maka tugas file dan web dikerjakan Python biasa tanpa memanggil model utama (0 token, prompt cache tidak tersentuh). Yang tidak dikenali kode diserahkan ke model terkecil, hanya baca. Contoh: `find class LoginForm in folder`, `zip src in folder`. Kelola: `/sudd trigger list|add|rm`. Tabel lengkap: [README.md](README.md#word-trigger-file-and-web-dev-chores-that-cost-no-tokens)

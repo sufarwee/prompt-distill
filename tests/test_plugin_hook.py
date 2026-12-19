@@ -16,25 +16,27 @@ def run(config_dir):
 class PluginHookTest(unittest.TestCase):
     def test_prints_rule_only_when_not_already_installed(self):
         with tempfile.TemporaryDirectory() as d:
-            self.assertIn("pdistill Auto-Compression", run(d))
+            self.assertIn("sudd Auto-Compression", run(d))
             with open(os.path.join(d, "CLAUDE.md"), "w", encoding="utf-8") as f:
-                f.write("<!-- PDISTILL_AUTO_RULE -->\n")
+                f.write("<!-- SUDD_AUTO_RULE -->\n")
             self.assertEqual(run(d), "")
 
 
-PROMPT_HOOK = os.path.join(os.path.dirname(__file__), "..", "skills", "pdistill", "scripts", "prompt_hook.py")
+PROMPT_HOOK = os.path.join(os.path.dirname(__file__), "..", "skills", "sudd", "scripts", "prompt_hook.py")
 
 
 class PromptHookTest(unittest.TestCase):
     def test_skips_english_raw_and_recursion_without_calling_the_model(self):
         for payload, env in (
-            ('{"prompt": "fix the bug"}', {}),
             ('{"prompt": "raw: สวัสดี"}', {}),
-            ('{"prompt": "สวัสดี"}', {"PDISTILL_SUBPROCESS": "1"}),
+            ('{"prompt": "สวัสดี"}', {"SUDD_SUBPROCESS": "1"}),
             ("not json", {}),
         ):
             r = subprocess.run([sys.executable, PROMPT_HOOK], input=payload.encode(), env=dict(os.environ, **env), capture_output=True)
             self.assertEqual((r.returncode, r.stdout), (0, b""), payload)
+        r_en = subprocess.run([sys.executable, PROMPT_HOOK], input=b'{"prompt": "fix the bug"}', env=dict(os.environ), capture_output=True)
+        self.assertEqual(r_en.returncode, 0)
+        self.assertIn(b"sudd output rule (L1)", r_en.stdout)
 
 
 class WordTriggerTest(unittest.TestCase):
@@ -46,8 +48,8 @@ class WordTriggerTest(unittest.TestCase):
                 f.write("#!/bin/sh\n" + fake_claude_body + "\n")
             os.chmod(fake, 0o755)
             env = dict(os.environ, HOME=home, PATH=os.path.join(home, "bin") + os.pathsep + os.environ["PATH"])
-            env.pop("PDISTILL_SUBPROCESS", None)
-            env.pop("PDISTILL_PROVIDER", None)
+            env.pop("SUDD_SUBPROCESS", None)
+            env.pop("SUDD_PROVIDER", None)
             payload = '{"prompt": %s, "cwd": "%s"}' % (__import__("json").dumps(prompt), home)
             return subprocess.run([sys.executable, PROMPT_HOOK], input=payload.encode(), env=env, capture_output=True)
 
@@ -59,8 +61,11 @@ class WordTriggerTest(unittest.TestCase):
             self.assertIn("found", out["reason"])
 
     def test_raw_prefix_and_lite_failure_do_not_block(self):
+        import json
         self.assertEqual(self.hook("raw: in folder", "echo found").stdout, b"")
-        self.assertEqual(self.hook("is it in folder here?", "exit 1").stdout, b"")
+        r = self.hook("is it in folder here?", "exit 1")
+        if r.stdout:
+            self.assertNotEqual(json.loads(r.stdout).get("decision"), "block")
 
 
 class ShowDistilledTest(unittest.TestCase):
@@ -68,14 +73,14 @@ class ShowDistilledTest(unittest.TestCase):
         import json
         with tempfile.TemporaryDirectory() as home:
             os.makedirs(os.path.join(home, "bin"))
-            os.makedirs(os.path.join(home, ".pdistill"))
+            os.makedirs(os.path.join(home, ".sudd"))
             with open(os.path.join(home, "bin", "claude"), "w") as f:
                 f.write("#!/bin/sh\necho 'Fix the login bug.'\n")
             os.chmod(os.path.join(home, "bin", "claude"), 0o755)
-            with open(os.path.join(home, ".pdistill", "config.json"), "w") as f:
+            with open(os.path.join(home, ".sudd", "config.json"), "w") as f:
                 json.dump({"show_distilled": show}, f)
             env = dict(os.environ, HOME=home, PATH=os.path.join(home, "bin") + os.pathsep + os.environ["PATH"])
-            env.pop("PDISTILL_SUBPROCESS", None)
+            env.pop("SUDD_SUBPROCESS", None)
             r = subprocess.run([sys.executable, PROMPT_HOOK], input=json.dumps({"prompt": "ช่วยแก้บั๊ก login หน่อย"}).encode(), env=env, capture_output=True)
             return json.loads(r.stdout)
 
@@ -91,7 +96,7 @@ class ShowDistilledTest(unittest.TestCase):
 
 class LocalChoreTest(unittest.TestCase):
     def test_zero_token_chores(self):
-        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "pdistill", "scripts"))
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "sudd", "scripts"))
         import distill
         words = ["in folder", "ในโฟลเดอร์"]
         with tempfile.TemporaryDirectory() as d:
@@ -105,7 +110,7 @@ class LocalChoreTest(unittest.TestCase):
             self.assertIsNone(distill.local_chore("in folder which image shows a red hat", words, d))
 
     def test_web_dev_chores(self):
-        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "pdistill", "scripts"))
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "sudd", "scripts"))
         import distill
         words = ["in folder"]
         files = {
@@ -141,17 +146,94 @@ class LocalChoreTest(unittest.TestCase):
                     self.assertIn(e, out, prompt)
 
 
-class PdistillScreenTest(unittest.TestCase):
+class SuddScreenTest(unittest.TestCase):
     def test_status_help_and_stats_are_blocked_without_the_model(self):
         import json
         with tempfile.TemporaryDirectory() as home:
             env = dict(os.environ, HOME=home)
-            env.pop("PDISTILL_SUBPROCESS", None)
-            for prompt in ("/pdistill help", "/pdistill stats", "/pdistill status", "/pdistill usage", "/pdistill stat", "/pdistill status usage", "/pdistill tools", "/pdistill config"):
+            env.pop("SUDD_SUBPROCESS", None)
+            for prompt in ("/sudd help", "/sudd stats", "/sudd status", "/sudd usage", "/sudd stat", "/sudd status usage", "/sudd tools", "/sudd config"):
                 r = subprocess.run([sys.executable, PROMPT_HOOK], input=json.dumps({"prompt": prompt}).encode(), env=env, capture_output=True)
                 self.assertEqual(json.loads(r.stdout)["decision"], "block", prompt)
-            r = subprocess.run([sys.executable, PROMPT_HOOK], input=b'{"prompt": "/pdistill set L2"}', env=env, capture_output=True)
+            r = subprocess.run([sys.executable, PROMPT_HOOK], input=b'{"prompt": "/sudd set L2"}', env=env, capture_output=True)
             self.assertEqual(r.stdout, b"")
+
+
+class EnglishOutputDirectiveTest(unittest.TestCase):
+    def test_injects_constant_directive_for_l2_l3_and_respects_toggle(self):
+        import json
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as home:
+            pdir = Path(home) / ".sudd"
+            pdir.mkdir()
+            env = dict(os.environ, HOME=home)
+            env.pop("SUDD_SUBPROCESS", None)
+            (pdir / "config.json").write_text(json.dumps({"output_level": "L3", "en_output_directive": True}), encoding="utf-8")
+            r = subprocess.run([sys.executable, PROMPT_HOOK], input=json.dumps({"prompt": "Fix the auth bug"}).encode(), env=env, capture_output=True)
+            data = json.loads(r.stdout)
+            ctx = data["hookSpecificOutput"]["additionalContext"]
+            self.assertIn("L3", ctx)
+            self.assertIn("security warnings", ctx)
+
+            (pdir / "config.json").write_text(json.dumps({"output_level": "L3", "en_output_directive": False}), encoding="utf-8")
+            r2 = subprocess.run([sys.executable, PROMPT_HOOK], input=json.dumps({"prompt": "Fix the auth bug"}).encode(), env=env, capture_output=True)
+            self.assertEqual(r2.stdout, b"")
+
+            (pdir / "config.json").write_text(json.dumps({"output_level": "L1", "en_output_directive": True}), encoding="utf-8")
+            r3 = subprocess.run([sys.executable, PROMPT_HOOK], input=json.dumps({"prompt": "Fix the auth bug"}).encode(), env=env, capture_output=True)
+            data3 = json.loads(r3.stdout)
+            ctx3 = data3["hookSpecificOutput"]["additionalContext"]
+            self.assertIn("L1", ctx3)
+            self.assertIn("security warnings", ctx3)
+
+            (pdir / "config.json").write_text(json.dumps({"output_level": "L0", "en_output_directive": True}), encoding="utf-8")
+            r4 = subprocess.run([sys.executable, PROMPT_HOOK], input=json.dumps({"prompt": "Fix the auth bug"}).encode(), env=env, capture_output=True)
+            self.assertEqual(r4.stdout, b"")
+
+
+class QuotaWarningHookTest(unittest.TestCase):
+    def test_quota_error_surfaces_system_message_without_blocking(self):
+        import json
+        import shutil
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_dir = Path(tmp) / "skill" / "scripts"
+            fake_dir.mkdir(parents=True)
+            shutil.copy2(PROMPT_HOOK, fake_dir / "prompt_hook.py")
+            (fake_dir / "distill.py").write_text(
+                "import sys\nsys.stderr.write(\"[QUOTA] Rate limit / free-tier quota exceeded (HTTP 429) for model 'gemini-3.5-flash-lite'\\n\")\nsys.exit(1)\n",
+                encoding="utf-8",
+            )
+            env = dict(os.environ, HOME=tmp)
+            env.pop("SUDD_SUBPROCESS", None)
+            r = subprocess.run(
+                [sys.executable, str(fake_dir / "prompt_hook.py")],
+                input=json.dumps({"prompt": "ช่วยแก้บั๊ก"}).encode(),
+                env=env,
+                capture_output=True,
+            )
+            self.assertEqual(r.returncode, 0)
+            data = json.loads(r.stdout.decode("utf-8"))
+            self.assertNotIn("decision", data)
+            self.assertIn("⚠️ sudd:", data["systemMessage"])
+            self.assertIn("[QUOTA]", data["systemMessage"])
+
+            # Untagged HTTP 429 on stderr still surfaces a quota warning in Thai
+            (fake_dir / "distill.py").write_text(
+                "import sys\nsys.stderr.write(\"Upstream HTTP 429 Too Many Requests\\n\")\nsys.exit(1)\n",
+                encoding="utf-8",
+            )
+            r2 = subprocess.run(
+                [sys.executable, str(fake_dir / "prompt_hook.py")],
+                input=json.dumps({"prompt": "ช่วยแก้บั๊ก"}).encode(),
+                env=env,
+                capture_output=True,
+            )
+            self.assertEqual(r2.returncode, 0)
+            data2 = json.loads(r2.stdout.decode("utf-8"))
+            self.assertNotIn("decision", data2)
+            self.assertIn("⚠️ sudd:", data2["systemMessage"])
+            self.assertIn("ใช้ API เต็มโควต้าแล้ว", data2["systemMessage"])
 
 
 if __name__ == "__main__":

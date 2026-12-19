@@ -1,9 +1,9 @@
 <!--
 Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com
 -->
-# pdistill Thai output benchmark
+# sudd Thai output benchmark
 
-Status: **early, small, single run.** Do not quote these numbers as a general claim. Date: 2026-12-09. pdistill 1.14.0.
+Status: **early, small, single run.** Do not quote these numbers as a general claim. Date: 2026-12-09. sudd 1.14.0.
 
 Question: when the user writes Thai, is it cheaper to (A) have the primary model answer in English and translate the answer back to Thai with a small model, or (B) send the distilled English prompt with "answer in Thai"?
 
@@ -11,8 +11,8 @@ Question: when the user writes Thai, is it cheaper to (A) have the primary model
 
 | Mode | Pipeline |
 |---|---|
-| M0 | Raw Thai prompt, Thai answer. No pdistill (baseline). |
-| M1 (B) | pdistill distills to English, prompt says "Respond strictly in Thai". This is the default (`output_translate: false`). |
+| M0 | Raw Thai prompt, Thai answer. No sudd (baseline). |
+| M1 (B) | sudd distills to English, prompt says "Respond strictly in Thai". This is the default (`output_translate: false`). |
 | M2 (A) | Distilled English prompt, English answer (M2a), then haiku translates it to Thai (M2b). This is `output_translate: true`. |
 
 ## Prompts (5, Thai)
@@ -71,7 +71,7 @@ Reading: an English answer used about 33% fewer Opus output tokens than a Thai a
 | M2b (translation) | 20,083 | 0.0161 |
 | distill step | 3,893 | 0.0080 |
 
-Reading: an English answer used about 46% fewer output tokens than a Thai answer. The translation step cost more than it saved, and the distill step also cost more than the few tokens it removed from the prompt. With a cheap primary model pdistill does not save money.
+Reading: an English answer used about 46% fewer output tokens than a Thai answer. The translation step cost more than it saved, and the distill step also cost more than the few tokens it removed from the prompt. With a cheap primary model sudd does not save money.
 
 ### Antigravity (agy 1.5.27), primary Gemini 4 Carbon (Medium), lite Gemini 4 Hydrogen (Low)
 
@@ -94,7 +94,7 @@ Reading:
 - M1 vs M0 (distilled prompt, Thai answer vs raw Thai): 9% fewer output tokens, within noise.
 - Quota used: Gemini weekly limit went from 72% to 68% for 20 calls plus one probe.
 
-Setup notes: the English prompts were reused from the haiku run (`claude-haiku.raw.json`), not re-distilled by agy. M0 prompts were prefixed with `raw:` so the installed pdistill rule in `~/.gemini/GEMINI.md` would not run on them. The M1/M2a/M2b prompts are English, so the rule did not trigger. Script: `run_agy.py`, raw data: `agy-carbon.raw.json`. The short Carbon High and Fable runs: `run_short.py`, `short-carbon-high-fable.raw.json`.
+Setup notes: the English prompts were reused from the haiku run (`claude-haiku.raw.json`), not re-distilled by agy. M0 prompts were prefixed with `raw:` so the installed sudd rule in `~/.gemini/GEMINI.md` would not run on them. The M1/M2a/M2b prompts are English, so the rule did not trigger. Script: `run_agy.py`, raw data: `agy-carbon.raw.json`. The short Carbon High and Fable runs: `run_short.py`, `short-carbon-high-fable.raw.json`.
 
 ### Antigravity (agy), Gemini 4 Carbon (High), 2 short prompts (3 and 4 above)
 
@@ -133,7 +133,7 @@ Not run yet. TODO: same 5 prompts, Qwen primary, `qwen-turbo` / `qwen3.8-flash` 
 
 ## Reproduce
 
-`bench/thai-output/run.py` (haiku run, writes `res.json`) and `run_opus.py` (reads `res.json` for the distilled prompts, writes `opus.json`). The `*.raw.json` files here are copies of those two outputs. Needs the `claude` CLI logged in and pdistill installed at `~/.claude/skills/pdistill`. Raw per-call data: `claude-haiku.raw.json`, `claude-opus.raw.json`. The scripts leave `~/.pdistill` stats untouched (they use `--dry-run` for the meta prompt).
+`bench/thai-output/run.py` (haiku run, writes `res.json`) and `run_opus.py` (reads `res.json` for the distilled prompts, writes `opus.json`). The `*.raw.json` files here are copies of those two outputs. Needs the `claude` CLI logged in and sudd installed at `~/.claude/skills/sudd`. Raw per-call data: `claude-haiku.raw.json`, `claude-opus.raw.json`. The scripts leave `~/.sudd` stats untouched (they use `--dry-run` for the meta prompt).
 
 ## Adding a platform
 

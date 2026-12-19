@@ -1,17 +1,17 @@
-# PromptDistill (`/pdistill`)
+# sudd (`/sudd`)
 
-[![Packaging & Installer Check](https://github.com/sufarwee/prompt-distill/actions/workflows/check.yml/badge.svg)](https://github.com/sufarwee/prompt-distill/actions/workflows/check.yml)
-[![npm version](https://img.shields.io/npm/v/prompt-distill-skill.svg)](https://www.npmjs.com/package/prompt-distill-skill)
-[![npm downloads](https://img.shields.io/npm/dm/prompt-distill-skill.svg)](https://www.npmjs.com/package/prompt-distill-skill)
-[![PyPI version](https://img.shields.io/pypi/v/prompt-distill.svg)](https://pypi.org/project/prompt-distill/)
-[![PyPI downloads](https://img.shields.io/pypi/dm/prompt-distill.svg)](https://pypi.org/project/prompt-distill/)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/sufarwee/prompt-distill/blob/main/LICENSE)
+[![Packaging & Installer Check](https://github.com/sufarwee/sudd-skill/actions/workflows/check.yml/badge.svg)](https://github.com/sufarwee/sudd-skill/actions/workflows/check.yml)
+[![npm version](https://img.shields.io/npm/v/sudd-skill.svg)](https://www.npmjs.com/package/sudd-skill)
+[![npm downloads](https://img.shields.io/npm/dm/sudd-skill.svg)](https://www.npmjs.com/package/sudd-skill)
+[![PyPI version](https://img.shields.io/pypi/v/sudd-skill.svg)](https://pypi.org/project/sudd-skill/)
+[![PyPI downloads](https://img.shields.io/pypi/dm/sudd-skill.svg)](https://pypi.org/project/sudd-skill/)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/sufarwee/sudd-skill/blob/main/LICENSE)
 
-<sub>**언어:** [EN](https://github.com/sufarwee/prompt-distill/blob/main/README.md) | [ไทย](https://github.com/sufarwee/prompt-distill/blob/main/README.th.md) | [中文](https://github.com/sufarwee/prompt-distill/blob/main/README.zh-CN.md) | [日本語](https://github.com/sufarwee/prompt-distill/blob/main/README.ja.md) | **한국어** | [العربية](https://github.com/sufarwee/prompt-distill/blob/main/README.ar.md) | [Melayu](https://github.com/sufarwee/prompt-distill/blob/main/README.ms.md) | [Indonesia](https://github.com/sufarwee/prompt-distill/blob/main/README.id.md) | [Tiếng Việt](https://github.com/sufarwee/prompt-distill/blob/main/README.vi.md) | [Русский](https://github.com/sufarwee/prompt-distill/blob/main/README.ru.md) | [Deutsch](https://github.com/sufarwee/prompt-distill/blob/main/README.de.md) | [Français](https://github.com/sufarwee/prompt-distill/blob/main/README.fr.md) | [Italiano](https://github.com/sufarwee/prompt-distill/blob/main/README.it.md) | [Español](https://github.com/sufarwee/prompt-distill/blob/main/README.es.md)</sub>
+<sub>**언어:** [EN](https://github.com/sufarwee/sudd-skill/blob/main/README.md) | [ไทย](https://github.com/sufarwee/sudd-skill/blob/main/README.th.md) | [中文](https://github.com/sufarwee/sudd-skill/blob/main/README.zh-CN.md) | [日本語](https://github.com/sufarwee/sudd-skill/blob/main/README.ja.md) | **한국어** | [العربية](https://github.com/sufarwee/sudd-skill/blob/main/README.ar.md) | [Melayu](https://github.com/sufarwee/sudd-skill/blob/main/README.ms.md) | [Indonesia](https://github.com/sufarwee/sudd-skill/blob/main/README.id.md) | [Tiếng Việt](https://github.com/sufarwee/sudd-skill/blob/main/README.vi.md) | [Русский](https://github.com/sufarwee/sudd-skill/blob/main/README.ru.md) | [Deutsch](https://github.com/sufarwee/sudd-skill/blob/main/README.de.md) | [Français](https://github.com/sufarwee/sudd-skill/blob/main/README.fr.md) | [Italiano](https://github.com/sufarwee/sudd-skill/blob/main/README.it.md) | [Español](https://github.com/sufarwee/sudd-skill/blob/main/README.es.md)</sub>
 
 > **자신의 언어로 프롬프트를 작성하세요. 메인 모델은 짧은 영어 명세를 받습니다.**
 
-`pdistill`은 태국어, 중국어, 일본어, 아랍어, 러시아어 또는 장황한 영어로 작성한 프롬프트를, 별도의 소형 모델을 사용해 구조화된 기술 명세로 바꿉니다.
+`sudd`은 태국어, 중국어, 일본어, 아랍어, 러시아어 또는 장황한 영어로 작성한 프롬프트를, 별도의 소형 모델을 사용해 구조화된 기술 명세로 바꿉니다.
 
 - **군더더기 제거:** 인사말, 공손 표현, 반복을 뺍니다(`L1` 레벨 이상). 요구사항, 파일 경로, 오류 세부 정보는 남깁니다.
 - **토큰 조절:** 입력 수준과 답변 수준을 따로 설정합니다. 아주 짧은 프롬프트는 더 길어질 수 있습니다. *채팅 자동 모드에서는 메인 모델이 여전히 원본 메시지를 받고 스킬을 불러옵니다.*
@@ -19,19 +19,19 @@
 - **지원 도구:** Claude Code, Antigravity (`agy`), Gemini CLI, OpenCode, Codex, JCode, Qwen, DeepSeek Harness (Mac/Windows), GLM, Kimi, Trae.
 
 **작성자:** Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com  
-**저장소:** https://github.com/sufarwee/prompt-distill • **라이선스:** Apache-2.0
+**저장소:** https://github.com/sufarwee/sudd-skill • **라이선스:** Apache-2.0
 
 ---
 
 ## 빠른 설치
 
-<p align="center"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.gif" alt="Installing pdistill with npx prompt-distill-skill" width="720"><br>
-<sub><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/install-npx.webm">Full video (WebM)</a></sub></p>
+<p align="center"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/install-npx.gif" alt="Installing sudd with npx sudd-skill" width="720"><br>
+<sub><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/install-npx.webm">Full video (WebM)</a></sub></p>
 
 <img src="https://img.shields.io/badge/1-NPX%20(Node.js)-15803D?style=for-the-badge&labelColor=0F172A" height="32" alt="1. NPX (Node.js)" />
 
 ```bash
-npx prompt-distill-skill
+npx sudd-skill
 ```
 
 *붙여넣기 → Enter → `y` → `1` → `1` → 완료*
@@ -40,12 +40,12 @@ npx prompt-distill-skill
 
 **macOS / Linux:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/sufarwee/sudd-skill/main/install.sh | bash
 ```
 
 **Windows (PowerShell):**
 ```powershell
-irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/sufarwee/sudd-skill/main/install.ps1 | iex
 ```
 
 *붙여넣기 → Enter → `1` → `1` → 완료*
@@ -53,7 +53,7 @@ irm https://raw.githubusercontent.com/sufarwee/prompt-distill/main/install.ps1 |
 <img src="https://img.shields.io/badge/3-UVX%20(Python)-1D4ED8?style=for-the-badge&labelColor=0F172A" height="32" alt="3. UVX (Python)" />
 
 ```bash
-uvx --from prompt-distill pdistill-install
+uvx --from sudd-skill sudd-install
 ```
 
 *붙여넣기 → Enter → `1` → `1` → 완료*
@@ -61,80 +61,80 @@ uvx --from prompt-distill pdistill-install
 <img src="https://img.shields.io/badge/4-PIP%20(Python)-6D28D9?style=for-the-badge&labelColor=0F172A" height="32" alt="4. PIP (Python)" />
 
 ```bash
-pip install prompt-distill && pdistill-install
+pip install sudd-skill && sudd-install
 ```
 
 *붙여넣기 → Enter → `1` → `1` → 완료*
 
 ### 설치 옵션
 ```bash
-npx prompt-distill-skill --manual                                            # /pdistill 입력 시에만 실행
-npx prompt-distill-skill --output-translate                                  # 추가 기능: 맞춤 출력 번역 활성화
-npx prompt-distill-skill --provider=agy                                      # Add-on: Gemini 4 Hydrogen (agy CLI)
-npx prompt-distill-skill --installed-only                                    # 감지된 CLI/앱에만 설치
-npx prompt-distill-skill --doctor                                            # 설치, 권한, 충돌 점검
-npx prompt-distill-skill --uninstall [--purge]                               # 스킬과 자동 규칙을 깔끔하게 제거
-npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,kimi  # 특정 CLI만
+npx sudd-skill --manual                                            # /sudd 입력 시에만 실행
+npx sudd-skill --output-translate                                  # 추가 기능: 맞춤 출력 번역 활성화
+npx sudd-skill --provider=agy                                      # Add-on: Gemini 4 Hydrogen (agy CLI)
+npx sudd-skill --installed-only                                    # 감지된 CLI/앱에만 설치
+npx sudd-skill --doctor                                            # 설치, 권한, 충돌 점검
+npx sudd-skill --uninstall [--purge]                               # 스킬과 자동 규칙을 깔끔하게 제거
+npx sudd-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,kimi  # 특정 CLI만
 ```
 
 ---
 
 ## 아키텍처 및 작동 흐름
 
-![PromptDistill Workflow](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-workflow.svg)
+![sudd Workflow](https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/sudd-workflow.svg)
 
-![Claude Code opusplan & Alibaba Cloud Examples](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/pdistill-claude-examples.svg)
+![Claude Code opusplan & Alibaba Cloud Examples](https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/sudd-claude-examples.svg)
 
 ## 스크린샷
 
 <table>
 <tr>
-<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/claude-code.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/claude-code.webp" alt="/pdistill in Claude Code" width="100%"></a><br><sub>Claude Code</sub></td>
-<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-cli.webp" alt="/pdistill in Antigravity CLI" width="100%"></a><br><sub>Antigravity CLI</sub></td>
-<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/antigravity-app.webp" alt="/pdistill in Antigravity app" width="100%"></a><br><sub>Antigravity app</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/claude-code.webp"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/claude-code.webp" alt="/sudd in Claude Code" width="100%"></a><br><sub>Claude Code</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/antigravity-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/antigravity-cli.webp" alt="/sudd in Antigravity CLI" width="100%"></a><br><sub>Antigravity CLI</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/antigravity-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/antigravity-app.webp" alt="/sudd in Antigravity app" width="100%"></a><br><sub>Antigravity app</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/gemini-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/gemini-cli.webp" alt="/pdistill in Gemini CLI" width="100%"></a><br><sub>Gemini CLI</sub></td>
-<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/codex-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/codex-app.webp" alt="/pdistill in Codex (ChatGPT app)" width="100%"></a><br><sub>Codex (ChatGPT app)</sub></td>
-<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-cli.webp" alt="/pdistill in OpenCode CLI" width="100%"></a><br><sub>OpenCode CLI</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/gemini-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/gemini-cli.webp" alt="/sudd in Gemini CLI" width="100%"></a><br><sub>Gemini CLI</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/codex-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/codex-app.webp" alt="/sudd in Codex (ChatGPT app)" width="100%"></a><br><sub>Codex (ChatGPT app)</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/opencode-cli.webp"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/opencode-cli.webp" alt="/sudd in OpenCode CLI" width="100%"></a><br><sub>OpenCode CLI</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/opencode-app.webp" alt="/pdistill in OpenCode app" width="100%"></a><br><sub>OpenCode app</sub></td>
-<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/jcode.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/jcode.webp" alt="/pdistill in JCode" width="100%"></a><br><sub>JCode</sub></td>
-<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp"><img src="https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/shots/deepseek-harness.webp" alt="/pdistill in DeepSeek Harness" width="100%"></a><br><sub>DeepSeek Harness</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/opencode-app.webp"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/opencode-app.webp" alt="/sudd in OpenCode app" width="100%"></a><br><sub>OpenCode app</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/jcode.webp"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/jcode.webp" alt="/sudd in JCode" width="100%"></a><br><sub>JCode</sub></td>
+<td width="33%" align="center" valign="top"><a href="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/deepseek-harness.webp"><img src="https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/shots/deepseek-harness.webp" alt="/sudd in DeepSeek Harness" width="100%"></a><br><sub>DeepSeek Harness</sub></td>
 </tr>
 </table>
 
 ## 미리보기 (Claude Code 및 Antigravity `agy` CLI)
 
 ### Claude Code (`/model opusplan` + `haiku` 서브프로세스)
-![Claude Code pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/claude-code-preview.webp)
+![Claude Code sudd Preview](https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/claude-code-preview.webp)
 
 ### Antigravity (`agy` CLI + `gemini-4-hydrogen-low` 및 `-s` 통계)
-![Antigravity agy CLI pdistill Preview](https://raw.githubusercontent.com/sufarwee/prompt-distill/main/docs/assets/agy-cli-preview.webp)
+![Antigravity agy CLI sudd Preview](https://raw.githubusercontent.com/sufarwee/sudd-skill/main/docs/assets/agy-cli-preview.webp)
 
 ---
 
 ## 설치되는 항목
 
-- **설정:** `~/.pdistill/config.json`, 모든 CLI가 공유합니다. 기본값: `level: "L1"`, `trigger_mode: "auto"`, `output_translate: false`, `output_level: "L1"`, `provider: "auto"`.
+- **설정:** `~/.sudd/config.json`, 모든 CLI가 공유합니다. 기본값: `level: "L1"`, `trigger_mode: "auto"`, `output_translate: false`, `output_level: "L1"`, `provider: "auto"`.
 - **자동 규칙:** `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, `QWEN.md`에 한 번만 추가됩니다.
-- **통계:** `~/.pdistill/stats.json`과 `history.jsonl`.
+- **통계:** `~/.sudd/stats.json`과 `history.jsonl`.
 - **스킬** (`SKILL.md` + `distill.py`):
 
 | 도구 | 스킬 폴더 |
 | :--- | :--- |
-| Claude Code | `~/.claude/skills/pdistill` |
-| Antigravity (`agy`) | `~/.gemini/config/skills/pdistill`, `~/.agents/skills/pdistill` |
-| Gemini CLI | `~/.agents/skills/pdistill` |
-| OpenCode | `~/.config/opencode/skills/pdistill` |
-| Codex CLI | `~/.codex/skills/pdistill` |
-| JCode | `~/.jcode/skills/pdistill` |
-| Qwen CLI | `~/.qwen/skills/pdistill` |
-| DeepSeek Harness / `dsh` | `~/.dsh/skills/pdistill` (앱이 설치되어 있으면 앱의 데이터 폴더에도) |
-| GLM CLI | `~/.glm/skills/pdistill` |
-| Kimi CLI | `~/.kimi/skills/pdistill` |
-| Trae | `~/.trae/skills/pdistill` |
+| Claude Code | `~/.claude/skills/sudd` |
+| Antigravity (`agy`) | `~/.gemini/config/skills/sudd`, `~/.agents/skills/sudd` |
+| Gemini CLI | `~/.agents/skills/sudd` |
+| OpenCode | `~/.config/opencode/skills/sudd` |
+| Codex CLI | `~/.codex/skills/sudd` |
+| JCode | `~/.jcode/skills/sudd` |
+| Qwen CLI | `~/.qwen/skills/sudd` |
+| DeepSeek Harness / `dsh` | `~/.dsh/skills/sudd` (앱이 설치되어 있으면 앱의 데이터 폴더에도) |
+| GLM CLI | `~/.glm/skills/sudd` |
+| Kimi CLI | `~/.kimi/skills/sudd` |
+| Trae | `~/.trae/skills/sudd` |
 
 ---
 
@@ -142,7 +142,7 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 
 ### 입력 정제
 
-태국어와 CJK 텍스트는 영어보다 토큰을 2–3× 더 많이 쓸 수 있습니다. `pdistill`은 별도 프로세스의 소형 모델로 이를 번역하고 압축합니다.
+태국어와 CJK 텍스트는 영어보다 토큰을 2–3× 더 많이 쓸 수 있습니다. `sudd`은 별도 프로세스의 소형 모델로 이를 번역하고 압축합니다.
 
 | 사용 도구 | 소형 모델 |
 | :--- | :--- |
@@ -150,23 +150,23 @@ npx prompt-distill-skill --only=claude,agy,gemini,opencode,jcode,qwen,dsh,glm,ki
 | Antigravity | `gemini-4-hydrogen-low`, 실패 시 `gemini-4-hydrogen-medium`로 대체 |
 | OpenCode, Codex, Qwen, DeepSeek Harness, Trae, Kimi, Gemini CLI, JCode, GLM | `auto-lite` 또는 사용 중인 클라우드 프로바이더 |
 
-Haiku 할당량을 아끼려면 `agy` CLI를 통한 Gemini 4 Hydrogen를 선택하세요. 최초 설치 때, `--provider=agy` 옵션으로, 또는 `/pdistill provider agy`로 지정할 수 있습니다.
+Haiku 할당량을 아끼려면 `agy` CLI를 통한 Gemini 4 Hydrogen를 선택하세요. 최초 설치 때, `--provider=agy` 옵션으로, 또는 `/sudd provider agy`로 지정할 수 있습니다.
 
 실행할 때마다 절감량이 표시됩니다.
 
 ```text
-⚡ pdistill [L1] ████████░░ 76% saved this prompt (~142→34 tokens) • haiku (cache intact)
+⚡ sudd [L1] ████████░░ 76% saved this prompt (~142→34 tokens) • haiku (cache intact)
 ```
 
 이미지 참조와 파일 경로는 해당 단계에 그대로 붙어 있고, 복합 요청은 번호가 매겨진 작업으로 나뉩니다.
 
 ### 출력 번역 (선택 사항)
 
-플래그십 모델의 출력 토큰은 입력 토큰보다 3–5× 비쌉니다. `/pdistill output on`으로 켜면 메인 모델은 영어로 답하고, 소형 모델이 답변 전체를 요약 없이 사용자의 언어로 번역합니다.
+플래그십 모델의 출력 토큰은 입력 토큰보다 3–5× 비쌉니다. `/sudd output on`으로 켜면 메인 모델은 영어로 답하고, 소형 모델이 답변 전체를 요약 없이 사용자의 언어로 번역합니다.
 
-꺼져 있으면(기본값) 메인 모델이 사용자의 언어로 답하며, `pdistill`은 출력을 건드리지 않습니다.
+꺼져 있으면(기본값) 메인 모델이 사용자의 언어로 답하며, `sudd`은 출력을 건드리지 않습니다.
 
-답변 길이는 입력 레벨과 별도로 설정합니다: `/pdistill output level L0|L1|L2|L3`.
+답변 길이는 입력 레벨과 별도로 설정합니다: `/sudd output level L0|L1|L2|L3`.
 
 **측정값:** 같은 버그 보고가 Claude Sonnet 5.5에서 태국어 98토큰, 영어 42토큰이었습니다(Gemini Flash는 33과 30, 2026년 12월). 답변 번역이 비용을 줄이는지는 모델과 답변 길이에 따라 다르며, 번역에도 토큰이 듭니다.
 
@@ -174,7 +174,7 @@ Haiku 할당량을 아끼려면 `agy` CLI를 통한 Gemini 4 Hydrogen를 선택�
 
 ### 기타 프로바이더
 
-`distill.py`는 Python 패키지가 필요 없습니다. `/pdistill provider <name>`으로 프로바이더를 선택하세요.
+`distill.py`는 Python 패키지가 필요 없습니다. `/sudd provider <name>`으로 프로바이더를 선택하세요.
 
 | 프로바이더 | 설정 `provider` | 기본 경량 모델 | 인증 / 환경 변수 |
 | :--- | :--- | :--- | :--- |
@@ -191,15 +191,15 @@ Haiku 할당량을 아끼려면 `agy` CLI를 통한 Gemini 4 Hydrogen를 선택�
 | **Volcano Engine (Doubao / Ark)** | `volcengine` / `doubao` | `doubao-lite-4k` | `ARK_API_KEY` |
 | **MiniMax** | `minimax` | `MiniMax-Text-01` | `MINIMAX_API_KEY` |
 | **SiliconFlow** | `siliconflow` | `Qwen/Qwen2.5-7B-Instruct` | `SILICONFLOW_API_KEY` |
-| **커스텀 OpenAI 호환** | `openai-compat` | `PDISTILL_MODEL` | `PDISTILL_API_KEY` (+ `PDISTILL_API_BASE`) |
+| **커스텀 OpenAI 호환** | `openai-compat` | `SUDD_MODEL` | `SUDD_API_KEY` (+ `SUDD_API_BASE`) |
 
 Alibaba Cloud 예시:
 ```bash
 export DASHSCOPE_API_KEY="sk-..."
-python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่วยแก้ bug login ให้หน่อย"
+python3 ~/.claude/skills/sudd/scripts/distill.py --provider alibaba "ช่วยแก้ bug login ให้หน่อย"
 ```
 
-> **API 키:** 환경 변수로 전달하세요. `pdistill`은 키를 설정 파일에 기록하지 않으며, 기록(history)에서는 비밀 값을 가립니다. 키를 전혀 쓰지 않으려면 `--provider=agy` 또는 `--provider=local`을 사용하세요.
+> **API 키:** 환경 변수로 전달하세요. `sudd`은 키를 설정 파일에 기록하지 않으며, 기록(history)에서는 비밀 값을 가립니다. 키를 전혀 쓰지 않으려면 `--provider=agy` 또는 `--provider=local`을 사용하세요.
 
 ---
 
@@ -215,58 +215,58 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py --provider alibaba "ช่�
 
 ### 채팅 및 CLI 명령어
 ```text
-/pdistill <prompt>             # 즉시 실행 (auto, manual 모드 모두에서 동작)
-/pdistill L0|L2|L3 <prompt>    # 프롬프트 하나에만 압축 레벨 변경
-/pdistill set L0|L1|L2|L3      # ~/.pdistill/config.json의 기본 레벨 설정
-/pdistill target en|same       # en = 영어 번역 + 압축 (기본값) | same = 압축만
-/pdistill output on|off        # 출력 번역 추가 기능 켜기/끄기
-/pdistill show on|off          # 프롬프트의 영어 버전을 표시 (확인 또는 영어 학습용, 기본값 꺼짐). Claude Code: hook이 작은 모델 결과를 표시하며 추가 비용 없음. 다른 CLI: 메인 모델이 출력하므로 해당 모델의 출력 단가로 OUTPUT 토큰이 추가로 듦 (제공자와 모델마다 다름)
-/pdistill trigger list|add|rm  # 트리거 단어: list | add <단어> | rm <단어> (토큰 0의 파일·웹 작업, Word-trigger 참조)
-/pdistill output level L0|L1|L2|L3  # 입력 레벨과 별개로 답변 상세도 설정
-/pdistill output lang <code>   # 출력 번역 대상 언어 설정 (auto|th|zh|ja|ko|...)
-/pdistill provider <name>      # 백엔드 프로바이더 설정 (auto|claude|alibaba|deepseek|zhipu|...)
-/pdistill auto | manual        # 자동 백그라운드 모드와 /pdistill 전용 모드 전환
-/pdistill log                  # 최근 기록
-/pdistill stats daily|weekly|monthly  # 일 / 주 / 월별 절약
-/pdistill status               # 설정: 제공자, 경량 모델, 상태 표시줄, hook
-/pdistill usage                # 절약한 토큰 오늘 / 어제 / 주 / 월 / 최근 7일
-/pdistill stats                # 활동: 연속 일수, 가장 활발한 날
-/pdistill config               # 레벨, 언어, 출력 번역
-/pdistill tools                # 도구별 절감 토큰 (Claude Code, agy ...)
-/pdistill stats today|yesterday  # 오늘 / 어제 절감 토큰
-/pdistill help                 # 전체 명령 목록
-/pdistill reset               # 통계와 기록 삭제(백업 보관)
-/pdistill statusline on|off   # Claude Code, agy, Qwen CLI 상태 표시줄 표시/숨김
-/pdistill hook on|off         # 영어가 아닌 모든 프롬프트를 자동으로 압축하고 집계 (Claude Code 전용, 새 세션 열기)
-raw: <prompt>                  # 메시지 하나만 pdistill 건너뛰기
+/sudd <prompt>             # 즉시 실행 (auto, manual 모드 모두에서 동작)
+/sudd L0|L2|L3 <prompt>    # 프롬프트 하나에만 압축 레벨 변경
+/sudd set L0|L1|L2|L3      # ~/.sudd/config.json의 기본 레벨 설정
+/sudd target en|same       # en = 영어 번역 + 압축 (기본값) | same = 압축만
+/sudd output on|off        # 출력 번역 추가 기능 켜기/끄기
+/sudd show on|off          # 프롬프트의 영어 버전을 표시 (확인 또는 영어 학습용, 기본값 꺼짐). Claude Code: hook이 작은 모델 결과를 표시하며 추가 비용 없음. 다른 CLI: 메인 모델이 출력하므로 해당 모델의 출력 단가로 OUTPUT 토큰이 추가로 듦 (제공자와 모델마다 다름)
+/sudd trigger list|add|rm  # 트리거 단어: list | add <단어> | rm <단어> (토큰 0의 파일·웹 작업, Word-trigger 참조)
+/sudd output level L0|L1|L2|L3  # 입력 레벨과 별개로 답변 상세도 설정
+/sudd output lang <code>   # 출력 번역 대상 언어 설정 (auto|th|zh|ja|ko|...)
+/sudd provider <name>      # 백엔드 프로바이더 설정 (auto|claude|alibaba|deepseek|zhipu|...)
+/sudd auto | manual        # 자동 백그라운드 모드와 /sudd 전용 모드 전환
+/sudd log                  # 최근 기록
+/sudd stats daily|weekly|monthly  # 일 / 주 / 월별 절약
+/sudd status               # 설정: 제공자, 경량 모델, 상태 표시줄, hook
+/sudd usage                # 절약한 토큰 오늘 / 어제 / 주 / 월 / 최근 7일
+/sudd stats                # 활동: 연속 일수, 가장 활발한 날
+/sudd config               # 레벨, 언어, 출력 번역
+/sudd tools                # 도구별 절감 토큰 (Claude Code, agy ...)
+/sudd stats today|yesterday  # 오늘 / 어제 절감 토큰
+/sudd help                 # 전체 명령 목록
+/sudd reset               # 통계와 기록 삭제(백업 보관)
+/sudd statusline on|off   # Claude Code, agy, Qwen CLI 상태 표시줄 표시/숨김
+/sudd hook on|off         # 영어가 아닌 모든 프롬프트를 자동으로 압축하고 집계 (Claude Code 전용, 새 세션 열기)
+raw: <prompt>                  # 메시지 하나만 sudd 건너뛰기
 ```
 
 터미널 통계, 출력 번역 추가 기능, 기록 (`distill.py`):
 ```bash
-python3 ~/.claude/skills/pdistill/scripts/distill.py -s                    # 전체 + 일별 / 주별 / 월별 내역
-python3 ~/.claude/skills/pdistill/scripts/distill.py -s daily              # 일별 내역만 (weekly, monthly, --json도 가능)
-python3 ~/.claude/skills/pdistill/scripts/distill.py -log                  # 최근 기록 (마지막 10건)
-python3 ~/.claude/skills/pdistill/scripts/distill.py --statusline          # 1줄 요약 상태바 (오늘 절감량 포함)
-python3 ~/.claude/skills/pdistill/scripts/distill.py --output on           # 출력 번역 추가 기능 활성화
-python3 ~/.claude/skills/pdistill/scripts/distill.py --translate-out --lang th "Done. Updated config."
-python3 ~/.claude/skills/pdistill/scripts/distill.py --dry-run "<prompt>"  # LLM 호출 없이 메타 프롬프트 미리보기
-python3 ~/.claude/skills/pdistill/scripts/distill.py --update              # 스킬 자동 업데이트 (설정 및 통계 유지)
-python3 ~/.claude/skills/pdistill/scripts/distill.py --update --check      # 새 버전 확인
-python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # 도움말
+python3 ~/.claude/skills/sudd/scripts/distill.py -s                    # 전체 + 일별 / 주별 / 월별 내역
+python3 ~/.claude/skills/sudd/scripts/distill.py -s daily              # 일별 내역만 (weekly, monthly, --json도 가능)
+python3 ~/.claude/skills/sudd/scripts/distill.py -log                  # 최근 기록 (마지막 10건)
+python3 ~/.claude/skills/sudd/scripts/distill.py --statusline          # 1줄 요약 상태바 (오늘 절감량 포함)
+python3 ~/.claude/skills/sudd/scripts/distill.py --output on           # 출력 번역 추가 기능 활성화
+python3 ~/.claude/skills/sudd/scripts/distill.py --translate-out --lang th "Done. Updated config."
+python3 ~/.claude/skills/sudd/scripts/distill.py --dry-run "<prompt>"  # LLM 호출 없이 메타 프롬프트 미리보기
+python3 ~/.claude/skills/sudd/scripts/distill.py --update              # 스킬 자동 업데이트 (설정 및 통계 유지)
+python3 ~/.claude/skills/sudd/scripts/distill.py --update --check      # 새 버전 확인
+python3 ~/.claude/skills/sudd/scripts/distill.py -h                    # 도움말
 ```
 
 | 통계 표시 위치 | CLI |
 |---|---|
 | 상태 표시줄 (`--statusline on`) | Claude Code, Antigravity (agy), Qwen CLI |
-| 각 응답의 마지막 줄 또는 `/pdistill stats` | Codex CLI, Gemini CLI, OpenCode, JCode, 기타 (사용자 지정 상태 표시줄 미지원) |
+| 각 응답의 마지막 줄 또는 `/sudd stats` | Codex CLI, Gemini CLI, OpenCode, JCode, 기타 (사용자 지정 상태 표시줄 미지원) |
 
 
 ### 데스크톱 및 웹 앱
 
-이 환경에서는 `distill.py` 없이 지시문만 실행됩니다. Gemini와 ChatGPT 채팅에는 `/pdistill` 명령이 없습니다. 평범한 말로 요청하세요.
+이 환경에서는 `distill.py` 없이 지시문만 실행됩니다. Gemini와 ChatGPT 채팅에는 `/sudd` 명령이 없습니다. 평범한 말로 요청하세요.
 
-- **ChatGPT:** [`APP_PROMPT.md`](https://github.com/sufarwee/prompt-distill/blob/main/APP_PROMPT.md)를 Settings → Personalization → Custom Instructions에 붙여넣으세요.
-- **Gemini (웹 및 Mac 앱):** [gemini.google.com](https://gemini.google.com/)에서 Customize(또는 More) → Skills → Upload로 이동해 [`SKILL.md`](https://github.com/sufarwee/prompt-distill/blob/main/skills/pdistill/SKILL.md)를 선택하세요. 또는 `APP_PROMPT.md`를 새 Gem에 붙여넣으세요.
+- **ChatGPT:** [`APP_PROMPT.md`](https://github.com/sufarwee/sudd-skill/blob/main/APP_PROMPT.md)를 Settings → Personalization → Custom Instructions에 붙여넣으세요.
+- **Gemini (웹 및 Mac 앱):** [gemini.google.com](https://gemini.google.com/)에서 Customize(또는 More) → Skills → Upload로 이동해 [`SKILL.md`](https://github.com/sufarwee/sudd-skill/blob/main/skills/sudd/SKILL.md)를 선택하세요. 또는 `APP_PROMPT.md`를 새 Gem에 붙여넣으세요.
 - **Claude 앱, Chat 탭:** [Settings → Capabilities → Skills](https://claude.ai/settings/capabilities)에서 `SKILL.md`를 업로드하거나, `APP_PROMPT.md`를 Project에 붙여넣으세요.
 - **Claude 앱, Code 탭** (유료 플랜): 설치된 스킬을 자동으로 인식합니다.
 
@@ -276,22 +276,22 @@ python3 ~/.claude/skills/pdistill/scripts/distill.py -h                    # 도
 
 | 설치 방법 | 업데이트 | 제거 |
 | :--- | :--- | :--- |
-| `npx` | `npx --yes prompt-distill-skill@latest` | `npx prompt-distill-skill --uninstall --purge` |
-| `uvx` | `uvx --refresh --from prompt-distill pdistill-install` | `uvx --from prompt-distill pdistill-install --uninstall --purge` |
-| `pip` | `pip install -U prompt-distill && pdistill-install` | `pdistill-install --uninstall --purge && pip uninstall -y prompt-distill` |
-| `curl` / `irm` | 설치 명령을 다시 실행 | `npx prompt-distill-skill --uninstall --purge` (Node.js 필요) |
+| `npx` | `npx --yes sudd-skill@latest` | `npx sudd-skill --uninstall --purge` |
+| `uvx` | `uvx --refresh --from sudd-skill sudd-install` | `uvx --from sudd-skill sudd-install --uninstall --purge` |
+| `pip` | `pip install -U sudd-skill && sudd-install` | `sudd-install --uninstall --purge && pip uninstall -y sudd-skill` |
+| `curl` / `irm` | 설치 명령을 다시 실행 | `npx sudd-skill --uninstall --purge` (Node.js 필요) |
 
-어떤 방법으로 설치했든 `python3 ~/.claude/skills/pdistill/scripts/distill.py --update` (Claude Code)로도 업데이트할 수 있습니다.
+어떤 방법으로 설치했든 `python3 ~/.claude/skills/sudd/scripts/distill.py --update` (Claude Code)로도 업데이트할 수 있습니다.
 
-Node.js가 없으면 파일을 직접 삭제한 다음, `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, `QWEN.md`에서 `PDISTILL_AUTO_RULE` 블록을 제거하세요.
+Node.js가 없으면 파일을 직접 삭제한 다음, `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, `QWEN.md`에서 `SUDD_AUTO_RULE` 블록을 제거하세요.
 
-스킬 파일 정리 (macOS / Linux) (+ `~/.pdistill`):
+스킬 파일 정리 (macOS / Linux) (+ `~/.sudd`):
 ```bash
-rm -rf ~/.pdistill ~/.claude/skills/pdistill ~/.gemini/config/skills/pdistill ~/.agents/skills/pdistill ~/.config/opencode/skills/pdistill ~/.codex/skills/pdistill ~/.jcode/skills/pdistill ~/.qwen/skills/pdistill ~/.dsh/skills/pdistill ~/.glm/skills/pdistill ~/.kimi/skills/pdistill ~/.trae/skills/pdistill "$HOME/Library/Application Support/DeepSeek Harness/skills/pdistill"
+rm -rf ~/.sudd ~/.claude/skills/sudd ~/.gemini/config/skills/sudd ~/.agents/skills/sudd ~/.config/opencode/skills/sudd ~/.codex/skills/sudd ~/.jcode/skills/sudd ~/.qwen/skills/sudd ~/.dsh/skills/sudd ~/.glm/skills/sudd ~/.kimi/skills/sudd ~/.trae/skills/sudd "$HOME/Library/Application Support/DeepSeek Harness/skills/sudd"
 ```
-스킬 파일 정리 (Windows PowerShell) (+ `~/.pdistill`):
+스킬 파일 정리 (Windows PowerShell) (+ `~/.sudd`):
 ```powershell
-Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$HOME\.gemini\config\skills\pdistill","$HOME\.agents\skills\pdistill","$HOME\.config\opencode\skills\pdistill","$HOME\.codex\skills\pdistill","$HOME\.jcode\skills\pdistill","$HOME\.qwen\skills\pdistill","$HOME\.dsh\skills\pdistill","$HOME\.glm\skills\pdistill","$HOME\.kimi\skills\pdistill","$HOME\.trae\skills\pdistill","$env:APPDATA\DeepSeek Harness\skills\pdistill" -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force "$HOME\.sudd","$HOME\.claude\skills\sudd","$HOME\.gemini\config\skills\sudd","$HOME\.agents\skills\sudd","$HOME\.config\opencode\skills\sudd","$HOME\.codex\skills\sudd","$HOME\.jcode\skills\sudd","$HOME\.qwen\skills\sudd","$HOME\.dsh\skills\sudd","$HOME\.glm\skills\sudd","$HOME\.kimi\skills\sudd","$HOME\.trae\skills\sudd","$env:APPDATA\DeepSeek Harness\skills\sudd" -ErrorAction SilentlyContinue
 ```
 
 ---
@@ -300,4 +300,4 @@ Remove-Item -Recurse -Force "$HOME\.pdistill","$HOME\.claude\skills\pdistill","$
 
 ## Word-trigger: 토큰 0 작업
 
-프롬프트에 트리거 단어(기본 `in folder` / `ในโฟลเดอร์`)를 넣으면 파일·웹 작업을 메인 모델 호출 없이 순수 Python이 처리합니다 (토큰 0, 프롬프트 캐시 영향 없음). 코드가 알아보지 못하면 가장 작은 모델이 읽기 전용으로 처리합니다. 예: `find class LoginForm in folder`, `zip src in folder`. 관리: `/pdistill trigger list|add|rm`. 전체 표: [README.md](README.md#word-trigger-file-and-web-dev-chores-that-cost-no-tokens)
+프롬프트에 트리거 단어(기본 `in folder` / `ในโฟลเดอร์`)를 넣으면 파일·웹 작업을 메인 모델 호출 없이 순수 Python이 처리합니다 (토큰 0, 프롬프트 캐시 영향 없음). 코드가 알아보지 못하면 가장 작은 모델이 읽기 전용으로 처리합니다. 예: `find class LoginForm in folder`, `zip src in folder`. 관리: `/sudd trigger list|add|rm`. 전체 표: [README.md](README.md#word-trigger-file-and-web-dev-chores-that-cost-no-tokens)

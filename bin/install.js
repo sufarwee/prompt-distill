@@ -9,31 +9,33 @@ const readline = require("readline");
 const { execFileSync } = require("child_process");
 
 const home = os.homedir();
-const srcSkillDir = path.join(__dirname, "..", "skills", "pdistill");
-const centralDir = path.join(home, ".pdistill");
+const srcSkillDir = path.join(__dirname, "..", "skills", "sudd");
+const centralDir = path.join(home, ".sudd");
+const legacyCentralDir = path.join(home, ".pdistill");
 const centralConfigPath = path.join(centralDir, "config.json");
 
-const START_MARKER = "<!-- PDISTILL_AUTO_RULE -->";
-const END_MARKER = "<!-- /PDISTILL_AUTO_RULE -->";
+const START_MARKER = "<!-- SUDD_AUTO_RULE -->";
+const END_MARKER = "<!-- /SUDD_AUTO_RULE -->";
 
 const ruleBlock = `${START_MARKER}
-## pdistill Auto-Compression & Translation Rule
-- Read active settings from ~/.pdistill/config.json (default level: L1, trigger_mode: auto, source_lang: auto, target_lang: en, output_translate: false, output_level: L1).
+## sudd Auto-Compression & Translation Rule
+- Read active settings from ~/.sudd/config.json (default level: L1, trigger_mode: auto, source_lang: auto, target_lang: en, output_translate: false, output_level: L1).
 - Input level (L0-L3) controls input prompt compression; output_level (L0-L3) controls reply verbosity independently (L0=detailed, L1=concise, L2=bullets, L3=code-only). The same single chosen lite provider handles both input & output translation.
-- When trigger_mode is "auto" and the user writes in Thai or any non-English language (unless prefixed with raw:), automatically invoke pdistill BEFORE executing code changes. When trigger_mode is "manual", run only on explicit /pdistill invocation.
+- When trigger_mode is "auto" and the user writes in Thai or any non-English language (unless prefixed with raw:), automatically invoke sudd BEFORE executing code changes. When trigger_mode is "manual", run only on explicit /sudd invocation.
 - Levels: L0=translate to technical EN only, L1=light EN compression (default), L2=medium EN compression (3-5 bullets), L3=ultra-compact EN (1-3 lines).
-- Sub-process Lite Delegation Only: NEVER switch the active session model (/model). Keep e.g. opusplan intact and delegate translation/compression to a lightweight sub-process only (claude_translate_model: "haiku" via sub-process on Claude Code to preserve Prompt Cache, or set provider: "agy" in ~/.pdistill/config.json to use agy --model gemini-4-hydrogen-low instead of haiku; agy_translate_model: "gemini-4-hydrogen-low" with "gemini-4-hydrogen-medium" fallback on Antigravity; or configured Chinese cloud provider such as Alibaba Cloud DashScope qwen3.8-flash, DeepSeek, Zhipu glm-4.7-flash, Moonshot, Volcengine, MiniMax, SiliconFlow).
-- Do NOT recurse if PDISTILL_SUBPROCESS=1 is set in the environment.
-- Phase 2 Output Translation (toggleable via output_translate in ~/.pdistill/config.json):
-  - When output_translate is false (default): Distill input to EN, and instruct the primary model to reply directly in the user's original input language (e.g., Thai) without pdistill post-processing the output.
+- Sub-process Lite Delegation Only: NEVER switch the active session model (/model). Keep e.g. opusplan intact and delegate translation/compression to a lightweight sub-process only (claude_translate_model: "haiku" via sub-process on Claude Code to preserve Prompt Cache, or set provider: "agy" in ~/.sudd/config.json to use agy --model gemini-4-hydrogen-low instead of haiku; agy_translate_model: "gemini-4-hydrogen-low" with "gemini-4-hydrogen-medium" fallback on Antigravity; or configured Chinese cloud provider such as Alibaba Cloud DashScope qwen3.8-flash, DeepSeek, Zhipu glm-4.7-flash, Moonshot, Volcengine, MiniMax, SiliconFlow).
+- Do NOT recurse if SUDD_SUBPROCESS=1 is set in the environment.
+- Phase 2 Output Translation (toggleable via output_translate in ~/.sudd/config.json):
+  - When output_translate is false (default): Distill input to EN, and instruct the primary model to reply directly in the user's original input language (e.g., Thai) without sudd post-processing the output.
   - When output_translate is true: Have the primary model respond strictly in English (EN), then use the smallest lite model to translate that English response literally into the user's conversation language (output_lang) WITHOUT summarizing or omitting any detail, code block, or path.
 - Preserve every inline image attachment, [Image #n], or image file path anchored directly to its corresponding step.
 - Split multi-clause instructions separated by "," or "." into numbered steps so nothing is dropped.
-- Print the Distilled (EN) block only when distill.py's \`Reply note\` says to (config show_distilled, default off). Show a 1-line token-savings bar after it: \`⚡ pdistill [<level>] ███████░░░ <pct>% saved this prompt (~<raw>→<en> tokens) • <lite_model> (cache intact)\`.
+- Print the Distilled (EN) block only when distill.py's \`Reply note\` says to (config show_distilled, default off). Show a 1-line token-savings bar after it: \`⚡ sudd [<level>] ███████░░░ <pct>% saved this prompt (~<raw>→<en> tokens) • <lite_model> (cache intact)\`.
 - Constraints: Do not run git commands or alter unrelated UI colors/styles unless explicitly requested.
 ${END_MARKER}`;
 
-const BRACKETED_RULE_RE = /<!-- PDISTILL_AUTO_RULE -->[\s\S]*?<!-- \/PDISTILL_AUTO_RULE -->/m;
+const BRACKETED_RULE_RE = /<!-- SUDD_AUTO_RULE -->[\s\S]*?<!-- \/SUDD_AUTO_RULE -->/m;
+const LEGACY_BRACKETED_RULE_RE = /<!-- PDISTILL_AUTO_RULE -->[\s\S]*?<!-- \/PDISTILL_AUTO_RULE -->/m;
 const LEGACY_RULE_RE = /<!-- PDISTILL_AUTO_RULE -->(?:\r?\n(?!## (?!pdistill)|<!-- )[^\r\n]*)*/m;
 
 function expandPath(rawPath) {
@@ -76,7 +78,7 @@ function loadTargets() {
     for (const appDir of appDirs) {
       if (fs.existsSync(appDir)) {
         detectedApp = true;
-        skillDirs.push(path.join(appDir, "skills", "pdistill"));
+        skillDirs.push(path.join(appDir, "skills", "sudd"));
         ruleFiles.push(path.join(appDir, "AGENTS.md"));
       }
     }
@@ -129,9 +131,19 @@ function upsertRule(filePath, block) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   const existing = fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf8") : "";
   let updated;
+  const legacyMarker = "<!-- PDISTILL_AUTO_RULE -->";
+  const legacyEnd = "<!-- /PDISTILL_AUTO_RULE -->";
   if (existing.includes(START_MARKER) && existing.includes(END_MARKER)) {
     updated = existing.replace(BRACKETED_RULE_RE, () => block.trim());
-  } else if (existing.includes(START_MARKER)) {
+    if (updated.includes(legacyMarker)) {
+      updated = updated.includes(legacyEnd)
+        ? updated.replace(new RegExp(LEGACY_BRACKETED_RULE_RE.source, "g"), "")
+        : updated.replace(new RegExp(LEGACY_RULE_RE.source, "g"), "");
+      updated = updated.replace(/\n{3,}/g, "\n\n").trim();
+    }
+  } else if (existing.includes(legacyMarker) && existing.includes(legacyEnd)) {
+    updated = existing.replace(LEGACY_BRACKETED_RULE_RE, () => block.trim());
+  } else if (existing.includes(legacyMarker)) {
     updated = existing.replace(LEGACY_RULE_RE, () => block.trim());
   } else {
     const sep = existing.length === 0 ? "" : "\n\n";
@@ -144,13 +156,38 @@ function upsertRule(filePath, block) {
 function removeRule(filePath) {
   if (!filePath || !fs.existsSync(filePath)) return false;
   const existing = fs.readFileSync(filePath, "utf8");
-  if (!existing.includes(START_MARKER)) return false;
-  const re = existing.includes(END_MARKER)
-    ? new RegExp(BRACKETED_RULE_RE.source, "g")
-    : new RegExp(LEGACY_RULE_RE.source, "g");
-  const cleaned = existing.replace(re, "").replace(/\n{3,}/g, "\n\n").trim();
+  const legacyMarker = "<!-- PDISTILL_AUTO_RULE -->";
+  const legacyEnd = "<!-- /PDISTILL_AUTO_RULE -->";
+  if (!existing.includes(START_MARKER) && !existing.includes(legacyMarker)) return false;
+  let cleaned = existing;
+  if (cleaned.includes(START_MARKER) && cleaned.includes(END_MARKER)) {
+    cleaned = cleaned.replace(new RegExp(BRACKETED_RULE_RE.source, "g"), "");
+  }
+  if (cleaned.includes(legacyMarker)) {
+    cleaned = cleaned.includes(legacyEnd)
+      ? cleaned.replace(new RegExp(LEGACY_BRACKETED_RULE_RE.source, "g"), "")
+      : cleaned.replace(new RegExp(LEGACY_RULE_RE.source, "g"), "");
+  }
+  cleaned = cleaned.replace(/\n{3,}/g, "\n\n").trim();
   fs.writeFileSync(filePath, cleaned ? cleaned + "\n" : "", "utf8");
   return true;
+}
+
+function migrateLegacyDir() {
+  if (fs.existsSync(centralConfigPath) || !fs.existsSync(legacyCentralDir)) return false;
+  fs.mkdirSync(centralDir, { recursive: true, mode: 0o700 });
+  restrictOwnerOnly(centralDir, 0o700);
+  let migrated = false;
+  for (const name of ["config.json", "stats.json", "stats.json.bak", "history.jsonl"]) {
+    const src = path.join(legacyCentralDir, name);
+    const dst = path.join(centralDir, name);
+    if (fs.existsSync(src) && !fs.existsSync(dst)) {
+      fs.copyFileSync(src, dst);
+      restrictOwnerOnly(dst, 0o600);
+      migrated = true;
+    }
+  }
+  return migrated;
 }
 
 function removePath(targetPath) {
@@ -168,7 +205,7 @@ function restrictOwnerOnly(targetPath, mode) {
 }
 
 function runUninstall(allTargets, selected, purge) {
-  console.log("Uninstalling prompt-distill (pdistill)...");
+  console.log("Uninstalling sudd-skill (sudd)...");
   const inUse = new Set();
   for (const [key, t] of Object.entries(allTargets)) {
     if (!selected.includes(key) && (t.detectedApp || whichCli(t.cli))) {
@@ -200,7 +237,7 @@ function runUninstall(allTargets, selected, purge) {
 }
 
 function runDoctor(allTargets) {
-  console.log("pdistill doctor");
+  console.log("sudd doctor");
   console.log("========================================");
   let issues = 0;
 
@@ -243,7 +280,7 @@ function runDoctor(allTargets) {
     } else if (skillsOk) {
       console.log(`  [OK]   ${t.label} (${key}) — ${cliTag}, skill installed`);
     } else if (cliBin || t.detectedApp) {
-      console.log(`  [WARN] ${t.label} (${key}) — ${cliTag}, skill missing (run prompt-distill-skill --only=${key})`);
+      console.log(`  [WARN] ${t.label} (${key}) — ${cliTag}, skill missing (run sudd-skill --only=${key})`);
       issues += 1;
     } else {
       console.log(`  [INFO] ${t.label} (${key}) — ${cliTag}, skill not installed`);
@@ -260,7 +297,7 @@ const args = process.argv.slice(2);
 
 if (args.includes("--help") || args.includes("-h")) {
   console.log(
-    `Usage: prompt-distill [--manual] [--output-translate] [--level=L0|L1|L2|L3] [--provider=auto|agy|...] [--word-trigger|--no-word-trigger] [--installed-only] [--uninstall [--purge]] [--doctor] [--yes] [--only=${validKeys.join(",")}]`
+    `Usage: sudd-skill [--manual] [--output-translate] [--level=L0|L1|L2|L3] [--provider=auto|agy|...] [--word-trigger|--no-word-trigger] [--installed-only] [--uninstall [--purge]] [--doctor] [--yes] [--only=${validKeys.join(",")}]`
   );
   process.exit(0);
 }
@@ -316,7 +353,7 @@ async function askSetupIfFirstInstall(isFirstInstall) {
   let prov = chosenProvider;
   if (!lvl) {
     console.log(
-      "\nChoose default compression level (changeable anytime via /pdistill set L0|L1|L2|L3):"
+      "\nChoose default compression level (changeable anytime via /sudd set L0|L1|L2|L3):"
     );
     console.log("  1) L1 — Light [Default]  (Crisp EN, cuts filler, keeps all paths & edge cases)");
     console.log("  2) L0 — Translate Only   (Full detail EN translation, zero omission)");
@@ -328,7 +365,7 @@ async function askSetupIfFirstInstall(isFirstInstall) {
   }
   if (!prov) {
     console.log(
-      "\nChoose your lite translation/compression backend (can be changed anytime in ~/.pdistill/config.json):"
+      "\nChoose your lite translation/compression backend (can be changed anytime in ~/.sudd/config.json):"
     );
     console.log("  1) Own CLI's smallest model [Default: auto — e.g. haiku on Claude Code, qwen3.8-flash, etc.]");
     console.log("  2) Cross-provider Gemini 4 Hydrogen via agy CLI (saves Haiku/primary quota)");
@@ -340,9 +377,9 @@ async function askSetupIfFirstInstall(isFirstInstall) {
     console.log(
       "\nWord-trigger: your own trigger words send simple file chores to the smallest model and skip your main model, so it costs no main-model tokens."
     );
-    console.log('  Examples (default words "in folder", "ในโฟลเดอร์"; edit with /pdistill trigger add|rm):');
+    console.log('  Examples (default words "in folder", "ในโฟลเดอร์"; edit with /sudd trigger add|rm):');
     console.log('    "find css class btn in folder"   "หาคำว่า ส่งฟอร์ม ในโฟลเดอร์"   "zip src in folder"   "which image has a red hat in folder"');
-    console.log("  Needs the hook (/pdistill hook on). Find/search/zip/unzip cost zero tokens (plain code); other chores go to Haiku (Claude Code) or gpt-5.6-luna (Codex), read-only.");
+    console.log("  Needs the hook (/sudd hook on). Find/search/zip/unzip cost zero tokens (plain code); other chores go to Haiku (Claude Code) or gpt-5.6-luna (Codex), read-only.");
     console.log("  1) On  [Default]");
     console.log("  2) Off (never used)");
     wt = (await ask("Select word-trigger [1/2] (default 1): ")).trim() !== "2";
@@ -354,6 +391,9 @@ async function askSetupIfFirstInstall(isFirstInstall) {
 (async () => {
   fs.mkdirSync(centralDir, { recursive: true, mode: 0o700 });
   restrictOwnerOnly(centralDir, 0o700);
+  if (migrateLegacyDir()) {
+    console.log(`[OK] Migrated config & stats from ${legacyCentralDir} -> ${centralDir}`);
+  }
   const isFirstInstall = !fs.existsSync(centralConfigPath);
   if (isFirstInstall) {
     fs.copyFileSync(path.join(srcSkillDir, "config.json"), centralConfigPath);
@@ -382,7 +422,7 @@ async function askSetupIfFirstInstall(isFirstInstall) {
     restrictOwnerOnly(centralConfigPath, 0o600);
   }
 
-  console.log("Installing prompt-distill (pdistill)...");
+  console.log("Installing sudd-skill (sudd)...");
   const updatedRules = new Set();
   for (const key of selected) {
     const t = allTargets[key];
@@ -409,9 +449,9 @@ async function askSetupIfFirstInstall(isFirstInstall) {
       fs.writeFileSync(
         ocPath,
         "---\n" +
-          "description: Distill & translate non-English or verbose prompts into crisp technical EN (reads ~/.pdistill/config.json)\n" +
+          "description: Distill & translate non-English or verbose prompts into crisp technical EN (reads ~/.sudd/config.json)\n" +
           "---\n\n" +
-          "Read `~/.pdistill/config.json` and `~/.config/opencode/skills/pdistill/SKILL.md`, " +
+          "Read `~/.sudd/config.json` and `~/.config/opencode/skills/sudd/SKILL.md`, " +
           "then distill the user's request (`$ARGUMENTS`) before executing.\n",
         "utf8"
       );
@@ -422,7 +462,7 @@ async function askSetupIfFirstInstall(isFirstInstall) {
   try {
     final = JSON.parse(fs.readFileSync(centralConfigPath, "utf8")) || {};
   } catch {}
-  const activeMode = final.trigger_mode === "manual" ? "manual (invoke via /pdistill)" : "auto (runs automatically)";
+  const activeMode = final.trigger_mode === "manual" ? "manual (invoke via /sudd)" : "auto (runs automatically)";
   console.log(`[OK] Central config -> ${centralConfigPath}`);
   console.log(`Done! Default level: ${final.level || "L1"} | Mode: ${activeMode}.`);
 })();

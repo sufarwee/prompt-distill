@@ -1,7 +1,7 @@
 # Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com
 import json, subprocess, sys, os
 from concurrent.futures import ThreadPoolExecutor
-DISTILL = os.path.expanduser("~/.claude/skills/pdistill/scripts/distill.py")
+DISTILL = os.path.expanduser("~/.claude/skills/sudd/scripts/distill.py")
 PROMPTS = [
  "อธิบายความแตกต่างระหว่าง npm กับ pip ให้คนเพิ่งเริ่มเขียนโปรแกรมเข้าใจ",
  "เว็บของผมโหลดช้า มีวิธีตรวจหาสาเหตุอะไรบ้าง ไล่เป็นขั้นตอนให้หน่อย",
@@ -13,7 +13,7 @@ BASE = ["claude","-p","--output-format","json","--model","haiku","--tools","","-
         "--no-session-persistence","--system-prompt","You are a helpful assistant."]
 def call(prompt):
     r = subprocess.run(BASE, input=prompt, capture_output=True, text=True, timeout=180,
-                       env=dict(os.environ, PDISTILL_SUBPROCESS="1"), cwd=os.getcwd())
+                       env=dict(os.environ, SUDD_SUBPROCESS="1"), cwd=os.getcwd())
     j = json.loads(r.stdout)
     u = j.get("usage", {})
     inp = u.get("input_tokens",0)+u.get("cache_read_input_tokens",0)+u.get("cache_creation_input_tokens",0)

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PY_INSTALLER = os.path.join(REPO_ROOT, "src", "pdistill_skill", "install.py")
+PY_INSTALLER = os.path.join(REPO_ROOT, "src", "sudd_skill", "install.py")
 JS_INSTALLER = os.path.join(REPO_ROOT, "bin", "install.js")
 NODE_BIN = shutil.which("node") or "node"
 
@@ -39,7 +39,7 @@ class InstallerTests(unittest.TestCase):
     def test_repo_json_files_are_valid(self):
         import json
 
-        for rel in ("package.json", os.path.join("skills", "pdistill", "config.json"), os.path.join("skills", "pdistill", "targets.json")):
+        for rel in ("package.json", os.path.join("skills", "sudd", "config.json"), os.path.join("skills", "sudd", "targets.json")):
             full = os.path.join(REPO_ROOT, rel)
             with open(full, "r", encoding="utf-8") as f:
                 data = json.load(f)
@@ -62,9 +62,9 @@ class InstallerTests(unittest.TestCase):
                 self.assertFalse(os.path.exists(os.path.join(h, ".warp")))
                 self.assertFalse(os.path.exists(stale_skill))
                 self.assertFalse(os.path.exists(stale_cmd))
-                self.assertTrue(os.path.isfile(os.path.join(h, ".agents", "skills", "pdistill", "SKILL.md")))
-                self.assertFalse(os.path.exists(os.path.join(h, ".claude", "skills", "pdistill", "targets.json")))
-                self.assertFalse(os.path.exists(os.path.join(h, ".claude", "skills", "pdistill", "config.json")))
+                self.assertTrue(os.path.isfile(os.path.join(h, ".agents", "skills", "sudd", "SKILL.md")))
+                self.assertFalse(os.path.exists(os.path.join(h, ".claude", "skills", "sudd", "targets.json")))
+                self.assertFalse(os.path.exists(os.path.join(h, ".claude", "skills", "sudd", "config.json")))
 
                 doc = self._run(cmd, ["--doctor"])
                 self.assertEqual(doc.returncode, 0, msg=f"{name} doctor:\n{doc.stdout}\n{doc.stderr}")
@@ -89,10 +89,11 @@ class InstallerTests(unittest.TestCase):
                 with open(claude_md, "r", encoding="utf-8") as f:
                     content = f.read()
                 self.assertNotIn("Old stale line", content)
-                self.assertIn("<!-- /PDISTILL_AUTO_RULE -->", content)
+                self.assertIn("<!-- /SUDD_AUTO_RULE -->", content)
+                self.assertNotIn("PDISTILL_AUTO_RULE", content)
                 self.assertIn("# My Custom Top Note", content)
                 self.assertIn("## My Custom Bottom Section", content)
-                self.assertEqual(content.count("<!-- PDISTILL_AUTO_RULE -->"), 1)
+                self.assertEqual(content.count("<!-- SUDD_AUTO_RULE -->"), 1)
 
     def test_uninstall_removes_skills_and_rules_preserving_user_content_and_config(self):
         for name, cmd in self._runners():
@@ -106,17 +107,18 @@ class InstallerTests(unittest.TestCase):
                 self.assertEqual(self._run(cmd, ["--yes", "--only=claude,opencode"]).returncode, 0)
                 self.assertEqual(self._run(cmd, ["--uninstall", "--only=claude,opencode"]).returncode, 0)
 
-                self.assertFalse(os.path.exists(os.path.join(h, ".claude", "skills", "pdistill")))
-                self.assertFalse(os.path.exists(os.path.join(h, ".config", "opencode", "commands", "pdistill.md")))
+                self.assertFalse(os.path.exists(os.path.join(h, ".claude", "skills", "sudd")))
+                self.assertFalse(os.path.exists(os.path.join(h, ".config", "opencode", "commands", "sudd.md")))
                 with open(claude_md, "r", encoding="utf-8") as f:
                     remaining = f.read()
                 self.assertIn("# User Rules", remaining)
+                self.assertNotIn("SUDD_AUTO_RULE", remaining)
                 self.assertNotIn("PDISTILL_AUTO_RULE", remaining)
-                # Keeps ~/.pdistill without --purge
-                self.assertTrue(os.path.exists(os.path.join(h, ".pdistill", "config.json")))
+                # Keeps ~/.sudd without --purge
+                self.assertTrue(os.path.exists(os.path.join(h, ".sudd", "config.json")))
 
                 self.assertEqual(self._run(cmd, ["--uninstall", "--purge", "--only=claude"]).returncode, 0)
-                self.assertFalse(os.path.exists(os.path.join(h, ".pdistill")))
+                self.assertFalse(os.path.exists(os.path.join(h, ".sudd")))
 
     def test_doctor_flags_stale_gemini_conflict(self):
         for name, cmd in self._runners():
@@ -135,7 +137,7 @@ class InstallerTests(unittest.TestCase):
                 os.makedirs(os.path.join(h, ".claude"), exist_ok=True)
                 res = self._run(cmd, ["--yes", "--installed-only"])
                 self.assertEqual(res.returncode, 0, msg=f"{name}: {res.stderr}")
-                self.assertTrue(os.path.exists(os.path.join(h, ".claude", "skills", "pdistill", "SKILL.md")))
+                self.assertTrue(os.path.exists(os.path.join(h, ".claude", "skills", "sudd", "SKILL.md")))
                 self.assertFalse(os.path.exists(os.path.join(h, ".trae")))
                 self.assertFalse(os.path.exists(os.path.join(h, ".glm")))
 

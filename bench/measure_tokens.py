@@ -12,7 +12,7 @@ import subprocess
 import sys
 import urllib.request
 
-DISTILL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skills", "pdistill", "scripts", "distill.py")
+DISTILL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skills", "sudd", "scripts", "distill.py")
 MODEL = os.environ.get("COUNT_MODEL", "gemini-flash-latest")
 SAMPLES = [
     "ช่วยแก้ bug login ให้หน่อยครับ คือกดปุ่มแล้วมันหมุนค้าง ไม่ไปหน้า dashboard สักที",

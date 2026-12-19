@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<!-- Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com -->
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ใช้โมเดลภายนอกช่วยกลั่น Input และคุม Output — sudd</title>
+<meta name="description" content="ขั้นตอนตั้งค่า sudd ให้ใช้ Google AI Studio (GEMINI_API_KEY) และ OpenRouter (OPENROUTER_API_KEY) ร่วมกับ Claude Code, Antigravity (agy) และ OpenCode">
+<meta name="author" content="Sufarwee Dunyamat (SufarweeDeDev)">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='20' fill='%230b0b0c'/%3E%3Cg transform='translate(48 48) scale(.88) translate(-48 -48)'%3E%3Cpath d='M52 4C56 22 78 34 78 60c0 18-13 31-30 31S18 78 18 61c0-13 7-22 14-29 1 8 4 13 9 15C38 30 42 15 52 4Z' fill='%23ffc61a'/%3E%3Cpath d='M48 4C60 25 79 41 79 61a31 30 0 0 1-62 0C17 41 36 25 48 4Z' fill='%230b0b0c' transform='translate(48 85) scale(.45) translate(-48 -91)'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="canonical" href="https://sufarwee.github.io/sudd-skill/th/external-keys.html">
+<link rel="alternate" hreflang="en" href="https://sufarwee.github.io/sudd-skill/external-keys.html">
+<link rel="alternate" hreflang="th" href="https://sufarwee.github.io/sudd-skill/th/external-keys.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0c;--panel:#141416;--line:#2a2a2e;--ink:#f3f2ec;--dim:#a4a29a;--y:#ffc61a;
+  --disp:"Lexend","Sarabun","Sukhumvit Set",sans-serif;--body:"Sarabun","Sukhumvit Set",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);color:var(--ink);scroll-behavior:smooth;color-scheme:dark;scrollbar-color:var(--line) var(--bg)}
+body{font:400 17px/1.65 var(--body);overflow-x:hidden}
+::selection{background:var(--y);color:#000}
+a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--line)}
+a:hover{text-decoration-color:var(--y)}
+:focus-visible{outline:2px solid var(--y);outline-offset:3px}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+nav.wrap{--nav-y:36px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:max(var(--nav-y),env(safe-area-inset-top));font-size:15px}
+nav b{font:700 clamp(22px,2.4vw,28px) var(--disp);display:flex;align-items:center;gap:10px}
+nav b .mark{width:28px;height:28px;display:block}
+nav div{display:flex;gap:22px;align-items:center}
+h1,h2,h3{font-family:var(--disp);font-weight:700;line-height:1.35;letter-spacing:0;text-wrap:balance}
+h1 em{margin-inline:.06em}
+h1{font-size:clamp(2rem,4vw,2.9rem);margin:12px 0 16px;text-align:center}
+h2{font-size:clamp(1.4rem,2.6vw,1.95rem);margin-bottom:10px;color:var(--ink)}
+h3{font-size:1.05rem;margin:24px 0 8px;color:var(--y)}
+p{max-width:68ch;color:var(--dim)}
+em{font-style:normal;color:var(--y)}
+header{padding:28px 0 40px}
+.lead{font-size:1.08rem;margin:0 0 24px;max-width:100%;text-align:left}
+.jumps{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}
+.jumps a{border:1px solid var(--line);border-radius:999px;padding:7px 16px;font:600 14px var(--disp);text-decoration:none;background:var(--panel)}
+.jumps a:hover{border-color:var(--y);color:var(--y)}
+section{padding:56px 0;border-top:1px solid var(--line)}
+.step{margin:18px 0}
+.codewrap{position:relative;margin-top:10px}
+pre{font:400 13.5px/1.65 var(--mono);white-space:pre;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;color:var(--ink)}
+.copy{position:absolute;top:10px;right:10px;background:#222226;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:4px 12px;font:600 12px var(--disp);cursor:pointer}
+.copy:hover{border-color:var(--y);color:var(--y)}
+.callout{background:#17150d;border:1px solid #ffc61a55;border-radius:14px;padding:16px 20px;margin-top:20px;color:var(--ink);font-size:15px}
+.callout b{color:var(--y)}
+code{font:400 .9em var(--mono);background:#1b1b1f;padding:2px 6px;border-radius:6px;color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:32px 0 52px;font-size:14px;color:var(--dim)}
+.mark{width:22px;height:22px;vertical-align:middle}
+</style>
+</head>
+<body>
+<nav class="wrap">
+  <a href="index.html" style="text-decoration:none"><b><svg class="mark" viewBox="14 0 68 96" aria-hidden="true"><path d="M52 4C56 22 78 34 78 60c0 18-13 31-30 31S18 78 18 61c0-13 7-22 14-29 1 8 4 13 9 15C38 30 42 15 52 4Z" fill="#ffc61a"/><path d="M48 4C60 25 79 41 79 61a31 30 0 0 1-62 0C17 41 36 25 48 4Z" fill="#0b0b0c" transform="translate(48 85) scale(.45) translate(-48 -91)"/></svg>sudd</b></a>
+  <div><a href="index.html">หน้าแรก</a><a href="docs.html">เอกสาร</a><a href="about.html">เกี่ยวกับ</a><a href="../external-keys.html" lang="en">EN</a></div>
+</nav>
+
+<main class="wrap">
+  <header>
+    <h1>ใช้<em>โมเดลภายนอก</em>ช่วยกลั่น Input และคุม Output ก่อนส่งให้โมเดลหลัก</h1>
+    <p class="lead">sudd รันเป็นสคริปต์แยกบนเครื่องคุณ ดังนั้นเครื่องมือหลัก (Claude Code, Antigravity <code>agy</code> หรือ OpenCode) ยังใช้บัญชีและ prompt cache เดิมตามปกติ — โดยส่งงานแปลและบีบอัดพรอมต์ไปให้ API Key ภายนอกแทน คีย์ทั้งหมดเก็บใน environment variable เท่านั้น ไม่ถูกเขียนลง <code>~/.sudd/config.json</code></p>
+    <div class="jumps">
+      <a href="#claude-gemini">1. Claude Code + Gemini API Key</a>
+      <a href="#claude-openrouter">2. Claude Code + OpenRouter</a>
+      <a href="#agy-opencode-openrouter">3. agy &amp; OpenCode + OpenRouter</a>
+    </div>
+  </header>
+
+  <section id="claude-gemini">
+    <h2>1. Claude Code + Google AI Studio (Gemini API Key)</h2>
+    <p><b>Claude Code ไม่บล็อกการใช้งานนี้</b> เพราะ <code>GEMINI_API_KEY</code> ถูกเรียกใช้เฉพาะในโปรเซสแยกของ hook (<code>distill.py</code>) เท่านั้น โมเดลหลักใน Claude Code (<code>/model opusplan</code>, Sonnet, Opus) ยังทำงานผ่าน Anthropic ตามปกติและไม่เสีย prompt cache</p>
+
+    <div class="step">
+      <h3>ขั้นที่ 1 — สร้าง API Key แล้ว export ใน ~/.zshrc</h3>
+      <p>สร้างคีย์จาก Google AI Studio แล้วใส่ไว้ใน <code>~/.zshrc</code> เพื่อให้ hook มองเห็นคีย์ทุกครั้งที่เปิด session:</p>
+      <div class="codewrap"><button class="copy">คัดลอก</button><pre>echo 'export GEMINI_API_KEY="YOUR_GOOGLE_AI_STUDIO_KEY"' &gt;&gt; ~/.zshrc
+source ~/.zshrc</pre></div>
+    </div>
+
+    <div class="step">
+      <h3>ขั้นที่ 2 — ล็อกชื่อโมเดลเฉพาะตัวใน ~/.sudd/config.json</h3>
+      <p>กำหนดโมเดลที่ต้องการใช้งานจริง (เช่น <code>gemini-3.5-flash-lite</code> หรือ <code>gemini-3.8-flash</code>):</p>
+      <div class="codewrap"><button class="copy">คัดลอก</button><pre>python3 -c '
+import json, pathlib
+p = pathlib.Path.home() / ".sudd" / "config.json"
+p.parent.mkdir(parents=True, exist_ok=True)
+cfg = json.loads(p.read_text()) if p.exists() else {}
+cfg.update({"provider": "google", "google_translate_model": "gemini-3.5-flash-lite"})
+p.write_text(json.dumps(cfg, indent=2) + "\n")
+print("Saved:", p)
+'</pre></div>
+    </div>
+
+    <div class="step">
+      <h3>ขั้นที่ 3 — เปิด hook และทดสอบจริง</h3>
+      <div class="codewrap"><button class="copy">คัดลอก</button><pre>python3 ~/.claude/skills/sudd/scripts/distill.py --hook on
+python3 ~/.claude/skills/sudd/scripts/distill.py --provider google "ช่วยแก้บั๊กหน้า login หน่อยครับ กดแล้วหมุนค้าง"</pre></div>
+      <p>รีสตาร์ท Claude Code หลังเปิด hook และเช็กว่าผลลัพธ์แสดงชื่อโมเดลตรงตามที่เลือก (<code>gemini-3.5-flash-lite</code>)</p>
+    </div>
+
+    <div class="callout">
+      <b>แจ้งเตือนเมื่อโควต้าบัญชีฟรีเต็ม (HTTP 429):</b> หาก Google AI Studio ชนลิมิตต่อนาที/วัน sudd จะขึ้นข้อความ <code>⚠️ sudd: [QUOTA] ... (HTTP 429)</code> และ <b>ปล่อยผ่านแบบ fail-open</b> ไม่บล็อกพรอมต์หลักใน Claude Code คุณสลับไปโมเดลอื่นหรือใช้ <code>/sudd provider auto</code> ได้ทันที
+    </div>
+  </section>
+
+  <section id="claude-openrouter">
+    <h2>2. Claude Code + OpenRouter API Key</h2>
+    <p>OpenRouter ให้ใช้ API Key เดียวเรียกโมเดลเล็กและราคาถูกได้หลายค่าย (เช่น <code>google/gemini-2.5-flash-lite</code> หรือ <code>deepseek/deepseek-chat</code>) ผ่าน endpoint แบบ OpenAI-compatible</p>
+
+    <div class="step">
+      <h3>ขั้นที่ 1 — สร้างคีย์จาก openrouter.ai/keys แล้ว export</h3>
+      <div class="codewrap"><button class="copy">คัดลอก</button><pre>echo 'export OPENROUTER_API_KEY="sk-or-v1-YOUR_KEY"' &gt;&gt; ~/.zshrc
+source ~/.zshrc</pre></div>
+    </div>
+
+    <div class="step">
+      <h3>ขั้นที่ 2 — ตั้งค่า ~/.sudd/config.json</h3>
+      <div class="codewrap"><button class="copy">คัดลอก</button><pre>python3 -c '
+import json, pathlib
+p = pathlib.Path.home() / ".sudd" / "config.json"
+p.parent.mkdir(parents=True, exist_ok=True)
+cfg = json.loads(p.read_text()) if p.exists() else {}
+cfg.update({
+    "provider": "openrouter",
+    "openrouter_translate_model": "google/gemini-2.5-flash-lite"
+})
+p.write_text(json.dumps(cfg, indent=2) + "\n")
+print("Saved:", p)
+'</pre></div>
+      <p style="margin-top:8px">หากต้องการใช้ DeepSeek ให้เปลี่ยนเป็น <code>"openrouter_translate_model": "deepseek/deepseek-chat"</code> (หรือ override ชั่วคราวด้วย <code>SUDD_MODEL</code>)</p>
+    </div>
+
+    <div class="step">
+      <h3>ขั้นที่ 3 — เปิด hook และทดสอบ</h3>
+      <div class="codewrap"><button class="copy">คัดลอก</button><pre>python3 ~/.claude/skills/sudd/scripts/distill.py --hook on
+python3 ~/.claude/skills/sudd/scripts/distill.py --provider openrouter "ช่วยแก้บั๊กหน้า checkout หน่อยครับ"</pre></div>
+    </div>
+  </section>
+
+  <section id="agy-opencode-openrouter">
+    <h2>3. Antigravity (agy) &amp; OpenCode + OpenRouter API Key</h2>
+    <p>ทุกเครื่องมือใช้ไฟล์ตั้งค่ากลางเดียวกันที่ <code>~/.sudd/config.json</code> ดังนั้นเมื่อตั้ง <code>OPENROUTER_API_KEY</code> และ <code>provider: "openrouter"</code> แล้ว ทั้ง <code>agy</code> และ <code>opencode</code> จะใช้ OpenRouter ทันที</p>
+
+    <div class="step">
+      <h3>ขั้นที่ 1 — export คีย์และติดตั้ง/ซิงก์สกิล</h3>
+      <div class="codewrap"><button class="copy">คัดลอก</button><pre>echo 'export OPENROUTER_API_KEY="sk-or-v1-YOUR_KEY"' &gt;&gt; ~/.zshrc
+source ~/.zshrc
+npx sudd-skill --only=agy,opencode --yes</pre></div>
+    </div>
+
+    <div class="step">
+      <h3>ขั้นที่ 2 — ตั้งค่า OpenRouter ใน ~/.sudd/config.json</h3>
+      <div class="codewrap"><button class="copy">คัดลอก</button><pre>python3 -c '
+import json, pathlib
+p = pathlib.Path.home() / ".sudd" / "config.json"
+p.parent.mkdir(parents=True, exist_ok=True)
+cfg = json.loads(p.read_text()) if p.exists() else {}
+cfg.update({
+    "provider": "openrouter",
+    "openrouter_translate_model": "google/gemini-2.5-flash-lite"
+})
+p.write_text(json.dumps(cfg, indent=2) + "\n")
+print("Saved:", p)
+'</pre></div>
+    </div>
+
+    <div class="step">
+      <h3>ขั้นที่ 3 — ตรวจสอบใน agy และ OpenCode</h3>
+      <div class="codewrap"><button class="copy">คัดลอก</button><pre>python3 ~/.gemini/config/skills/sudd/scripts/distill.py --status --plain
+python3 ~/.config/opencode/skills/sudd/scripts/distill.py --provider openrouter "ช่วยเช็ก performance หน้าแรกหน่อย"</pre></div>
+      <div class="callout">
+        <b>ข้อแนะนำ:</b> ใน <b>OpenCode</b> สามารถพิมพ์ <code>/sudd</code> เรียกใช้งานตรงๆ ได้เมื่อใช้โหมด manual ส่วนใน <b>Antigravity (<code>agy</code>)</b> หาก sandbox บล็อกการอ่าน <code>~/.sudd</code> ให้เปิดสิทธิ์อ่านโฟลเดอร์นั้นในตั้งค่า sandbox หรือรัน <code>--status --plain</code> ใน Terminal ปกติครับ
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="index.html">← กลับหน้าแรก</a> · <a href="docs.html">เอกสารทั้งหมด</a> · <a href="https://github.com/sufarwee/sudd-skill">GitHub</a></p>
+    <p style="margin-top:8px">Apache-2.0. พัฒนาโดย <a href="https://github.com/sufarwee">Sufarwee Dunyamat (SufarweeDeDev)</a></p>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll(".copy").forEach(btn=>{
+  btn.onclick=async()=>{
+    const text=btn.nextElementSibling.textContent;
+    try{await navigator.clipboard.writeText(text);btn.textContent="คัดลอกแล้ว"}
+    catch{btn.textContent="คัดลอกไม่ได้"}
+    setTimeout(()=>btn.textContent="คัดลอก",1500);
+  };
+});
+</script>
+</body>
+</html>

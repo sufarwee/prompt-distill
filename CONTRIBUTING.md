@@ -1,21 +1,21 @@
 <!-- Sufarwee Dunyamat (SufarweeDeDev) — Full Stack Developer, SEO Expert, SEM Specialist, DevOps — https://github.com/sufarwee — sufarwee@gmail.com -->
-# Contributing to pdistill
+# Contributing to sudd
 
 Thanks for helping. Contributions are licensed under Apache-2.0 (see `LICENSE`), like the rest of the project.
 
 ## Set up and test
 ```
 python3 -m unittest discover -s tests -v     # all tests, standard library only
-python3 -m py_compile skills/pdistill/scripts/*.py src/pdistill_skill/install.py
+python3 -m py_compile skills/sudd/scripts/*.py src/sudd_skill/install.py
 node --check bin/install.js
 ```
 CI (`.github/workflows/check.yml`) runs the same checks plus the installers in a temporary `HOME`. Open the pull request only when they pass.
 
 ## Where things live
-- `skills/pdistill/scripts/distill.py`: the engine (distill, stats, status, providers, word-trigger chores).
-- `skills/pdistill/scripts/prompt_hook.py`: the `UserPromptSubmit` hook (distill, `/pdistill status|stats|help`, word-trigger).
-- `src/pdistill_skill/install.py` and `bin/install.js`: the two installers. Keep their questions and flags the same.
-- `skills/pdistill/config.json`: config defaults. `tests/`: tests.
+- `skills/sudd/scripts/distill.py`: the engine (distill, stats, status, providers, word-trigger chores).
+- `skills/sudd/scripts/prompt_hook.py`: the `UserPromptSubmit` hook (distill, `/sudd status|stats|help`, word-trigger).
+- `src/sudd_skill/install.py` and `bin/install.js`: the two installers. Keep their questions and flags the same.
+- `skills/sudd/config.json`: config defaults. `tests/`: tests.
 
 ## Add a word-trigger chore (the common contribution)
 Chores answer a prompt with plain code and cost no model tokens. They are read-only unless they only create a new file (zip).

@@ -10,7 +10,7 @@ def agy(prompt, model):
     u = j.get("usage",{}); return {"text":j.get("response",""),"out":u.get("output_tokens",0),"think":u.get("thinking_tokens",0),"in":u.get("input_tokens",0)}
 def cl(prompt, model):
     p = subprocess.run(["claude","-p","--output-format","json","--model",model,"--tools","","--disable-slash-commands","--no-session-persistence","--system-prompt","You are a helpful assistant."],
-        input=prompt,capture_output=True,text=True,timeout=480,env=dict(os.environ,PDISTILL_SUBPROCESS="1"),cwd="/tmp")
+        input=prompt,capture_output=True,text=True,timeout=480,env=dict(os.environ,SUDD_SUBPROCESS="1"),cwd="/tmp")
     try: j = json.loads(p.stdout)
     except ValueError: return {"error": (p.stdout+p.stderr)[:300]}
     if j.get("is_error"): return {"error": str(j.get("result"))[:300]}

@@ -1,11 +1,11 @@
-# @author SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist
+﻿# @author SufarweeDeDev | Growth Engineer • Full-Stack Dev • SEO & SEM Specialist
 $ErrorActionPreference = "Stop"
-$RepoUrl = "https://github.com/sufarwee/prompt-distill.git"
-$TmpDir = Join-Path $env:TEMP ("pdistill-" + [guid]::NewGuid().ToString())
+$RepoUrl = "https://github.com/sufarwee/sudd-skill.git"
+$TmpDir = Join-Path $env:TEMP ("sudd-" + [guid]::NewGuid().ToString())
 
 try {
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
-        Write-Error "Requires git to clone prompt-distill."
+        Write-Error "Requires git to clone sudd-skill."
         exit 1
     }
     git clone --depth 1 $RepoUrl $TmpDir | Out-Null
@@ -13,7 +13,7 @@ try {
     if (Get-Command node -ErrorAction SilentlyContinue) {
         node "$TmpDir\bin\install.js" $args
     } elseif (Get-Command python -ErrorAction SilentlyContinue) {
-        python "$TmpDir\src\pdistill_skill\install.py" $args
+        python "$TmpDir\src\sudd_skill\install.py" $args
     } else {
         Write-Error "Requires Node.js or Python."
     }

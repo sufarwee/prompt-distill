@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "prompt-distill"
+name = "sudd-skill"
 version = "1.16.0"
-description = "Auto-translate and compress Thai & non-English prompts into crisp technical English via lite sub-process models for Claude Code, Antigravity (agy CLI), Gemini CLI, OpenCode, Codex CLI, JCode, Qwen CLI, DeepSeek Harness App (Mac + Windows), GLM CLI, Kimi CLI, and Trae."
+description = "sudd (sudd-skill) — Auto-translate and compress Thai & non-English prompts into crisp technical English via lite sub-process models for Claude Code, Antigravity (agy CLI), Gemini CLI, OpenCode, Codex CLI, JCode, Qwen CLI, DeepSeek Harness App (Mac + Windows), GLM CLI, Kimi CLI, and Trae."
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "Apache-2.0" }
@@ -14,21 +14,23 @@ authors = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/sufarwee/prompt-distill"
-Repository = "https://github.com/sufarwee/prompt-distill"
+Homepage = "https://github.com/sufarwee/sudd-skill"
+Repository = "https://github.com/sufarwee/sudd-skill"
 
 [project.scripts]
-pdistill-install = "pdistill_skill.install:main"
+sudd-install = "sudd_skill.install:main"
+sudd = "sudd_skill.install:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.data-files]
-"share/prompt-distill/skills/pdistill" = [
-    "skills/pdistill/SKILL.md",
-    "skills/pdistill/config.json",
-    "skills/pdistill/targets.json",
+"share/sudd-skill/skills/sudd" = [
+    "skills/sudd/SKILL.md",
+    "skills/sudd/config.json",
+    "skills/sudd/targets.json",
 ]
-"share/prompt-distill/skills/pdistill/scripts" = [
-    "skills/pdistill/scripts/distill.py",
+"share/sudd-skill/skills/sudd/scripts" = [
+    "skills/sudd/scripts/distill.py",
+    "skills/sudd/scripts/prompt_hook.py",
 ]

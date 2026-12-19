@@ -1,0 +1,93 @@
+{
+  "claude": {
+    "label": "Claude Code",
+    "cli": "claude",
+    "skill_dirs": ["~/.claude/skills/sudd"],
+    "rule_files": ["~/.claude/CLAUDE.md"],
+    "stale_paths": ["~/.claude/skills/pdistill"]
+  },
+  "agy": {
+    "label": "Antigravity (agy CLI)",
+    "cli": "agy",
+    "skill_dirs": ["~/.gemini/config/skills/sudd", "~/.agents/skills/sudd"],
+    "rule_files": ["~/.gemini/GEMINI.md"],
+    "stale_paths": ["~/.gemini/config/skills/pdistill", "~/.agents/skills/pdistill"]
+  },
+  "gemini": {
+    "label": "Gemini CLI",
+    "cli": "gemini",
+    "skill_dirs": ["~/.agents/skills/sudd"],
+    "rule_files": ["~/.gemini/GEMINI.md"],
+    "stale_paths": [
+      "~/.gemini/skills/pdistill",
+      "~/.gemini/commands/pdistill.toml",
+      "~/.agents/skills/pdistill"
+    ]
+  },
+  "opencode": {
+    "label": "OpenCode",
+    "cli": "opencode",
+    "skill_dirs": ["~/.config/opencode/skills/sudd"],
+    "rule_files": ["~/.config/opencode/AGENTS.md"],
+    "opencode_cmds": [
+      "~/.config/opencode/commands/sudd.md",
+      "~/.config/opencode/command/sudd.md"
+    ],
+    "stale_paths": [
+      "~/.config/opencode/skills/pdistill",
+      "~/.config/opencode/commands/pdistill.md",
+      "~/.config/opencode/command/pdistill.md"
+    ]
+  },
+  "codex": {
+    "label": "Codex CLI",
+    "cli": "codex",
+    "skill_dirs": ["~/.codex/skills/sudd"],
+    "rule_files": ["~/.codex/AGENTS.md"],
+    "stale_paths": ["~/.codex/skills/pdistill"]
+  },
+  "jcode": {
+    "label": "JCode CLI",
+    "cli": "jcode",
+    "skill_dirs": ["~/.jcode/skills/sudd"],
+    "rule_files": ["~/.jcode/AGENTS.md"],
+    "stale_paths": ["~/.jcode/skills/pdistill"]
+  },
+  "qwen": {
+    "label": "Qwen CLI (Alibaba Cloud)",
+    "cli": "qwen",
+    "skill_dirs": ["~/.qwen/skills/sudd"],
+    "rule_files": ["~/.qwen/QWEN.md"],
+    "stale_paths": ["~/.qwen/skills/pdistill"]
+  },
+  "dsh": {
+    "label": "DeepSeek Harness App (Mac/Win) & CLI",
+    "cli": "dsh",
+    "skill_dirs": ["~/.dsh/skills/sudd"],
+    "rule_files": ["~/.dsh/AGENTS.md"],
+    "stale_paths": ["~/.dsh/skills/pdistill"],
+    "app_dirs_darwin": ["~/Library/Application Support/DeepSeek Harness"],
+    "app_dirs_win32": ["%APPDATA%\\DeepSeek Harness"]
+  },
+  "glm": {
+    "label": "GLM CLI (Zhipu)",
+    "cli": "glm",
+    "skill_dirs": ["~/.glm/skills/sudd"],
+    "rule_files": ["~/.glm/AGENTS.md"],
+    "stale_paths": ["~/.glm/skills/pdistill"]
+  },
+  "kimi": {
+    "label": "Kimi CLI (Moonshot)",
+    "cli": "kimi",
+    "skill_dirs": ["~/.kimi/skills/sudd"],
+    "rule_files": ["~/.kimi/AGENTS.md"],
+    "stale_paths": ["~/.kimi/skills/pdistill"]
+  },
+  "trae": {
+    "label": "Trae (ByteDance)",
+    "cli": "trae",
+    "skill_dirs": ["~/.trae/skills/sudd"],
+    "rule_files": ["~/.trae/AGENTS.md"],
+    "stale_paths": ["~/.trae/skills/pdistill"]
+  }
+}
